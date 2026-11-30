@@ -9,6 +9,16 @@ import {
   type AccountConnectionAttemptRetrieveResponse,
   AccountConnectionAttempts,
 } from './account-connection-attempts';
+import * as AccountConnectionLinksAPI from './account-connection-links';
+import {
+  AccountConnectionLinkCreateParams,
+  AccountConnectionLinkCreateResponse,
+  AccountConnectionLinkDeleteResponse,
+  AccountConnectionLinkListParams,
+  AccountConnectionLinkListResponse,
+  AccountConnectionLinks,
+  XAccountConnectionLink,
+} from './account-connection-links';
 import * as AccountConnectionChallengesAPI from './account-connection-challenges';
 import {
   type AccountConnectionChallengeSubmitParams,
@@ -151,6 +161,7 @@ import {
   type FootballPlayerStatsReceiving,
   type FootballPlayerXUser,
   type FootballPlays,
+  type FootballPollRanking,
   type FootballPropCategory,
   type FootballProps,
   type FootballQuarter,
@@ -339,6 +350,8 @@ export class X extends APIResource {
     new AccountConnectionChallengesAPI.AccountConnectionChallenges(this._client);
   accountConnectionAttempts: AccountConnectionAttemptsAPI.AccountConnectionAttempts =
     new AccountConnectionAttemptsAPI.AccountConnectionAttempts(this._client);
+  accountConnectionLinks: AccountConnectionLinksAPI.AccountConnectionLinks =
+    new AccountConnectionLinksAPI.AccountConnectionLinks(this._client);
   bookmarks: BookmarksAPI.Bookmarks = new BookmarksAPI.Bookmarks(this._client);
   lists: ListsAPI.Lists = new ListsAPI.Lists(this._client);
   broadcasts: BroadcastsAPI.Broadcasts = new BroadcastsAPI.Broadcasts(this._client);
@@ -1646,6 +1659,12 @@ export interface XGetHomeTimelineParams {
    * Comma-separated tweet IDs to exclude from results. Empty entries are ignored.
    */
   seenTweetIds?: string;
+
+  /**
+   * Items per page, 1 to 100, default 20. Source, filters or credits can return
+   * fewer. Follow next_cursor for more pages.
+   */
+  pageSize?: number;
 }
 
 export interface XGetNewsStoryVersionsParams {
@@ -1888,6 +1907,7 @@ X.Communities = Communities;
 X.Accounts = Accounts;
 X.AccountConnectionChallenges = AccountConnectionChallenges;
 X.AccountConnectionAttempts = AccountConnectionAttempts;
+X.AccountConnectionLinks = AccountConnectionLinks;
 X.Bookmarks = Bookmarks;
 X.Lists = Lists;
 X.Broadcasts = Broadcasts;
@@ -2122,6 +2142,16 @@ export declare namespace X {
   };
 
   export {
+    AccountConnectionLinks as AccountConnectionLinks,
+    type XAccountConnectionLink as XAccountConnectionLink,
+    type AccountConnectionLinkCreateResponse as AccountConnectionLinkCreateResponse,
+    type AccountConnectionLinkListResponse as AccountConnectionLinkListResponse,
+    type AccountConnectionLinkDeleteResponse as AccountConnectionLinkDeleteResponse,
+    type AccountConnectionLinkCreateParams as AccountConnectionLinkCreateParams,
+    type AccountConnectionLinkListParams as AccountConnectionLinkListParams,
+  };
+
+  export {
     Bookmarks as Bookmarks,
     type BookmarkRetrieveFoldersResponse as BookmarkRetrieveFoldersResponse,
     type BookmarkListParams as BookmarkListParams,
@@ -2179,6 +2209,7 @@ export declare namespace X {
     type FootballSchedulePeriod as FootballSchedulePeriod,
     type FootballOdds as FootballOdds,
     type FootballScheduleGameOdds as FootballScheduleGameOdds,
+    type FootballPollRanking as FootballPollRanking,
     type FootballScheduleGame as FootballScheduleGame,
     type SportsTeamColor as SportsTeamColor,
     type SportsTeamLogos as SportsTeamLogos,
