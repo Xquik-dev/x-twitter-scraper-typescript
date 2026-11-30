@@ -162,6 +162,12 @@ export interface AnalysisBrandResponse {
   next_cursor: string;
 
   /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
+  /**
    * Each analyzed post with its answers.
    */
   results: Array<AnalysisBrandResponse.Result>;
@@ -590,6 +596,12 @@ export interface AnalysisClassifyResponse {
    * Cursor of the search's next page, else empty.
    */
   next_cursor: string;
+
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
 
   /**
    * Each analyzed post with its answers.
@@ -1022,6 +1034,12 @@ export interface AnalysisMarketSignalsResponse {
   next_cursor: string;
 
   /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
+  /**
    * Each analyzed post with its answers.
    */
   results: Array<AnalysisMarketSignalsResponse.Result>;
@@ -1450,6 +1468,12 @@ export interface AnalysisNewsResponse {
    * Cursor of the search's next page, else empty.
    */
   next_cursor: string;
+
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
 
   /**
    * Each analyzed post with its answers.
@@ -1882,6 +1906,12 @@ export interface AnalysisSentimentResponse {
   next_cursor: string;
 
   /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
+  /**
    * Each analyzed post with its answers.
    */
   results: Array<AnalysisSentimentResponse.Result>;
@@ -2310,6 +2340,12 @@ export interface AnalysisViralScoreResponse {
    * Cursor of the search's next page, else empty.
    */
   next_cursor: string;
+
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
 
   /**
    * Each analyzed post with its answers.

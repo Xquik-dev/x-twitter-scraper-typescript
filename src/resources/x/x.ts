@@ -1162,6 +1162,12 @@ export interface XGetNotificationsResponse {
 
   next_cursor: string;
 
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
   notifications: Array<XGetNotificationsResponse.Notification>;
 }
 
@@ -1318,6 +1324,12 @@ export interface XGetTrendsHistoryResponse {
    * Send it as cursor for the next lists. Empty on the last page.
    */
   next_cursor: string;
+
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
 
   /**
    * 1 stored list per step, oldest first. A step with no stored list is left out.

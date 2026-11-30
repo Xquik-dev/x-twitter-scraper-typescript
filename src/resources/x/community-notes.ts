@@ -196,6 +196,12 @@ export interface PaginatedCommunityNotes {
 
   next_cursor: string;
 
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
   notes: Array<PaginatedCommunityNotes.Note>;
 }
 
