@@ -102,9 +102,10 @@ const main = async () => {
     console.error(`${packageDirectory} has no package.json. Run pnpm build first.`);
     process.exit(1);
   }
-  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xquik-typescript-consumer-types-'));
+  /** @type {string | undefined} */
+  let allocated;
   const removeWorkspace = () => {
-    fs.rmSync(workspace, { recursive: true, force: true });
+    if (allocated !== undefined) fs.rmSync(allocated, { recursive: true, force: true });
   };
   /** @type {NodeJS.Signals[]} */
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'];
@@ -116,6 +117,8 @@ const main = async () => {
       process.kill(process.pid, signal);
     });
   }
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'xquik-typescript-consumer-types-'));
+  allocated = workspace;
   /** @type {string[]} */
   const failures = [];
   try {
