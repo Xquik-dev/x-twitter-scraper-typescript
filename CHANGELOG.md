@@ -64,6 +64,7 @@ This release adds X connect links, which you can create, read, revoke and list, 
 - A user insights sample adds `read`, the posts the read covered with reposts & the pinned post included. `posts` counts only those the averages used. Code that builds a sample by hand must set `read`.
 - `Error.code` gains `media_not_uploaded`. A `switch` that handles every code needs a case for it.
 - `bin/check-local` hands its run to the command `git config checklocal.runner` names, with the checkout path and its arguments, unless `CHECK_LOCAL_HERE=1`. `bin/release-local` runs its checks the same way.
+- `EmbeddedTweet`, `TweetDetail` and `Event.MonitorPost` extend `SearchTweet`, and `EventDetail.MonitorPost` names `Event.MonitorPost`. Every type and field reads as before. Sub-types such as `TweetDetail.Article` name the `SearchTweet` ones, so a declaration merge goes on the `SearchTweet` sub-type.
 
 ### BREAKING CHANGES
 
