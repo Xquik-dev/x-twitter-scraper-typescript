@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-export * from './shared';
+export type * from './shared';
 export {
   Account,
   type AccountRetrieveResponse,

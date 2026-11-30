@@ -182,7 +182,10 @@ fs.writeFileSync('logo.png', bytes);
 await client.x.media.upload({ account: '@elonmusk', file: fs.createReadStream('logo.png') });
 
 // Pass a web File.
-await client.x.media.upload({ account: '@elonmusk', file: new File([bytes], 'logo.png', { type: 'image/png' }) });
+await client.x.media.upload({
+  account: '@elonmusk',
+  file: new File([bytes], 'logo.png', { type: 'image/png' }),
+});
 
 // Pass a fetch Response.
 await client.x.media.upload({ account: '@elonmusk', file: await fetch('https://xquik.com/logo.png') });
@@ -432,6 +435,8 @@ const client = new XTwitterScraper({
   },
 });
 ```
+
+If TypeScript loads the DOM lib, `fetchOptions` rejects `dispatcher`. TypeScript loads it when `lib` is unset. Call `undici.setGlobalDispatcher(proxyAgent)` there instead. It applies to every `fetch` in the process.
 
 **Bun** <sup>[[docs](https://bun.sh/guides/http/proxy)]</sup>
 
