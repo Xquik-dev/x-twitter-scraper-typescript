@@ -4,65 +4,78 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const childProcess = require('child_process');
+const asObject = require('./json.cjs').asObject;
 
 const MAX_EXCEPTION_DAYS = 14;
 const DAY_MS = 86_400_000;
 const SEVERITIES = ['info', 'low', 'moderate', 'high', 'critical'];
 
-const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isText = (value) => typeof value === 'string' && value !== '';
+/** @type {(value: import('./types').JsonValue | undefined) => string | undefined} */
+const asText = (value) => (typeof value === 'string' && value !== '' ? value : undefined);
 
-const advisoryProblem = (key, advisory) => {
+/** @type {(key: string, value: import('./types').JsonValue | undefined) => { advisory: import('./types').AuditAdvisory } | { problem: string }} */
+const readAdvisory = (key, value) => {
+  const advisory = asObject(value);
+  const id = asText(advisory?.['github_advisory_id']);
+  const name = asText(advisory?.['module_name']);
+  const severity = asText(advisory?.['severity']);
+  const patched = advisory?.['patched_versions'];
   if (
-    !isObject(advisory) ||
-    !isText(advisory.github_advisory_id) ||
-    !isText(advisory.module_name) ||
-    !isText(advisory.severity) ||
-    (typeof advisory.patched_versions !== 'string' && advisory.patched_versions !== null)
+    id === undefined ||
+    name === undefined ||
+    severity === undefined ||
+    (typeof patched !== 'string' && patched !== null)
   )
-    return `advisory ${key} lacks its GHSA ID, package, severity or patched versions`;
-  if (
-    !Array.isArray(advisory.findings) ||
-    advisory.findings.length === 0 ||
-    !advisory.findings.every((finding) => isObject(finding) && isText(finding.version))
-  )
-    return `advisory ${key} lists no finding with a version`;
-  return undefined;
+    return { problem: `advisory ${key} lacks its GHSA ID, package, severity or patched versions` };
+  const findings = advisory?.['findings'];
+  const versions =
+    Array.isArray(findings) ? findings.map((finding) => asText(asObject(finding)?.['version'])) : [];
+  const read = versions.filter((version) => version !== undefined);
+  if (read.length === 0 || read.length !== versions.length)
+    return { problem: `advisory ${key} lists no finding with a version` };
+  return { advisory: { id, name, severity, patched, versions: read } };
 };
 
+/** @type {(advisories: import('./types').AuditAdvisory[], advisoriesBySeverity: import('./types').JsonObject) => string[]} */
 const advisoryCountProblems = (advisories, advisoriesBySeverity) => {
+  /** @type {Map<string, number>} */
   const held = new Map();
   for (const advisory of advisories) held.set(advisory.severity, (held.get(advisory.severity) ?? 0) + 1);
   return [...new Set([...SEVERITIES, ...Object.keys(advisoriesBySeverity), ...held.keys()])]
     .filter((severity) => advisoriesBySeverity[severity] !== (held.get(severity) ?? 0))
     .map(
       (severity) =>
-        `metadata.vulnerabilities.${severity} counts ${advisoriesBySeverity[severity]} advisories & the report holds ${held.get(severity) ?? 0}`,
+        `metadata.vulnerabilities.${severity} counts ${String(advisoriesBySeverity[severity])} advisories & the report holds ${held.get(severity) ?? 0}`,
     );
 };
 
+/** @type {(report: import('./types').JsonValue) => import('./types').AuditRead} */
 const readReport = (report) => {
-  if (!isObject(report) || !isObject(report.advisories) || !isObject(report.metadata?.vulnerabilities))
+  const object = asObject(report);
+  const advisories = asObject(object?.['advisories']);
+  const vulnerabilities = asObject(asObject(object?.['metadata'])?.['vulnerabilities']);
+  if (advisories === undefined || vulnerabilities === undefined)
     return { findings: [], problems: ["it isn't an object with advisories & metadata.vulnerabilities"] };
-  const entries = Object.entries(report.advisories);
-  const shapeProblems = entries.flatMap(([key, advisory]) => advisoryProblem(key, advisory) ?? []);
-  if (shapeProblems.length > 0) return { findings: [], problems: shapeProblems };
-  const advisories = entries.map(([, advisory]) => advisory);
+  const reads = Object.entries(advisories).map(([key, value]) => readAdvisory(key, value));
+  const problems = reads.flatMap((read) => ('problem' in read ? [read.problem] : []));
+  if (problems.length > 0) return { findings: [], problems };
+  const read = reads.flatMap((entry) => ('advisory' in entry ? [entry.advisory] : []));
   return {
-    findings: advisories.flatMap((advisory) =>
-      [...new Set(advisory.findings.map((finding) => finding.version))].map((version) => ({
-        fixed: advisory.patched_versions !== null && advisory.patched_versions !== '<0.0.0',
-        id: advisory.github_advisory_id,
-        name: advisory.module_name,
+    findings: read.flatMap((advisory) =>
+      [...new Set(advisory.versions)].map((version) => ({
+        fixed: advisory.patched !== null && advisory.patched !== '<0.0.0',
+        id: advisory.id,
+        name: advisory.name,
         severity: advisory.severity,
         version,
       })),
     ),
-    problems: advisoryCountProblems(advisories, report.metadata.vulnerabilities),
+    problems: advisoryCountProblems(read, vulnerabilities),
   };
 };
 
+/** @type {(finding: import('./types').AuditFinding, exceptions: import('./types').AuditException[], now: number) => import('./types').AuditException | undefined} */
 const exceptionFor = (finding, exceptions, now) =>
   exceptions.find(
     (exception) =>
@@ -73,6 +86,7 @@ const exceptionFor = (finding, exceptions, now) =>
       now < Date.parse(exception.expires),
   );
 
+/** @type {(report: import('./types').JsonValue, exceptions: import('./types').AuditException[], now: number) => import('./types').AuditVerified} */
 const verify = (report, exceptions, now) => {
   const { findings, problems } = readReport(report);
   const unread = problems.map((problem) => ({
@@ -95,10 +109,38 @@ const verify = (report, exceptions, now) => {
   return { failures: lines.filter(({ failed }) => failed).length, lines: lines.map(({ line }) => line) };
 };
 
+/** @type {(value: import('./types').JsonValue) => import('./types').AuditException[]} */
+const readExceptions = (value) => {
+  const list = asObject(value)?.['exceptions'];
+  if (!Array.isArray(list)) throw new Error('audit-exceptions.json has no exceptions list.');
+  return list.map((entry, index) => {
+    const exception = asObject(entry);
+    /** @type {(name: string) => string} */
+    const field = (name) => {
+      const text = asText(exception?.[name]);
+      if (text === undefined)
+        throw new Error(`Exception ${index + 1} in audit-exceptions.json has no ${name}.`);
+      return text;
+    };
+    return {
+      added: field('added'),
+      expires: field('expires'),
+      exposure: field('exposure'),
+      fix: field('fix'),
+      id: field('id'),
+      package: field('package'),
+      patch: field('patch'),
+      version: field('version'),
+    };
+  });
+};
+
 const main = () => {
   const root = path.join(__dirname, '..', '..');
-  const { exceptions } = JSON.parse(fs.readFileSync(path.join(root, 'audit-exceptions.json'), 'utf8'));
-  const audit = spawnSync('pnpm', ['audit', '--json'], {
+  /** @type {import('./types').JsonValue} */
+  const exceptionsFile = JSON.parse(fs.readFileSync(path.join(root, 'audit-exceptions.json'), 'utf8'));
+  const exceptions = readExceptions(exceptionsFile);
+  const audit = childProcess.spawnSync('pnpm', ['audit', '--json'], {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
@@ -108,7 +150,9 @@ const main = () => {
     process.exitCode = 1;
     return;
   }
-  const result = verify(JSON.parse(audit.stdout), exceptions, Date.now());
+  /** @type {import('./types').JsonValue} */
+  const report = JSON.parse(audit.stdout);
+  const result = verify(report, exceptions, Date.now());
   for (const line of result.lines) process.stdout.write(`${line}\n`);
   process.stdout.write(
     result.failures === 0 ?
