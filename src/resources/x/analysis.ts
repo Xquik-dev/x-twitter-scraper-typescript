@@ -190,7 +190,7 @@ export interface AnalysisBrandResponse {
   topicFilter?: Shared.TopicFilterSummary;
 }
 
-export namespace AnalysisBrandResponse {
+export declare namespace AnalysisBrandResponse {
   /**
    * Totals of the answers across the analyzed posts.
    */
@@ -620,7 +620,7 @@ export interface AnalysisClassifyResponse {
   topicFilter?: Shared.TopicFilterSummary;
 }
 
-export namespace AnalysisClassifyResponse {
+export declare namespace AnalysisClassifyResponse {
   /**
    * Totals of the answers across the analyzed posts.
    */
@@ -1050,7 +1050,7 @@ export interface AnalysisMarketSignalsResponse {
   topicFilter?: Shared.TopicFilterSummary;
 }
 
-export namespace AnalysisMarketSignalsResponse {
+export declare namespace AnalysisMarketSignalsResponse {
   /**
    * Totals of the answers across the analyzed posts.
    */
@@ -1480,7 +1480,7 @@ export interface AnalysisNewsResponse {
   topicFilter?: Shared.TopicFilterSummary;
 }
 
-export namespace AnalysisNewsResponse {
+export declare namespace AnalysisNewsResponse {
   /**
    * Totals of the answers across the analyzed posts.
    */
@@ -1910,7 +1910,7 @@ export interface AnalysisSentimentResponse {
   topicFilter?: Shared.TopicFilterSummary;
 }
 
-export namespace AnalysisSentimentResponse {
+export declare namespace AnalysisSentimentResponse {
   /**
    * Totals of the answers across the analyzed posts.
    */
@@ -2340,7 +2340,7 @@ export interface AnalysisViralScoreResponse {
   topicFilter?: Shared.TopicFilterSummary;
 }
 
-export namespace AnalysisViralScoreResponse {
+export declare namespace AnalysisViralScoreResponse {
   /**
    * Totals of the answers across the analyzed posts.
    */
@@ -2871,7 +2871,7 @@ export interface AnalysisBrandParams {
   usernames?: Array<string>;
 }
 
-export namespace AnalysisBrandParams {
+export declare namespace AnalysisBrandParams {
   /**
    * Analysis settings, the same as the analysis input of Xquik's AI Actors. Leave it
    * out for the route's own questions.
@@ -3169,7 +3169,7 @@ export interface AnalysisClassifyParams {
   usernames?: Array<string>;
 }
 
-export namespace AnalysisClassifyParams {
+export declare namespace AnalysisClassifyParams {
   /**
    * Analysis settings, the same as the analysis input of Xquik's AI Actors. Leave it
    * out for the route's own questions.
@@ -3467,7 +3467,7 @@ export interface AnalysisMarketSignalsParams {
   usernames?: Array<string>;
 }
 
-export namespace AnalysisMarketSignalsParams {
+export declare namespace AnalysisMarketSignalsParams {
   /**
    * Analysis settings, the same as the analysis input of Xquik's AI Actors. Leave it
    * out for the route's own questions.
@@ -3765,7 +3765,7 @@ export interface AnalysisNewsParams {
   usernames?: Array<string>;
 }
 
-export namespace AnalysisNewsParams {
+export declare namespace AnalysisNewsParams {
   /**
    * Analysis settings, the same as the analysis input of Xquik's AI Actors. Leave it
    * out for the route's own questions.
@@ -4063,7 +4063,7 @@ export interface AnalysisSentimentParams {
   usernames?: Array<string>;
 }
 
-export namespace AnalysisSentimentParams {
+export declare namespace AnalysisSentimentParams {
   /**
    * Analysis settings, the same as the analysis input of Xquik's AI Actors. Leave it
    * out for the route's own questions.
@@ -4361,7 +4361,7 @@ export interface AnalysisViralScoreParams {
   usernames?: Array<string>;
 }
 
-export namespace AnalysisViralScoreParams {
+export declare namespace AnalysisViralScoreParams {
   /**
    * Analysis settings, the same as the analysis input of Xquik's AI Actors. Leave it
    * out for the route's own questions.

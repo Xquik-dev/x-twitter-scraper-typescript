@@ -5,7 +5,11 @@
 const fs = require('fs');
 const path = require('path');
 const childProcess = require('child_process');
-const asObject = require('./json.cjs').asObject;
+const json = require('./json.cjs');
+
+const asObject = json.asObject;
+const isJsonValue = json.isJsonValue;
+const parseJson = json.parseJson;
 
 const MAX_EXCEPTION_DAYS = 14;
 const DAY_MS = 86_400_000;
@@ -37,6 +41,10 @@ const readAdvisory = (key, value) => {
   return { advisory: { id, name, severity, patched, versions: read } };
 };
 
+/** @type {(value: import('./types').JsonValue | undefined) => string} */
+const shown = (value) =>
+  typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
+
 /** @type {(advisories: import('./types').AuditAdvisory[], advisoriesBySeverity: import('./types').JsonObject) => string[]} */
 const advisoryCountProblems = (advisories, advisoriesBySeverity) => {
   /** @type {Map<string, number>} */
@@ -46,13 +54,13 @@ const advisoryCountProblems = (advisories, advisoriesBySeverity) => {
     .filter((severity) => advisoriesBySeverity[severity] !== (held.get(severity) ?? 0))
     .map(
       (severity) =>
-        `metadata.vulnerabilities.${severity} counts ${String(advisoriesBySeverity[severity])} advisories & the report holds ${held.get(severity) ?? 0}`,
+        `metadata.vulnerabilities.${severity} counts ${shown(advisoriesBySeverity[severity])} advisories & the report holds ${String(held.get(severity) ?? 0)}`,
     );
 };
 
-/** @type {(report: import('./types').JsonValue) => import('./types').AuditRead} */
+/** @type {(report: unknown) => import('./types').AuditRead} */
 const readReport = (report) => {
-  const object = asObject(report);
+  const object = isJsonValue(report) ? asObject(report) : undefined;
   const advisories = asObject(object?.['advisories']);
   const vulnerabilities = asObject(asObject(object?.['metadata'])?.['vulnerabilities']);
   if (advisories === undefined || vulnerabilities === undefined)
@@ -86,7 +94,7 @@ const exceptionFor = (finding, exceptions, now) =>
       now < Date.parse(exception.expires),
   );
 
-/** @type {(report: import('./types').JsonValue, exceptions: import('./types').AuditException[], now: number) => import('./types').AuditVerified} */
+/** @type {(report: unknown, exceptions: import('./types').AuditException[], now: number) => import('./types').AuditVerified} */
 const verify = (report, exceptions, now) => {
   const { findings, problems } = readReport(report);
   const unread = problems.map((problem) => ({
@@ -119,7 +127,7 @@ const readExceptions = (value) => {
     const field = (name) => {
       const text = asText(exception?.[name]);
       if (text === undefined)
-        throw new Error(`Exception ${index + 1} in audit-exceptions.json has no ${name}.`);
+        throw new Error(`Exception ${String(index + 1)} in audit-exceptions.json has no ${name}.`);
       return text;
     };
     return {
@@ -137,31 +145,29 @@ const readExceptions = (value) => {
 
 const main = () => {
   const root = path.join(__dirname, '..', '..');
-  /** @type {import('./types').JsonValue} */
-  const exceptionsFile = JSON.parse(fs.readFileSync(path.join(root, 'audit-exceptions.json'), 'utf8'));
-  const exceptions = readExceptions(exceptionsFile);
+  const exceptions = readExceptions(
+    parseJson(fs.readFileSync(path.join(root, 'audit-exceptions.json'), 'utf8')),
+  );
   const audit = childProcess.spawnSync('pnpm', ['audit', '--json'], {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
   if (audit.status !== 0 && audit.status !== 1) {
-    process.stderr.write(`pnpm audit exited ${audit.status}. ${audit.stderr}\n`);
+    process.stderr.write(`pnpm audit exited ${String(audit.status)}. ${audit.stderr}\n`);
     process.exitCode = 1;
     return;
   }
-  /** @type {import('./types').JsonValue} */
-  const report = JSON.parse(audit.stdout);
-  const result = verify(report, exceptions, Date.now());
+  const result = verify(parseJson(audit.stdout), exceptions, Date.now());
   for (const line of result.lines) process.stdout.write(`${line}\n`);
   process.stdout.write(
     result.failures === 0 ?
-      `Dependency audit passed with ${result.lines.length} reviewed exception${result.lines.length === 1 ? '' : 's'}.\n`
-    : `Dependency audit failed on ${result.failures} line${result.failures === 1 ? '' : 's'} above.\n`,
+      `Dependency audit passed with ${String(result.lines.length)} reviewed exception${result.lines.length === 1 ? '' : 's'}.\n`
+    : `Dependency audit failed on ${String(result.failures)} line${result.failures === 1 ? '' : 's'} above.\n`,
   );
   process.exitCode = result.failures === 0 ? 0 : 1;
 };
 
 if (require.main === module) main();
 
-module.exports = { DAY_MS, MAX_EXCEPTION_DAYS, exceptionFor, verify };
+module.exports = { DAY_MS, MAX_EXCEPTION_DAYS, exceptionFor, readExceptions, verify };
