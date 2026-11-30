@@ -144,6 +144,7 @@ case "$1" in
   *) exit 2 ;;
 esac
 `,
+      dirname: '#!/bin/sh\nexec /usr/bin/dirname "$@"\n',
       gh: `#!/bin/sh
 case "$1 $2" in
   'auth status') ;;
