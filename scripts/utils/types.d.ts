@@ -84,3 +84,24 @@ export type ExportConditions = {
   types?: string;
   default?: string;
 };
+
+export type AuditAdvisory = {
+  id: string;
+  name: string;
+  severity: string;
+  patched: string | null;
+  versions: string[];
+};
+export type AuditFinding = { fixed: boolean; id: string; name: string; severity: string; version: string };
+export type AuditException = {
+  added: string;
+  expires: string;
+  exposure: string;
+  fix: string;
+  id: string;
+  package: string;
+  patch: string;
+  version: string;
+};
+export type AuditRead = { findings: AuditFinding[]; problems: string[] };
+export type AuditVerified = { failures: number; lines: string[] };
