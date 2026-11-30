@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import fc from 'fast-check';
 import { parseJson } from '../scripts/utils/json.cjs';
+import type { JsonValue } from '../scripts/utils/types';
 import * as policy from '../scripts/utils/verify-audit.cjs';
 
 type Exception = {
@@ -28,7 +29,7 @@ const ROUND = Date.parse('2026-11-17T21:00:00Z');
 
 const SEVERITIES = ['info', 'low', 'moderate', 'high', 'critical'] as const;
 type Advisory = {
-  findings: unknown[];
+  findings: JsonValue[];
   github_advisory_id?: string;
   module_name: string;
   patched_versions?: string | null;
