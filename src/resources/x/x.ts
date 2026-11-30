@@ -11,13 +11,13 @@ import {
 } from './account-connection-attempts';
 import * as AccountConnectionLinksAPI from './account-connection-links';
 import {
-  AccountConnectionLinkCreateParams,
-  AccountConnectionLinkCreateResponse,
-  AccountConnectionLinkDeleteResponse,
-  AccountConnectionLinkListParams,
-  AccountConnectionLinkListResponse,
+  type AccountConnectionLinkCreateParams,
+  type AccountConnectionLinkCreateResponse,
+  type AccountConnectionLinkDeleteResponse,
+  type AccountConnectionLinkListParams,
+  type AccountConnectionLinkListResponse,
   AccountConnectionLinks,
-  XAccountConnectionLink,
+  type XAccountConnectionLink,
 } from './account-connection-links';
 import * as AccountConnectionChallengesAPI from './account-connection-challenges';
 import {
