@@ -162,8 +162,8 @@ const main = () => {
   for (const line of result.lines) process.stdout.write(`${line}\n`);
   process.stdout.write(
     result.failures === 0 ?
-      `Dependency audit passed with ${result.lines.length} reviewed exception${result.lines.length === 1 ? '' : 's'}.\n`
-    : `Dependency audit failed on ${result.failures} line${result.failures === 1 ? '' : 's'} above.\n`,
+      `Dependency audit passed with ${String(result.lines.length)} reviewed exception${result.lines.length === 1 ? '' : 's'}.\n`
+    : `Dependency audit failed on ${String(result.failures)} line${result.failures === 1 ? '' : 's'} above.\n`,
   );
   process.exitCode = result.failures === 0 ? 0 : 1;
 };
