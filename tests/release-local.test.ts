@@ -213,6 +213,12 @@ esac
       chmodSync(path, mode);
     };
 
+    const reportingSigningKey = (name: string, content: string) =>
+      content.replace(
+        '#!/bin/sh\n',
+        `#!/bin/sh\n[ -z "$COSIGN_PRIVATE_KEY$COSIGN_PASSWORD" ] || printf '%s\\n' "${name} $1" >>"$FAKE_SIGNING_KEY_READERS"\n`,
+      );
+
     const setUp = () => {
       const root = mkdtempSync(join(tmpdir(), 'release-local-'));
       const project = join(root, 'project');
@@ -231,18 +237,22 @@ esac
         mkdirSync(directory, { recursive: true });
       }
       for (const [tool, content] of Object.entries(fakeTools))
-        write(join(root, 'tools', tool), content, 0o755);
+        write(join(root, 'tools', tool), reportingSigningKey(tool, content), 0o755);
       copyFileSync(script, join(project, 'bin', 'release-local'));
       copyFileSync(resolve(__dirname, '..', 'cosign.pub'), join(project, 'cosign.pub'));
       copyFileSync(
         resolve(__dirname, '..', 'scripts', 'temp-directory.sh'),
         join(project, 'scripts', 'temp-directory.sh'),
       );
-      write(join(project, 'bin', 'check-local'), '#!/bin/sh\n', 0o755);
-      write(join(project, 'bin', 'prepare-npm-release'), '#!/bin/sh\nmkdir -p dist\n', 0o755);
+      write(join(project, 'bin', 'check-local'), reportingSigningKey('check-local', '#!/bin/sh\n'), 0o755);
+      write(
+        join(project, 'bin', 'prepare-npm-release'),
+        reportingSigningKey('prepare-npm-release', '#!/bin/sh\nmkdir -p dist\n'),
+        0o755,
+      );
       write(
         join(project, 'scripts', 'utils', 'npm-publish'),
-        '#!/bin/sh\ncp "$1" "$FAKE_REGISTRY/"\n',
+        reportingSigningKey('npm-publish', '#!/bin/sh\ncp "$1" "$FAKE_REGISTRY/"\n'),
         0o755,
       );
       write(join(project, 'package.json'), JSON.stringify({ name: 'x-twitter-scraper', version }));
@@ -258,6 +268,10 @@ esac
       return {
         root,
         command: join(project, 'bin', 'release-local'),
+        signingKeyReaders: () => {
+          const readers = join(root, 'signing-key-readers');
+          return existsSync(readers) ? readFileSync(readers, 'utf8').split('\n').filter(Boolean) : [];
+        },
         published: () => ({
           npm: readdirSync(registry),
           tags: git(origin, 'tag', '--list').split('\n').filter(Boolean),
@@ -275,13 +289,14 @@ esac
           COSIGN_PASSWORD: 'example-password',
           FAKE_GITHUB: github,
           FAKE_REGISTRY: registry,
+          FAKE_SIGNING_KEY_READERS: join(root, 'signing-key-readers'),
           TMPDIR: join(root, 'tmp'),
         },
       };
     };
 
     it('publishes the GitHub release once its draft holds the package and its verified provenance', () => {
-      const { root, command, published, env } = setUp();
+      const { root, command, published, signingKeyReaders, env } = setUp();
       try {
         const result = spawnSync(command, [], { encoding: 'utf8', env });
 
@@ -292,6 +307,7 @@ esac
           release: 'published',
           assets: [packageFile, provenanceFile],
         });
+        expect(signingKeyReaders()).toEqual(['cosign attest-blob']);
       } finally {
         rmSync(root, { recursive: true, force: true });
       }
