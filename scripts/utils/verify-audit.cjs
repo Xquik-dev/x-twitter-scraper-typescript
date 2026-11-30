@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const childProcess = require('child_process');
-const { asObject } = require('./json.cjs');
+const asObject = require('./json.cjs').asObject;
 
 const MAX_EXCEPTION_DAYS = 14;
 const DAY_MS = 86_400_000;
