@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import XTwitterScraper from 'x-twitter-scraper';
+import type XTwitterScraper from 'x-twitter-scraper';
 import { fixtureClient } from '../../fixture-client';
 
 const schedule: XTwitterScraper.X.FootballSchedule = {
@@ -42,6 +42,7 @@ const schedule: XTwitterScraper.X.FootballSchedule = {
           total: 'text',
         },
       },
+      rankings: [],
     },
   ],
   teams: {

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.22.0 (2026-11-24)
+
+[Full changelog from v0.21.0 to v0.22.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.21.0...v0.22.0)
+
+This release gives slow API reads more time to answer and adds 2 fields the API added. A client built with no `timeout` now waits up to 80 seconds for a response before it throws a timeout error. `FootballScheduleGame` gains the required `rankings`, so code that builds a game by hand must set it.
+
+- Requests now time out after 80 seconds by default, up from 60, since some API reads take longer than a minute to answer. A `timeout` you pass works as before.
+- Posts return `communityUnavailable` when X shows no Community for the post and names a reason. Its `reason` holds X's words.
+- `client.x.sports.listGames` returns `rankings` on each game, the teams X ranks in its college football poll as `FootballPollRanking`. It's empty when X ranks neither team, & for the NFL.
+
 ## 0.21.0 (2026-11-18)
 
 [Full changelog from v0.20.0 to v0.21.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.20.0...v0.21.0)
@@ -54,6 +64,10 @@ This release adds X connect links, which you can create, read, revoke and list, 
 - A user insights sample adds `read`, the posts the read covered with reposts & the pinned post included. `posts` counts only those the averages used. Code that builds a sample by hand must set `read`.
 - `Error.code` gains `media_not_uploaded`. A `switch` that handles every code needs a case for it.
 - `bin/check-local` hands its run to the command `git config checklocal.runner` names, with the checkout path and its arguments, unless `CHECK_LOCAL_HERE=1`. `bin/release-local` runs its checks the same way.
+
+### Chores
+
+* The `tsconfig.json` shipped in `src/` now matches the strict settings the SDK builds with. Editors that open the SDK source through declaration maps no longer flag the old `moduleResolution: node` setting, which TypeScript 6 deprecated.
 
 ## 0.20.0 (2026-11-04)
 
