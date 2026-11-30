@@ -118,6 +118,10 @@ It stops at the first failure and says what to fix.
 When the tree is clean and `HEAD` is pushed, it posts the `xquik-local-checks` commit status.
 Pass `--no-status` to skip the status.
 
+When `git config checklocal.runner` names a command, `bin/check-local` runs that command with the checkout path and its own arguments instead.
+A maintainer can use it to run the checks on another machine, and `bin/release-local` runs its checks the same way.
+Set `CHECK_LOCAL_HERE=1` to run them here anyway.
+
 `pnpm audit` fails the run on any advisory, in a shipped or a development dependency.
 Severity never excuses a finding.
 Fix a finding by upgrading, overriding or replacing the vulnerable package.

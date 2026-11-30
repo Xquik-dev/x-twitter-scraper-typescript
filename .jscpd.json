@@ -1,5 +1,5 @@
 {
   "path": ["src", "tests", "scripts", "examples"],
-  "threshold": 33.65,
+  "threshold": 33.17,
   "reporters": ["silent"]
 }

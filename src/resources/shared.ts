@@ -214,7 +214,7 @@ export interface Community {
    * The creator's public profile, or the ID, username and badge alone when X sends
    * no profile
    */
-  creator?: UserProfile | Community.UnionMember1;
+  creator?: (UserProfile & { verified: boolean }) | Community.UnionMember1;
 
   /**
    * About text for the community
@@ -470,6 +470,16 @@ export declare namespace CommunityTopic {
 }
 
 /**
+ * Why X shows no Community for the post. Omitted when X names no reason.
+ */
+export interface CommunityUnavailable {
+  /**
+   * X's reason, as X writes it.
+   */
+  reason: string;
+}
+
+/**
  * Content disclosure metadata shown by X when a tweet is labeled as paid
  * partnership content or AI-generated media.
  */
@@ -644,6 +654,7 @@ export declare namespace Error {
     | 'login_cooldown'
     | 'login_failed'
     | 'media_download_failed'
+    | 'media_not_uploaded'
     | 'media_too_large'
     | 'media_unavailable'
     | 'missing_params'
@@ -979,11 +990,18 @@ export interface MonitorFollow {
 
   /**
    * Why the account left the list, on following.removed & follower.removed.
-   * unavailable means X no longer serves the account. unfollowed means X's follow
-   * check says the follow ended. It is missing when X fails the check. Xquik sends no
-   * removal while X still confirms the follow.
+   * unavailable means X shows no account for it, and unavailableReason says why.
+   * unfollowed means the follow ended. It is missing when the cause isn't known.
    */
   reason?: 'unavailable' | 'unfollowed';
+
+  /**
+   * Why X shows no account, when reason is unavailable. not_found means the account
+   * no longer exists, as X answers for a deactivated or deleted account. suspended
+   * means X suspended it. A user lookup of the ID answers user_not_found with the
+   * same reason.
+   */
+  unavailableReason?: 'not_found' | 'suspended';
 
   [k: string]: unknown;
 }
@@ -1015,9 +1033,23 @@ export interface PaginatedTweets {
   tweets: Array<SearchTweet>;
 
   /**
+   * Present on a last page that X cut short. `stalled` means X returned no new
+   * results 2 times in a row, 30 s apart. The list may hold more. Read it again
+   * later without cursor.
+   */
+  endReason?: 'stalled';
+
+  /**
    * Whole number from 0.
    */
   filtered_count?: number;
+
+  /**
+   * Present on an empty last page when X shows this account's timeline to nobody.
+   * The page is empty because of that, so it doesn't mean the account posted
+   * nothing. A retry returns the same page.
+   */
+  hiddenTimeline?: true;
 
   /**
    * How far back a filtered Latest search has read, in UTC. Every newer post was
@@ -1105,6 +1137,13 @@ export interface PaginatedUsers {
   users: Array<UserProfile>;
 
   /**
+   * Present on a last page that X cut short. `stalled` means X returned no new
+   * results 2 times in a row, 30 s apart. The list may hold more. Read it again
+   * later without cursor.
+   */
+  endReason?: 'stalled';
+
+  /**
    * Whole number from 0.
    */
   filtered_count?: number;
@@ -1167,6 +1206,11 @@ export interface SearchTweet {
    * Community name. Present when X sends it with the post.
    */
   communityName?: string;
+
+  /**
+   * Why X shows no Community for the post. Omitted when X names no reason.
+   */
+  communityUnavailable?: CommunityUnavailable;
 
   /**
    * Community Note presentation metadata returned by X.
@@ -2994,6 +3038,12 @@ export interface UserListPage extends PaginatedUsers {
    * list's last.
    */
   scanLimit?: UserListPage.ScanLimit;
+
+  /**
+   * Present on the last page of an empty list whose profile counts 0 accounts in
+   * it.
+   */
+  windowComplete?: true;
 }
 
 export declare namespace UserListPage {

@@ -116,7 +116,7 @@ export class Users extends APIResource {
   }
 
   /**
-   * Returns public profiles for user IDs, usernames or profile links. Send
+   * Returns public profiles for up to 100 user IDs, usernames or profile links. Send
    * ids or usernames, not both. Each returned profile costs 1 credit.
    *
    * @example
@@ -132,7 +132,7 @@ export class Users extends APIResource {
   }
 
   /**
-   * Returns the newest posts of users named by user ID, username or
+   * Returns the newest posts of up to 20 users, named by user ID, username or
    * profile link, in the order named. Send ids or usernames, not both. Each post
    * costs 1 credit. A user in unavailable_ids or unprocessed_ids costs nothing.
    *
@@ -843,6 +843,12 @@ export interface UserRetrieveBatchResponse {
   next_cursor: string;
 
   /**
+   * The unavailable IDs no account holds, as X answers for an account that was
+   * deactivated or deleted, in first-seen request order.
+   */
+  not_found_ids: Array<string>;
+
+  /**
    * Number of requested IDs included in the lookup.
    */
   processed_count: number;
@@ -858,7 +864,13 @@ export interface UserRetrieveBatchResponse {
   returned_count: number;
 
   /**
-   * Processed IDs with no profile on X, in first-seen request order.
+   * The unavailable IDs of accounts X suspended, in first-seen request order.
+   */
+  suspended_ids: Array<string>;
+
+  /**
+   * Processed IDs with no profile on X, in first-seen request order. not_found_ids
+   * and suspended_ids split them by X's answer.
    */
   unavailable_ids: Array<string>;
 
@@ -892,11 +904,29 @@ export interface UserRetrieveBatchTweetsResponse {
    */
   next_cursor: string;
 
+  /**
+   * The unavailable users no account holds, as X answers for an account that was
+   * deactivated or deleted, in first-seen request order.
+   */
+  not_found_ids: Array<string>;
+
+  /**
+   * The unavailable users whose posts only approved followers see, in first-seen
+   * request order.
+   */
+  protected_ids: Array<string>;
+
+  /**
+   * The unavailable users X suspended, in first-seen request order.
+   */
+  suspended_ids: Array<string>;
+
   tweets: Array<Shared.SearchTweet>;
 
   /**
    * Users with no account on X or with protected posts, in first-seen request order.
-   * They cost nothing.
+   * They cost nothing. not_found_ids, suspended_ids and protected_ids split them by
+   * X's answer.
    */
   unavailable_ids: Array<string>;
 
@@ -1475,7 +1505,7 @@ export declare namespace UserRetrieveInsightsResponse {
     postsPrivate: boolean;
 
     /**
-     * The recent posts the read covered.
+     * The recent posts the averages read.
      */
     sample: Insights.Sample;
 
@@ -1537,16 +1567,16 @@ export declare namespace UserRetrieveInsightsResponse {
     }
 
     /**
-     * The recent posts the read covered.
+     * The recent posts the averages read.
      */
     export interface Sample {
       /**
-       * When the newest post the averages used went up.
+       * When the newest of them went up.
        */
       newestAt: string | null;
 
       /**
-       * When the oldest post the averages used went up.
+       * When the oldest of them went up.
        */
       oldestAt: string | null;
 
@@ -2961,7 +2991,7 @@ export interface UserRetrieveBatchParams {
   hasWebsite?: boolean;
 
   /**
-   * Comma-separated numeric user IDs. Duplicate IDs are ignored while
+   * Comma-separated numeric user IDs (1-100 values). Duplicate IDs are ignored while
    * preserving first-seen order.
    */
   ids?: string;
@@ -3019,7 +3049,7 @@ export interface UserRetrieveBatchParams {
 
   /**
    * Comma-separated X usernames, with or without @, or profile links such as
-   * x.com/nasa, in place of ids. A name in another case is the same
+   * x.com/nasa (1-100 values), in place of ids. A name in another case is the same
    * account.
    */
   usernames?: string;
@@ -3047,7 +3077,7 @@ export interface UserRetrieveBatchTweetsParams {
   fields?: string;
 
   /**
-   * Comma-separated numeric IDs of the users to read posts from. Duplicate IDs are ignored while
+   * Comma-separated numeric user IDs (1-20 values). Duplicate IDs are ignored while
    * preserving first-seen order.
    */
   ids?: string;
@@ -3059,14 +3089,14 @@ export interface UserRetrieveBatchTweetsParams {
   omit?: string;
 
   /**
-   * Posts per user (1-300, default 20). Credits can return fewer. Aliases: limit,
+   * Posts per user (1-20, default 20). Credits can return fewer. Aliases: limit,
    * count, max_results, maxItems, max_items & per_page.
    */
   pageSize?: number;
 
   /**
    * Comma-separated X usernames, with or without @, or profile links such as
-   * x.com/nasa, in place of ids. A name in another case is the same
+   * x.com/nasa (1-20 values), in place of ids. A name in another case is the same
    * account.
    */
   usernames?: string;
@@ -3787,8 +3817,8 @@ export interface UserRetrieveInsightsParams {
 
   /**
    * Recent posts to read for the averages and rates. The read stops at this count,
-   * at the account's oldest post or after about 40 seconds. `sample.read` says how
-   * many it read, and `sample.posts` how many of those the averages used.
+   * at the end of the timeline or after about 40 seconds, and `sample.posts` says
+   * how many it read.
    */
   limit?: number;
 
@@ -4589,6 +4619,12 @@ export interface UserRetrieveMentionsParams {
   omit?: string;
 
   /**
+   * With replies=exclude, also leaves out replies to the author's own posts, so the
+   * search skips every reply.
+   */
+  ownThreads?: 'exclude';
+
+  /**
    * Items per page (1-100, default 20). Source, filters or credits can return fewer.
    * Follow next_cursor for more pages. Aliases: limit, count, max_results, maxItems,
    * max_items & per_page.
@@ -5174,7 +5210,7 @@ export interface UserRetrieveShadowbanParams {
 
   /**
    * Recent posts to read for the timeline, engagement & reply checks. The read stops
-   * at this count, at the account's oldest post or after about 40 seconds.
+   * at this count, at the end of the timeline or after about 40 seconds.
    */
   limit?: number;
 

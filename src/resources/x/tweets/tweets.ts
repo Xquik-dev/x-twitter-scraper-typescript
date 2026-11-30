@@ -1594,6 +1594,7 @@ export declare namespace TweetGetRepliesResponse {
         | 'page_cap'
         | 'partial_view'
         | 'repeated_cursor'
+        | 'reported_held'
         | 'window_covered'
         | 'window_passed';
 
@@ -2227,6 +2228,13 @@ export interface TweetCreateParams {
   media?: Array<string>;
 
   /**
+   * Body param: Media IDs from `client.x.media.upload`, uploaded with this account.
+   * IDs last 24 hours. Send up to 4 image IDs or exactly 1 video ID. Send `media` or
+   * `media_ids`, not both. Media adds 2 credits per started MB across all files.
+   */
+  media_ids?: Array<string>;
+
+  /**
    * Body param: The post to reply to. Any X post ID works, from 1 to 19 digits.
    */
   reply_to_tweet_id?: string;
@@ -2257,7 +2265,7 @@ export interface TweetRetrieveParams {
 
 export interface TweetListParams {
   /**
-   * Posts, separated by commas. Each is a tweet ID or a tweet URL, such as
+   * 1 to 100 posts, separated by commas. Each is a tweet ID or a tweet URL, such as
    * x.com/nasa/status/20. A post named twice is read once. Any other entry is
    * skipped & listed under `skipped` with why. A batch without 1 post gets 400
    * `invalid_tweet_id`.

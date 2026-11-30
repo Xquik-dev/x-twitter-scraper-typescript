@@ -46,7 +46,7 @@ const audit: XTwitterScraper.X.UserRetrieveFollowerAuditResponse = {
       },
       sample: {
         posts: 20,
-        read: 22,
+        read: 20,
         newestAt: '2026-11-07T21:00:00.000Z',
         oldestAt: '2026-11-05T09:00:00.000Z',
       },

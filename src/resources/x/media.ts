@@ -56,6 +56,11 @@ export class Media extends APIResource {
 export interface MediaDownloadResponse {
   cacheHit?: boolean;
 
+  /**
+   * Posts Xquik couldn't read, at no charge. Send them again.
+   */
+  failedTweetIds?: Array<string>;
+
   galleryUrl?: string;
 
   /**
@@ -68,6 +73,11 @@ export interface MediaDownloadResponse {
    * The post's files saved to your gallery. Single downloads only.
    */
   items?: Array<MediaDownloadResponse.Item>;
+
+  /**
+   * Posts with no media to save, at no charge.
+   */
+  noMediaTweetIds?: Array<string>;
 
   totalMedia?: number;
 
@@ -426,9 +436,8 @@ export interface MediaDownloadParams {
   tweetId?: string;
 
   /**
-   * Tweet URLs or IDs. An item that names no post gets 400 `invalid_tweet_id`, which
-   * says which item. Posts Xquik had no time to read come back in
-   * `unprocessedTweetIds`, with no charge. Send them again.
+   * Up to 50 tweet URLs or IDs. An item that names no post gets 400
+   * `invalid_tweet_id`, which says which item.
    */
   tweetIds?: Array<string>;
 

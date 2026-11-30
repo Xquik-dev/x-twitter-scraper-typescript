@@ -23,8 +23,8 @@ export {
   type MonitorUpsertByUsernameResponse,
   type MonitorCreateParams,
   type MonitorUpdateParams,
-  type MonitorUpsertByUsernameParams,
   type MonitorListParams,
+  type MonitorUpsertByUsernameParams,
 } from './monitors';
 export {
   Posts,

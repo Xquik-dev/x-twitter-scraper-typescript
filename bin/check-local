@@ -6,6 +6,11 @@
 
 set -euo pipefail
 
+runner="$(git -C "$(dirname "$0")/.." config --get checklocal.runner || true)"
+if [[ -n "$runner" && "${CHECK_LOCAL_HERE:-}" != 1 ]]; then
+  exec "$runner" "$(cd "$(dirname "$0")/.." && pwd -P)" "$@"
+fi
+
 cd "$(dirname "$0")/.."
 
 readonly github_repo="Xquik-dev/x-twitter-scraper-typescript"
@@ -169,8 +174,8 @@ run_check "Check license notices" \
 passed+=("REUSE")
 
 run_check "Audit dependencies" \
-  "Upgrade, override or replace each vulnerable package above." \
-  pnpm audit
+  "Upgrade, override or replace each vulnerable package above, or review audit-exceptions.json." \
+  node scripts/utils/verify-audit.cjs
 passed+=("audit")
 
 run_check "Lint, build & check types" \

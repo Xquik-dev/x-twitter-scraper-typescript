@@ -105,7 +105,7 @@ const main = async () => {
   /** @type {string[]} */
   const allocated = [];
   const removeWorkspace = () => {
-    for (const directory of allocated) fs.rmSync(directory, { recursive: true, force: true });
+    for (const folder of allocated) fs.rmSync(folder, { recursive: true, force: true });
   };
   /** @type {NodeJS.Signals[]} */
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'];
