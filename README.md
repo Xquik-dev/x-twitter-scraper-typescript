@@ -1,5 +1,9 @@
 # Twitter scraper & X API TypeScript SDK by Xquik
 
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
+[Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
+This TypeScript SDK calls the Xquik API.
+
 Use this Twitter scraper TypeScript SDK by Xquik to search tweets from Node.js.
 Types cover every request & response.
 Public reads need no X developer account.
@@ -11,7 +15,7 @@ Xquik is independent and not affiliated with X Corp.
 
 <!-- trust:win:start -->
 
-The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 1,000. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.173 per 1,000. [Compare each run](https://xquik.com/benchmarks#benchmark-x-tweet-scraper).
+The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 1,000. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.173 per 1,000. [Compare each run](https://xquik.com/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or dedup. Xquik charges only for delivered, unique, filter-matching results.
 
 <!-- trust:win:end -->
 
@@ -49,11 +53,11 @@ Next, read the [TypeScript SDK guide](https://docs.xquik.com/sdks/typescript), [
 [![X (Twitter) API p99 server read time](https://img.shields.io/endpoint?url=https%3A%2F%2Fxquik.com%2Fbadges%2Frest-p99.json)](https://xquik.com/benchmarks#speed)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13740/badge)](https://www.bestpractices.dev/projects/13740)
 
-- 7,800+ downloads of x-twitter-scraper on npm ([source](https://www.npmjs.com/package/x-twitter-scraper)) <!-- trust:npm-x-twitter-scraper 7860 -->
-- 6.1 s p99 REST server read time over 7 days, failures included ([source](https://xquik.com/benchmarks#speed)) <!-- trust:rest-p99 6050 -->
+- 9,500+ downloads of x-twitter-scraper on npm ([source](https://www.npmjs.com/package/x-twitter-scraper)) <!-- trust:npm-x-twitter-scraper 9507 -->
+- 35.8 s p99 REST server read time over 7 days, failures included ([source](https://xquik.com/benchmarks#speed)) <!-- trust:rest-p99 35734 -->
 - This repo meets the OpenSSF Best Practices passing criteria ([source](https://www.bestpractices.dev/projects/13740)) <!-- trust:openssf-x-twitter-scraper-typescript 1 -->
 
-Checked on 2026-11-07. See each number with its date & source on [xquik.com/benchmarks](https://xquik.com/benchmarks) or as [JSON](https://xquik.com/trust.json).
+Checked on 2026-11-30. See each number with its date & source on [xquik.com/benchmarks](https://xquik.com/benchmarks) or as [JSON](https://xquik.com/trust.json).
 
 <!-- trust:end -->
 
@@ -171,24 +175,20 @@ import XTwitterScraper, { toFile } from 'x-twitter-scraper';
 
 const client = new XTwitterScraper();
 
+const bytes = new Uint8Array(await (await fetch('https://xquik.com/logo.png')).arrayBuffer());
+fs.writeFileSync('logo.png', bytes);
+
 // Stream a local file with Node fs.
-await client.x.media.upload({ account: '@elonmusk', file: fs.createReadStream('/path/to/file') });
+await client.x.media.upload({ account: '@elonmusk', file: fs.createReadStream('logo.png') });
 
 // Pass a web File.
-await client.x.media.upload({ account: '@elonmusk', file: new File(['my bytes'], 'file') });
+await client.x.media.upload({ account: '@elonmusk', file: new File([bytes], 'logo.png', { type: 'image/png' }) });
 
 // Pass a fetch Response.
-await client.x.media.upload({ account: '@elonmusk', file: await fetch('https://somesite/file') });
+await client.x.media.upload({ account: '@elonmusk', file: await fetch('https://xquik.com/logo.png') });
 
 // Convert bytes with toFile.
-await client.x.media.upload({
-  account: '@elonmusk',
-  file: await toFile(Buffer.from('my bytes'), 'file'),
-});
-await client.x.media.upload({
-  account: '@elonmusk',
-  file: await toFile(new Uint8Array([0, 1, 2]), 'file'),
-});
+await client.x.media.upload({ account: '@elonmusk', file: await toFile(bytes, 'logo.png') });
 ```
 
 ## Handling errors
@@ -244,7 +244,7 @@ await client.x.tweets.search({ q: 'from:elonmusk', limit: 10 }, {
 
 ### Timeouts
 
-Requests time out after 1 minute. Set a custom `timeout` when needed.
+Requests time out after 80 seconds. Set a custom `timeout` when needed.
 
 <!-- prettier-ignore -->
 ```ts
@@ -351,10 +351,8 @@ Use `client.get`, `client.post`, or another HTTP method for undocumented endpoin
 Client options, including retries, apply to these requests.
 
 ```ts
-await client.post('/some/path', {
-  body: { some_prop: 'foo' },
-  query: { some_query_arg: 'bar' },
-});
+const page = await client.get('/x/tweets/search', { query: { q: 'from:NASA', limit: 1 } });
+console.log(page);
 ```
 
 ### Undocumented request params
@@ -363,8 +361,9 @@ Add `// @ts-expect-error` to an undocumented parameter.
 The SDK sends extra values without runtime type validation.
 
 ```ts
-client.x.tweets.search({
-  // ...
+await client.x.tweets.search({
+  q: 'from:NASA',
+  limit: 10,
   // @ts-expect-error baz is not yet public
   baz: 'undocumented option',
 });
@@ -387,7 +386,7 @@ The SDK uses the global `fetch` function by default.
 Polyfill the global to use another `fetch` implementation.
 
 ```ts
-import fetch from 'my-fetch';
+import { fetch } from 'undici';
 
 globalThis.fetch = fetch;
 ```
@@ -396,7 +395,7 @@ Or pass it to the client.
 
 ```ts
 import XTwitterScraper from 'x-twitter-scraper';
-import fetch from 'my-fetch';
+import { fetch } from 'undici';
 
 const client = new XTwitterScraper({ fetch });
 ```

@@ -1,7 +1,37 @@
 # Changelog
 
-## Unreleased
+## 0.22.0 (2026-11-24)
 
+[Full changelog from v0.21.0 to v0.22.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.21.0...v0.22.0)
+
+This release gives slow API reads more time to answer and adds 2 fields the API added. A client built with no `timeout` now waits up to 80 seconds for a response before it throws a timeout error. `FootballScheduleGame` gains the required `rankings`, so code that builds a game by hand must set it.
+
+- Requests now time out after 80 seconds by default, up from 60, since some API reads take longer than a minute to answer. A `timeout` you pass works as before.
+- Posts return `communityUnavailable` when X shows no Community for the post and names a reason. Its `reason` holds X's words.
+- `client.x.sports.listGames` returns `rankings` on each game, the teams X ranks in its college football poll as `FootballPollRanking`. It's empty when X ranks neither team, & for the NFL.
+
+## 0.21.0 (2026-11-18)
+
+[Full changelog from v0.20.0 to v0.21.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.20.0...v0.21.0)
+
+This release adds X connect links, which you can create, read, revoke and list, each naming the API key that made it. It also adds the analysis sources and filters, the follower audit, the bookmark, block & mute writes, the monitor upsert and the fields the API added since 0.20.0. `client.x.accounts.reauth` now returns the same 3 answers as `create`, so check `status` before you read `xUsername`. `client.x.tweets.search`, `retrieveTweets`, `retrieveReplies` and `retrieveMedia` now return a union of the plain page and its filtered forms, so on TypeScript before 5.2 an array method such as `tweets.reduce` on the result needs the page narrowed first. `ContextAvailability.media`, write records' `action`, `Error.code`, the replies stop reasons and the extraction tool types gain values, so a `switch` that handles every value needs a case for each. Code that builds response objects by hand must set the new required fields. The analysis responses gain `unprocessed_ids`. The batch user and batch tweets responses gain `not_found_ids` and `suspended_ids`, and the batch tweets response also gains `protected_ids`. `ExtractionJob` and the accepted `extractions.run` response gain `url`. A community `creator` always carries `verified`. Media download items gain `posterUrl` and `qualities`, and user insights samples gain `read`. The other changes add methods, parameters and optional fields.
+
+- The 6 `x.analysis` methods take `threadOf`, `repliesBy`, `mediaBy` & `likedBy` to analyze 1 post's thread or 1 account's replies, media or likes. Send no other posts or search with them. `usernames`, `listIds` & `queries` analyze several accounts, Lists or searches as 1 search.
+- Each `x.analysis` response returns `unprocessed_ids`, the posts or texts the time ran out for. Send them again in `tweetIds` or `texts`. They cost nothing. `tweetIds` & `texts` take as many items as the body holds.
+- Tweets & users pages add `endReason`, present on a last page that X cut short. `'stalled'` means X returned no new results 2 times in a row, 30 s apart, so the list may hold more. Read it again later without `cursor`.
+- `client.x.accountConnectionLinks.list` pages through your connect links, newest first, as `AccountConnectionLinkListResponse`. Pass `nextCursor` back as `cursor` while `hasMore` is true. Each link's `apiKeyId` shows which key made it, so you can find and revoke the links a leaked key made.
+- `XAccountConnectionLink` & `AccountConnectionLinkCreateResponse` carry `apiKeyId`, the API key that made the link, or `null` when a dashboard session made it. A link stops while that key is paused and ends once it's revoked.
+- `client.x.users.retrieveBatch` returns `not_found_ids` & `suspended_ids`, and `retrieveBatchTweets` returns those & `protected_ids`. They split `unavailable_ids` by X's answer. `not_found_ids` holds accounts that were deactivated or deleted, `suspended_ids` the accounts X suspended, and `protected_ids` the users whose posts only approved followers see. Code that builds either response by hand must set them.
+- `MonitorFollow.unavailableReason` says why X shows no account on a follow removal whose `reason` is `unavailable`. `not_found` means the account no longer exists, and `suspended` means X suspended it.
+- The 6 `x.analysis` methods take `topic` & `imageShows`. An AI check keeps only posts about the topic or posts whose photos show it, and only kept posts are analyzed, at 2 credits each. Send one of the 2, not both.
+- Each `x.analysis` response returns `topicFilter` or `imageFilter` with the cutoff & counts, present when the request sent that filter.
+- `client.x.users.retrieveMentions` takes `ownThreads`. With `replies: 'exclude'`, `ownThreads: 'exclude'` also leaves out replies to the author's own posts.
+- A tweets page adds `hiddenTimeline`, present on an empty last page when X shows the account's timeline to nobody, so the page doesn't mean the account posted nothing.
+- Follower, following, verified follower, list member and list follower pages add `windowComplete`, present on the last page of an empty list whose profile counts 0 accounts in it.
+- A community's `creator` always carries `verified`, also when it is a full profile.
+- Replies diagnostics add the `reported_held` stop reason, which a strategy returns once the read holds every reply X reports.
+- `client.x.bookmarks.list` & `client.x.getHomeTimeline` take `pageSize`, 1 to 100 items per page.
+- `client.x.media.download` returns `noMediaTweetIds`, the posts with no media to save, & `failedTweetIds`, the posts Xquik couldn't read. Neither is charged.
 - The 6 `x.analysis` methods take `images` in `analysis`. The AI reads up to 4 images per post at no extra cost, and `false` keeps it to the text.
 - `ContextAvailability.media` returns `'images'` when the AI read the post's images. A `switch` that handles every value needs a case for it.
 - `ExtractionJob` and the accepted `extractions.run` response return `url`, the job's dashboard page with every row as a file.
@@ -19,12 +49,21 @@
 - Extraction results return `isDeleted` on a post its author deleted after Xquik saw it.
 - `client.x.users.retrieveInsights` & `retrieveShadowban` take `limit`, the recent posts to read.
 - Extraction tool types gain `user_affiliates`.
-- `client.x.tweets.search`, `client.x.users.retrieveTweets`, `retrieveReplies` & `retrieveMedia` take `topic` & `imageShows`. AI-powered analysis keeps only posts about the topic or posts whose photos show it, and each kept post costs 2 credits.
-- A filtered page returns `topicFilter` or `imageFilter` with the cutoff & counts, and each kept post its `topicScore` or `imageScore`. The 3 user reads return `FilterablePaginatedTweets`, which still reads as `PaginatedTweets`.
+- `client.x.tweets.search`, `client.x.users.retrieveTweets`, `retrieveReplies` & `retrieveMedia` take `topic` & `imageShows`. An AI check keeps only posts about the topic or posts whose photos show it, and each kept post costs 2 credits.
+- A filtered page returns `topicFilter` or `imageFilter` with the cutoff & counts, and each kept post its `topicScore` or `imageScore`. The 3 user reads return `FilterablePaginatedTweets` and `client.x.tweets.search` returns `TweetSearchResponse`, unions of the plain page and its filtered forms. Every field of `PaginatedTweets` reads the same, but on TypeScript before 5.2 an array method such as `tweets.reduce` needs the page narrowed first.
 - `extractions.run` & `estimateCost` take `topic` & `imageShows`, and `ExtractionJob` returns the `topicFilter` or `imageFilter` it ran.
 - `client.x.media.download` takes `imageShows` and returns `imageFilter`.
 - `client.x.users.retrieveFollowerAudit` reads an account's newest followers and returns a `FollowerAudit`. Each follower gets 1 `FollowerClass` with its score & signals, and the report adds coverage, a quality grade, arrival bands, join cohorts, languages, places, top followers & the account's insights. Each follower read costs 1 credit, and the insights add 1.
 - `Error.requiredScope` names the scope an API key needs when the API answers `insufficient_scope`, as `write`, `monitors`, `exports`, `billing` or `full`.
+- `client.monitors.upsertByUsername` creates the monitor of an account or updates it, so the same call twice still leaves 1 monitor. `created` says which one ran.
+- `client.x.accountConnectionLinks.create` makes a link to a page Xquik hosts, where a person connects an X account with no Xquik signup. `retrieve` reads the link & its status, and `delete` revokes it. Treat `url` as a secret, since it holds the token.
+- `client.x.tweets.create` takes `media_ids`, the IDs that `client.x.media.upload` returns. Send `media` or `media_ids`, not both.
+- `client.x.accounts.create` & `reauth` take `connection_attempt_id`, an ID you generate to read the attempt's status even if the response never reaches you. A finished attempt returns `accountId`.
+- `client.x.accounts.reauth` now returns the same 3 answers as `create`. A sign-in still running or waiting on an email code no longer reads as an active account, so check `status` before you read `xUsername`.
+- `client.x.media.download` returns `unprocessedTweetIds`, the posts Xquik had no time to read, at no charge. Send them again.
+- A user insights sample adds `read`, the posts the read covered with reposts & the pinned post included. `posts` counts only those the averages used. Code that builds a sample by hand must set `read`.
+- `Error.code` gains `media_not_uploaded`. A `switch` that handles every code needs a case for it.
+- `bin/check-local` hands its run to the command `git config checklocal.runner` names, with the checkout path and its arguments, unless `CHECK_LOCAL_HERE=1`. `bin/release-local` runs its checks the same way.
 
 ## 0.20.0 (2026-11-04)
 
