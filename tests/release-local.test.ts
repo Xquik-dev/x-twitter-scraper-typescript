@@ -336,7 +336,7 @@ esac
         const result = spawnSync(command, [], { encoding: 'utf8', env: { ...env, ...faults } });
 
         expect(result.status).toBe(1);
-        expect(result.stderr.trimEnd().split('\n').at(-1)).toBe(message);
+        expect(result.stderr.trimEnd().split('\n').pop()).toBe(message);
         expect(published()).toEqual(state);
       } finally {
         rmSync(root, { recursive: true, force: true });
