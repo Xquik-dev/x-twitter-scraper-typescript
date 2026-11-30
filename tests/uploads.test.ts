@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import fs from 'fs';
+import nodeBuffer from 'node:buffer';
 import type { ResponseLike } from 'x-twitter-scraper/internal/to-file';
 import { toFile } from 'x-twitter-scraper/core/uploads';
 
@@ -10,29 +11,39 @@ class MyClass {
   name: string = 'foo';
 }
 
+type ToFileArgument = Parameters<typeof toFile>[0];
+
+const toFileUnchecked = async (value: unknown): Promise<File> => {
+  const pending: unknown = Reflect.apply(toFile, undefined, [value]);
+  const result = await pending;
+  if (!(result instanceof File)) throw new TypeError('toFile returned something other than a File');
+  return result;
+};
+
 function mockResponse({ url, content }: { url: string; content?: Blob }): ResponseLike {
   return {
     url,
-    blob: async () => content || new Blob([]),
+    blob: () => Promise.resolve(content ?? new Blob([])),
   };
 }
 
 describe('toFile', () => {
   it('throws a helpful error for mismatched types', async () => {
-    await expect(
-      // @ts-expect-error intentionally mismatched type
-      toFile({ foo: 'string' }),
-    ).rejects.toThrow('Unexpected data type: object; constructor: Object; props: ["foo"]');
+    expectTypeOf<{ foo: string }>().not.toExtend<ToFileArgument>();
+    expectTypeOf<MyClass>().not.toExtend<ToFileArgument>();
 
-    await expect(
-      // @ts-expect-error intentionally mismatched type
-      toFile(new MyClass()),
-    ).rejects.toThrow('Unexpected data type: object; constructor: MyClass; props: ["name"]');
+    await expect(toFileUnchecked({ foo: 'string' })).rejects.toThrow(
+      'Unexpected data type: object; constructor: Object; props: ["foo"]',
+    );
+
+    await expect(toFileUnchecked(new MyClass())).rejects.toThrow(
+      'Unexpected data type: object; constructor: MyClass; props: ["name"]',
+    );
   });
 
   it('disallows string at the type-level', async () => {
-    // @ts-expect-error we intentionally do not type support for `string`
-    const file = await toFile('contents');
+    expectTypeOf<string>().not.toExtend<ToFileArgument>();
+    const file = await toFileUnchecked('contents');
     await expect(file.text()).resolves.toEqual('contents');
   });
 
@@ -54,6 +65,15 @@ describe('toFile', () => {
     expect(file.name).toEqual('uploads.test.ts');
   });
 
+  it('keeps the bytes of a view over shared memory', async () => {
+    const shared = new Uint8Array(new SharedArrayBuffer(2));
+    shared.set([5, 6]);
+
+    const file = await toFile(shared, 'shared.bin');
+
+    expect([...new Uint8Array(await file.arrayBuffer())]).toEqual([5, 6]);
+  });
+
   it('does not copy File objects', async () => {
     const input = new File(['foo'], 'input.jsonl', { type: 'jsonl' });
     const file = await toFile(input);
@@ -67,27 +87,23 @@ describe('toFile', () => {
     const result = await toFile(input);
     const file: File = result;
     const blob: Blob = result;
-    (void file, blob);
+    expect(file).toBe(blob);
   });
 });
 
 describe('missing File error message', () => {
-  let prevGlobalFile: unknown;
+  let prevGlobalFile: typeof globalThis.File;
   let prevNodeFile: unknown;
   beforeEach(() => {
     vi.resetModules();
-    const buffer = require('node:buffer');
-    // @ts-ignore
     prevGlobalFile = globalThis.File;
-    prevNodeFile = buffer.File;
-    // @ts-ignore
-    globalThis.File = undefined;
-    buffer.File = undefined;
+    prevNodeFile = nodeBuffer.File;
+    Reflect.set(globalThis, 'File', undefined);
+    Reflect.set(nodeBuffer, 'File', undefined);
   });
   afterEach(() => {
-    // @ts-ignore
     globalThis.File = prevGlobalFile;
-    require('node:buffer').File = prevNodeFile;
+    Reflect.set(nodeBuffer, 'File', prevNodeFile);
     vi.resetModules();
   });
 

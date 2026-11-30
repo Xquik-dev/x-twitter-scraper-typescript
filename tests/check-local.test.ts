@@ -70,7 +70,7 @@ const sarif = ({
   });
 
 const fakeCheck = (exitCode: number, line: string) =>
-  `process.${exitCode === 0 ? 'stdout' : 'stderr'}.write(${JSON.stringify(`${line}\n`)});\nprocess.exitCode = ${exitCode};\n`;
+  `process.${exitCode === 0 ? 'stdout' : 'stderr'}.write(${JSON.stringify(`${line}\n`)});\nprocess.exitCode = ${String(exitCode)};\n`;
 
 const covered = fakeCheck(
   0,
@@ -139,7 +139,10 @@ const withRunner = (here: boolean, runnerExit = 0) => {
   try {
     const project = join(root, 'project');
     const log = join(root, 'runner.log');
-    writeFileSync(join(root, 'runner'), `#!/bin/sh\nprintf '%s\\n' "$@" >"${log}"\nexit ${runnerExit}\n`);
+    writeFileSync(
+      join(root, 'runner'),
+      `#!/bin/sh\nprintf '%s\\n' "$@" >"${log}"\nexit ${String(runnerExit)}\n`,
+    );
     chmodSync(join(root, 'runner'), 0o755);
     spawnSync('git', ['init', '--quiet', project], { env });
     spawnSync('git', ['-C', project, 'config', 'checklocal.runner', join(root, 'runner')], { env });

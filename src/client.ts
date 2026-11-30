@@ -5,7 +5,14 @@
 import type { RequestInit, RequestInfo, BodyInit } from './internal/builtin-types';
 import type { HTTPMethod, PromiseOrValue, MergedRequestInit, FinalizedRequestInit } from './internal/types';
 import { uuid4 } from './internal/utils/uuid';
-import { validatePositiveInteger, isAbsoluteURL, safeJSON } from './internal/utils/values';
+import { arrayBufferBytes } from './internal/utils/bytes';
+import {
+  validatePositiveInteger,
+  isAbsoluteURL,
+  isNonEmptyString,
+  isPresent,
+  safeJSON,
+} from './internal/utils/values';
 import { sleep } from './internal/utils/sleep';
 export type { Logger, LogLevel } from './internal/utils/log';
 import { castToError, isAbortError } from './internal/errors';
@@ -279,10 +286,10 @@ export class XTwitterScraper {
   logLevel: LogLevel | undefined;
   fetchOptions: MergedRequestInit | undefined;
 
-  private fetch: Fetch;
-  #encoder: Opts.RequestEncoder;
+  private readonly fetch: Fetch;
+  readonly #encoder: Opts.RequestEncoder;
   protected idempotencyHeader?: string;
-  private _options: ClientOptions;
+  private readonly _options: ClientOptions;
 
   /**
    * API Client for interfacing with the X Twitter Scraper API.
@@ -303,14 +310,15 @@ export class XTwitterScraper {
     bearerToken = readEnv('X_TWITTER_SCRAPER_BEARER_TOKEN') ?? null,
     ...opts
   }: ClientOptions = {}) {
+    const resolvedBaseURL = isNonEmptyString(baseURL) ? baseURL : DEFAULT_BASE_URL;
     const options: ClientOptions = {
       apiKey,
       bearerToken,
       ...opts,
-      baseURL: baseURL || DEFAULT_BASE_URL,
+      baseURL: resolvedBaseURL,
     };
 
-    this.baseURL = options.baseURL!;
+    this.baseURL = resolvedBaseURL;
     this.timeout = options.timeout ?? XTwitterScraper.DEFAULT_TIMEOUT;
     this.logger = options.logger ?? console;
     const defaultLogLevel = 'warn';
@@ -325,7 +333,7 @@ export class XTwitterScraper {
     this.#encoder = Opts.FallbackEncoder;
 
     const customHeadersEnv = readEnv('X_TWITTER_SCRAPER_CUSTOM_HEADERS');
-    if (customHeadersEnv) {
+    if (customHeadersEnv !== undefined) {
       const parsed: Record<string, string> = {};
       for (const line of customHeadersEnv.split('\n')) {
         const colon = line.indexOf(':');
@@ -333,7 +341,7 @@ export class XTwitterScraper {
           parsed[line.substring(0, colon).trim()] = line.substring(colon + 1).trim();
         }
       }
-      options.defaultHeaders = { ...parsed, ...options.defaultHeaders };
+      options.defaultHeaders = buildHeaders([parsed, options.defaultHeaders]);
     }
 
     this._options = options;
@@ -346,20 +354,31 @@ export class XTwitterScraper {
    * Create a new client instance re-using the same options given to the current client with optional overriding.
    */
   withOptions(options: Partial<ClientOptions>): this {
-    const client = new (this.constructor as any as new (props: ClientOptions) => typeof this)({
-      ...this._options,
-      baseURL: this.baseURL,
-      maxRetries: this.maxRetries,
-      timeout: this.timeout,
-      logger: this.logger,
-      logLevel: this.logLevel,
-      fetch: this.fetch,
-      fetchOptions: this.fetchOptions,
-      apiKey: this.apiKey,
-      bearerToken: this.bearerToken,
-      ...options,
-    });
+    const client: unknown = Reflect.construct(this.constructor, [
+      {
+        ...this._options,
+        baseURL: this.baseURL,
+        maxRetries: this.maxRetries,
+        timeout: this.timeout,
+        logger: this.logger,
+        logLevel: this.logLevel,
+        fetch: this.fetch,
+        fetchOptions: this.fetchOptions,
+        apiKey: this.apiKey,
+        bearerToken: this.bearerToken,
+        ...options,
+      },
+    ]);
+    if (!this.#isSameClient(client)) {
+      throw new Errors.XTwitterScraperError(
+        'The client constructor did not return an instance of its own class.',
+      );
+    }
     return client;
+  }
+
+  #isSameClient(value: unknown): value is this {
+    return value instanceof this.constructor;
   }
 
   #baseURLOverridden(): boolean {
@@ -371,14 +390,14 @@ export class XTwitterScraper {
   }
 
   protected validateHeaders({ values, nulls }: NullableHeaders) {
-    if (this.apiKey && values.get('x-api-key')) {
+    if (isNonEmptyString(this.apiKey) && isNonEmptyString(values.get('x-api-key'))) {
       return;
     }
     if (nulls.has('x-api-key')) {
       return;
     }
 
-    if (this.bearerToken && values.get('authorization')) {
+    if (isNonEmptyString(this.bearerToken) && isNonEmptyString(values.get('authorization'))) {
       return;
     }
     if (nulls.has('authorization')) {
@@ -395,23 +414,25 @@ export class XTwitterScraper {
     schemes: { apiKeyAuth?: boolean; oauthBearerAuth?: boolean },
   ): Promise<NullableHeaders | undefined> {
     return buildHeaders([
-      schemes.apiKeyAuth ? await this.apiKeyAuth(opts) : null,
-      schemes.oauthBearerAuth ? await this.oauthBearerAuth(opts) : null,
+      schemes.apiKeyAuth === true ? await this.apiKeyAuth(opts) : null,
+      schemes.oauthBearerAuth === true ? await this.oauthBearerAuth(opts) : null,
     ]);
   }
 
-  protected async apiKeyAuth(_opts: FinalRequestOptions): Promise<NullableHeaders | undefined> {
-    if (this.apiKey == null) {
-      return undefined;
+  protected apiKeyAuth(opts: FinalRequestOptions): Promise<NullableHeaders | undefined>;
+  protected apiKeyAuth(): Promise<NullableHeaders | undefined> {
+    if (this.apiKey === null) {
+      return Promise.resolve(undefined);
     }
-    return buildHeaders([{ 'x-api-key': this.apiKey }]);
+    return Promise.resolve(buildHeaders([{ 'x-api-key': this.apiKey }]));
   }
 
-  protected async oauthBearerAuth(_opts: FinalRequestOptions): Promise<NullableHeaders | undefined> {
-    if (this.bearerToken == null) {
-      return undefined;
+  protected oauthBearerAuth(opts: FinalRequestOptions): Promise<NullableHeaders | undefined>;
+  protected oauthBearerAuth(): Promise<NullableHeaders | undefined> {
+    if (this.bearerToken === null) {
+      return Promise.resolve(undefined);
     }
-    return buildHeaders([{ Authorization: `Bearer ${this.bearerToken}` }]);
+    return Promise.resolve(buildHeaders([{ Authorization: `Bearer ${this.bearerToken}` }]));
   }
 
   protected stringifyQuery(query: object | Record<string, unknown>): string {
@@ -428,19 +449,16 @@ export class XTwitterScraper {
 
   protected makeStatusError(
     status: number,
-    error: Object,
+    error: Errors.APIError['error'],
     message: string | undefined,
     headers: Headers,
   ): Errors.APIError {
     return Errors.APIError.generate(status, error, message, headers);
   }
 
-  buildURL(
-    path: string,
-    query: Record<string, unknown> | null | undefined,
-    defaultBaseURL?: string | undefined,
-  ): string {
-    const baseURL = (!this.#baseURLOverridden() && defaultBaseURL) || this.baseURL;
+  buildURL(path: string, query: object | null | undefined, defaultBaseURL?: string): string {
+    const baseURL =
+      !this.#baseURLOverridden() && isNonEmptyString(defaultBaseURL) ? defaultBaseURL : this.baseURL;
     const url =
       isAbsoluteURL(path) ?
         new URL(path)
@@ -448,23 +466,30 @@ export class XTwitterScraper {
 
     const defaultQuery = this.defaultQuery();
     const pathQuery = Object.fromEntries(url.searchParams);
-    if (!isEmptyObj(defaultQuery) || !isEmptyObj(pathQuery)) {
-      query = { ...pathQuery, ...defaultQuery, ...query };
-    }
+    const mergedQuery =
+      !isEmptyObj(defaultQuery) || !isEmptyObj(pathQuery) ?
+        { ...pathQuery, ...defaultQuery, ...query }
+      : query;
 
-    if (typeof query === 'object' && query && !Array.isArray(query)) {
-      url.search = this.stringifyQuery(query);
+    if (typeof mergedQuery === 'object' && mergedQuery !== null && !Array.isArray(mergedQuery)) {
+      url.search = this.stringifyQuery(mergedQuery);
     }
 
     return url.toString();
   }
 
-  protected async prepareOptions(_options: FinalRequestOptions): Promise<void> {}
+  protected prepareOptions(options: FinalRequestOptions): Promise<void>;
+  protected prepareOptions(): Promise<void> {
+    return Promise.resolve();
+  }
 
-  protected async prepareRequest(
-    _request: RequestInit,
-    _context: { url: string; options: FinalRequestOptions },
-  ): Promise<void> {}
+  protected prepareRequest(
+    request: RequestInit,
+    context: { url: string; options: FinalRequestOptions },
+  ): Promise<void>;
+  protected prepareRequest(): Promise<void> {
+    return Promise.resolve();
+  }
 
   get<Rsp>(path: string, opts?: PromiseOrValue<RequestOptions>): APIPromise<Rsp> {
     return this.methodRequest('get', path, opts);
@@ -507,13 +532,18 @@ export class XTwitterScraper {
 
   private async makeRequest(
     optionsInput: PromiseOrValue<FinalRequestOptions>,
-    retriesRemaining: number | null,
+    retriesInput: number | null,
     retryOfRequestLogID: string | undefined,
   ): Promise<APIResponseProps> {
     const options = await optionsInput;
     const maxRetries = options.maxRetries ?? this.maxRetries;
-    if (retriesRemaining == null) {
-      retriesRemaining = maxRetries;
+    const retriesRemaining = retriesInput ?? maxRetries;
+    if (
+      isNonEmptyString(this.idempotencyHeader) &&
+      options.method !== 'get' &&
+      !isNonEmptyString(options.idempotencyKey)
+    ) {
+      options.idempotencyKey = this.defaultIdempotencyKey();
     }
 
     await this.prepareOptions(options);
@@ -539,7 +569,8 @@ export class XTwitterScraper {
       }),
     );
 
-    if (options.signal?.aborted) {
+    const aborted = (): boolean => options.signal?.aborted === true;
+    if (aborted()) {
       throw new Errors.APIUserAbortError();
     }
 
@@ -548,14 +579,14 @@ export class XTwitterScraper {
     const headersTime = Date.now();
 
     if (response instanceof globalThis.Error) {
-      const retryMessage = `retrying, ${retriesRemaining} attempts remaining`;
-      if (options.signal?.aborted) {
+      const retryMessage = `retrying, ${String(retriesRemaining)} attempts remaining`;
+      if (aborted()) {
         throw new Errors.APIUserAbortError();
       }
       const isTimeout =
         isAbortError(response) ||
         /timed? ?out/i.test(String(response) + ('cause' in response ? String(response.cause) : ''));
-      if (retriesRemaining) {
+      if (retriesRemaining > 0) {
         loggerFor(this).info(
           `[${requestLogID}] connection ${isTimeout ? 'timed out' : 'failed'} - ${retryMessage}`,
         );
@@ -568,7 +599,7 @@ export class XTwitterScraper {
             message: response.message,
           }),
         );
-        return this.retryRequest(options, retriesRemaining, retryOfRequestLogID ?? requestLogID);
+        return await this.retryRequest(options, retriesRemaining, retryOfRequestLogID ?? requestLogID);
       }
       loggerFor(this).info(
         `[${requestLogID}] connection ${isTimeout ? 'timed out' : 'failed'} - error; no more retries left`,
@@ -588,14 +619,14 @@ export class XTwitterScraper {
       throw new Errors.APIConnectionError({ cause: response });
     }
 
-    const responseInfo = `[${requestLogID}${retryLogStr}] ${req.method} ${url} ${
+    const responseInfo = `[${requestLogID}${retryLogStr}] ${String(req.method)} ${url} ${
       response.ok ? 'succeeded' : 'failed'
-    } with status ${response.status} in ${headersTime - startTime}ms`;
+    } with status ${String(response.status)} in ${String(headersTime - startTime)}ms`;
 
     if (!response.ok) {
-      const shouldRetry = await this.shouldRetry(response);
-      if (retriesRemaining && shouldRetry) {
-        const retryMessage = `retrying, ${retriesRemaining} attempts remaining`;
+      const shouldRetry = this.shouldRetry(response);
+      if (retriesRemaining > 0 && shouldRetry) {
+        const retryMessage = `retrying, ${String(retriesRemaining)} attempts remaining`;
 
         await Shims.CancelReadableStream(response.body);
         loggerFor(this).info(`${responseInfo} - ${retryMessage}`);
@@ -609,7 +640,7 @@ export class XTwitterScraper {
             durationMs: headersTime - startTime,
           }),
         );
-        return this.retryRequest(
+        return await this.retryRequest(
           options,
           retriesRemaining,
           retryOfRequestLogID ?? requestLogID,
@@ -621,9 +652,9 @@ export class XTwitterScraper {
 
       loggerFor(this).info(`${responseInfo} - ${retryMessage}`);
 
-      const errText = await response.text().catch((err: any) => castToError(err).message);
-      const errJSON = safeJSON(errText) as any;
-      const errMessage = errJSON ? undefined : errText;
+      const errText = await response.text().catch((err: unknown) => castToError(err).message);
+      const errJSON = safeJSON(errText);
+      const errMessage = Boolean(errJSON) ? undefined : errText;
 
       loggerFor(this).debug(
         `[${requestLogID}] response error (${retryMessage})`,
@@ -637,7 +668,7 @@ export class XTwitterScraper {
         }),
       );
 
-      const err = this.makeStatusError(response.status, errJSON, errMessage, response.headers);
+      const err = this.makeStatusError(response.status, errJSON ?? undefined, errMessage, response.headers);
       throw err;
     }
 
@@ -662,23 +693,23 @@ export class XTwitterScraper {
     ms: number,
     controller: AbortController,
   ): Promise<Response> {
-    const { signal, method, ...options } = init || {};
+    const { signal, method, ...options } = init ?? {};
     const abort = this._makeAbort(controller);
-    if (signal) signal.addEventListener('abort', abort, { once: true });
+    signal?.addEventListener('abort', abort, { once: true });
 
     const timeout = setTimeout(abort, ms);
 
     const isReadableBody =
-      ((globalThis as any).ReadableStream && options.body instanceof (globalThis as any).ReadableStream) ||
+      (typeof ReadableStream === 'function' && options.body instanceof ReadableStream) ||
       (typeof options.body === 'object' && options.body !== null && Symbol.asyncIterator in options.body);
 
     const fetchOptions: RequestInit = {
-      signal: controller.signal as any,
+      signal: controller.signal,
       ...(isReadableBody ? { duplex: 'half' } : {}),
       method: 'GET',
       ...options,
     };
-    if (method) {
+    if (isNonEmptyString(method)) {
       // Custom methods like 'patch' need to be uppercased
       // See https://github.com/nodejs/undici/issues/2294
       fetchOptions.method = method.toUpperCase();
@@ -691,7 +722,7 @@ export class XTwitterScraper {
     }
   }
 
-  private async shouldRetry(response: Response): Promise<boolean> {
+  private shouldRetry(response: Response): boolean {
     const shouldRetryHeader = response.headers.get('x-should-retry');
 
     if (shouldRetryHeader === 'true') return true;
@@ -712,12 +743,12 @@ export class XTwitterScraper {
     options: FinalRequestOptions,
     retriesRemaining: number,
     requestLogID: string,
-    responseHeaders?: Headers | undefined,
+    responseHeaders?: Headers,
   ): Promise<APIResponseProps> {
     let timeoutMillis: number | undefined;
 
     const retryAfterMillisHeader = responseHeaders?.get('retry-after-ms');
-    if (retryAfterMillisHeader) {
+    if (isNonEmptyString(retryAfterMillisHeader)) {
       const timeoutMs = parseFloat(retryAfterMillisHeader);
       if (!Number.isNaN(timeoutMs)) {
         timeoutMillis = timeoutMs;
@@ -725,7 +756,7 @@ export class XTwitterScraper {
     }
 
     const retryAfterHeader = responseHeaders?.get('retry-after');
-    if (retryAfterHeader && !timeoutMillis) {
+    if (isNonEmptyString(retryAfterHeader) && (timeoutMillis === undefined || timeoutMillis === 0)) {
       const timeoutSeconds = parseFloat(retryAfterHeader);
       if (!Number.isNaN(timeoutSeconds)) {
         timeoutMillis = timeoutSeconds * 1000;
@@ -740,7 +771,7 @@ export class XTwitterScraper {
     }
     await sleep(timeoutMillis);
 
-    return this.makeRequest(options, retriesRemaining - 1, requestLogID);
+    return await this.makeRequest(options, retriesRemaining - 1, requestLogID);
   }
 
   private calculateDefaultRetryTimeoutMillis(retriesRemaining: number, maxRetries: number): number {
@@ -763,7 +794,7 @@ export class XTwitterScraper {
     const options = { ...inputOptions };
     const { method, path, query, defaultBaseURL } = options;
 
-    const url = this.buildURL(path!, query as Record<string, unknown>, defaultBaseURL);
+    const url = this.buildURL(path, query, defaultBaseURL);
     if ('timeout' in options) validatePositiveInteger('timeout', options.timeout);
     options.timeout = options.timeout ?? this.timeout;
     const { bodyHeaders, body } = this.buildBody({ options });
@@ -772,12 +803,11 @@ export class XTwitterScraper {
     const req: FinalizedRequestInit = {
       method,
       headers: reqHeaders,
-      ...(options.signal && { signal: options.signal }),
-      ...((globalThis as any).ReadableStream &&
-        body instanceof (globalThis as any).ReadableStream && { duplex: 'half' }),
-      ...(body && { body }),
-      ...((this.fetchOptions as any) ?? {}),
-      ...((options.fetchOptions as any) ?? {}),
+      ...(isPresent(options.signal) && { signal: options.signal }),
+      ...(typeof ReadableStream === 'function' && body instanceof ReadableStream && { duplex: 'half' }),
+      ...(body !== undefined && body !== '' && { body }),
+      ...this.fetchOptions,
+      ...options.fetchOptions,
     };
 
     return { req, url, timeout: options.timeout };
@@ -794,10 +824,10 @@ export class XTwitterScraper {
     bodyHeaders: HeadersLike;
     retryCount: number;
   }): Promise<Headers> {
-    let idempotencyHeaders: HeadersLike = {};
-    if (this.idempotencyHeader && method !== 'get') {
-      if (!options.idempotencyKey) options.idempotencyKey = this.defaultIdempotencyKey();
-      idempotencyHeaders[this.idempotencyHeader] = options.idempotencyKey;
+    const idempotencyHeaders: HeadersLike = {};
+    if (isNonEmptyString(this.idempotencyHeader) && method !== 'get') {
+      idempotencyHeaders[this.idempotencyHeader] =
+        isNonEmptyString(options.idempotencyKey) ? options.idempotencyKey : this.defaultIdempotencyKey();
     }
 
     const security = options.__security ?? { apiKeyAuth: true, oauthBearerAuth: true };
@@ -807,7 +837,9 @@ export class XTwitterScraper {
         Accept: 'application/json',
         'User-Agent': this.getUserAgent(),
         'X-Stainless-Retry-Count': String(retryCount),
-        ...(options.timeout ? { 'X-Stainless-Timeout': String(Math.trunc(options.timeout / 1000)) } : {}),
+        ...(options.timeout !== undefined && options.timeout !== 0 ?
+          { 'X-Stainless-Timeout': String(Math.trunc(options.timeout / 1000)) }
+        : {}),
         ...getPlatformHeaders(),
       },
       await this.authHeaders(options, security),
@@ -816,7 +848,7 @@ export class XTwitterScraper {
       options.headers,
     ]);
 
-    if (security.apiKeyAuth || security.oauthBearerAuth) {
+    if (security.apiKeyAuth === true || security.oauthBearerAuth === true) {
       this.validateHeaders(headers);
     }
 
@@ -824,7 +856,9 @@ export class XTwitterScraper {
   }
 
   private _makeAbort(controller: AbortController) {
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+    };
   }
 
   private buildBody({ options }: { options: FinalRequestOptions }): {
@@ -832,32 +866,35 @@ export class XTwitterScraper {
     body: BodyInit | undefined;
   } {
     const { body, headers: rawHeaders } = options;
-    if (!body) {
-      if (body == null && 'body' in options) {
+    if (!Boolean(body)) {
+      if (!isPresent(body) && 'body' in options) {
         return this.#encoder({ body, headers: buildHeaders([rawHeaders]) });
       }
       return { bodyHeaders: undefined, body: undefined };
     }
     const headers = buildHeaders([rawHeaders]);
+    if (ArrayBuffer.isView(body)) {
+      return { bodyHeaders: undefined, body: arrayBufferBytes(body) };
+    }
     if (
-      ArrayBuffer.isView(body) ||
       body instanceof ArrayBuffer ||
-      body instanceof DataView ||
       (typeof body === 'string' && headers.values.has('content-type')) ||
-      ((globalThis as any).Blob && body instanceof (globalThis as any).Blob) ||
+      (typeof Blob === 'function' && body instanceof Blob) ||
       body instanceof FormData ||
       body instanceof URLSearchParams ||
-      ((globalThis as any).ReadableStream && body instanceof (globalThis as any).ReadableStream)
+      (typeof ReadableStream === 'function' && body instanceof ReadableStream)
     ) {
-      return { bodyHeaders: undefined, body: body as BodyInit };
+      return { bodyHeaders: undefined, body };
     } else if (
       typeof body === 'object' &&
-      (Symbol.asyncIterator in body ||
-        (Symbol.iterator in body && 'next' in body && typeof body.next === 'function'))
+      body !== null &&
+      (Shims.isAsyncIterable(body) ||
+        (Shims.isIterable(body) && 'next' in body && typeof body.next === 'function'))
     ) {
-      return { bodyHeaders: undefined, body: Shims.ReadableStreamFrom(body as AsyncIterable<Uint8Array>) };
+      return { bodyHeaders: undefined, body: Shims.ReadableStreamFrom(Shims.uint8ArrayChunks(body)) };
     } else if (
       typeof body === 'object' &&
+      body !== null &&
       headers.values.get('content-type') === 'application/x-www-form-urlencoded'
     ) {
       return {

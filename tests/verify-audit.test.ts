@@ -4,11 +4,11 @@
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import fc from 'fast-check';
+import { parseJson } from '../scripts/utils/json.cjs';
+import * as policy from '../scripts/utils/verify-audit.cjs';
 
-type Finding = { fixed: boolean; id: string; name: string; severity: string; version: string };
 type Exception = {
   added: string;
   expires: string;
@@ -19,18 +19,10 @@ type Exception = {
   patch: string;
   version: string;
 };
-type Verified = { failures: number; lines: string[] };
-type Policy = {
-  DAY_MS: number;
-  MAX_EXCEPTION_DAYS: number;
-  exceptionFor: (finding: Finding, exceptions: Exception[], now: number) => Exception | undefined;
-  verify: (report: unknown, exceptions: Exception[], now: number) => Verified;
-};
 
 const root = resolve(__dirname, '..');
-const policy: Policy = createRequire(__filename)('../scripts/utils/verify-audit.cjs');
-const { exceptions }: { exceptions: Exception[] } = JSON.parse(
-  readFileSync(resolve(root, 'audit-exceptions.json'), 'utf8'),
+const exceptions = policy.readExceptions(
+  parseJson(readFileSync(resolve(root, 'audit-exceptions.json'), 'utf8')),
 );
 const ROUND = Date.parse('2026-11-17T21:00:00Z');
 
@@ -177,7 +169,7 @@ describe('verify-audit', () => {
         fc.integer({ max: 3, min: 1 }),
         (entries, off, by) => {
           const advisories = entries.map(({ severity, versions }, index) =>
-            advisory(`GHSA-${index}`, 'left', versions, null, severity),
+            advisory(`GHSA-${String(index)}`, 'left', versions, null, severity),
           );
           const exact = audited(advisories);
           const counts = exact.metadata.vulnerabilities;
@@ -257,18 +249,31 @@ process.stdout.write(JSON.stringify(patterns.map((pattern) => {
 })));
 `;
 
-const probe = (
-  patterns: string[],
-  input: string,
-): Array<{ matched: boolean; ms: number; source: string }> => {
+type ProbeRow = { matched: boolean; ms: number; source: string };
+
+const isProbeRow = (value: unknown): value is ProbeRow =>
+  typeof value === 'object' &&
+  value !== null &&
+  'matched' in value &&
+  typeof value.matched === 'boolean' &&
+  'ms' in value &&
+  typeof value.ms === 'number' &&
+  'source' in value &&
+  typeof value.source === 'string';
+
+const probe = (patterns: string[], input: string): ProbeRow[] => {
   const child = spawnSync(process.execPath, ['-e', PROBE], {
     cwd: root,
     encoding: 'utf8',
     env: { ...process.env, PICOMATCH_INPUT: input, PICOMATCH_PATTERNS: JSON.stringify(patterns) },
     timeout: 20_000,
   });
-  if (child.status !== 0) throw new Error(`The picomatch probe exited ${child.status}: ${child.stderr}`);
-  return JSON.parse(child.stdout);
+  if (child.status !== 0)
+    throw new Error(`The picomatch probe exited ${String(child.status)}: ${child.stderr}`);
+  const rows: unknown = JSON.parse(child.stdout);
+  if (!Array.isArray(rows) || !rows.every(isProbeRow))
+    throw new Error(`The picomatch probe printed ${child.stdout}`);
+  return rows;
 };
 
 describe('the installed picomatch', () => {
