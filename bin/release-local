@@ -42,6 +42,9 @@ if ((dry_run == 0)); then
   [[ -n "${COSIGN_PASSWORD:-}" ]] ||
     fail "COSIGN_PASSWORD is unset. Set it to the password of the release signing key, then run bin/release-local again."
 fi
+signing_key="${COSIGN_PRIVATE_KEY:-}"
+signing_password="${COSIGN_PASSWORD:-}"
+unset COSIGN_PRIVATE_KEY COSIGN_PASSWORD
 
 source scripts/temp-directory.sh xquik-typescript-release
 
@@ -133,7 +136,8 @@ jq -n \
     runDetails: {builder: {id: $builder}}
   }' >"${work_directory}/predicate.json"
 (cd "$work_directory" &&
-  cosign attest-blob --yes --key env://COSIGN_PRIVATE_KEY --type slsaprovenance1 \
+  COSIGN_PRIVATE_KEY="$signing_key" COSIGN_PASSWORD="$signing_password" \
+    cosign attest-blob --yes --key env://COSIGN_PRIVATE_KEY --type slsaprovenance1 \
     --predicate predicate.json --bundle "$provenance_file" "$package_file" >/dev/null) ||
   fail "cosign could not attest ${package_file}. Nothing was published. Fix the error above, then run bin/release-local again."
 
