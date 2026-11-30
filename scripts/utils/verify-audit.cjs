@@ -5,11 +5,8 @@
 const fs = require('fs');
 const path = require('path');
 const childProcess = require('child_process');
-const json = require('./json.cjs');
-
-const asObject = json.asObject;
-const isJsonValue = json.isJsonValue;
-const parseJson = json.parseJson;
+const asObject = require('./json.cjs').asObject;
+const parseJson = require('./json.cjs').parseJson;
 
 const MAX_EXCEPTION_DAYS = 14;
 const DAY_MS = 86_400_000;
@@ -58,9 +55,9 @@ const advisoryCountProblems = (advisories, advisoriesBySeverity) => {
     );
 };
 
-/** @type {(report: unknown) => import('./types').AuditRead} */
+/** @type {(report: import('./types').JsonValue) => import('./types').AuditRead} */
 const readReport = (report) => {
-  const object = isJsonValue(report) ? asObject(report) : undefined;
+  const object = asObject(report);
   const advisories = asObject(object?.['advisories']);
   const vulnerabilities = asObject(asObject(object?.['metadata'])?.['vulnerabilities']);
   if (advisories === undefined || vulnerabilities === undefined)
@@ -94,7 +91,7 @@ const exceptionFor = (finding, exceptions, now) =>
       now < Date.parse(exception.expires),
   );
 
-/** @type {(report: unknown, exceptions: import('./types').AuditException[], now: number) => import('./types').AuditVerified} */
+/** @type {(report: import('./types').JsonValue, exceptions: import('./types').AuditException[], now: number) => import('./types').AuditVerified} */
 const verify = (report, exceptions, now) => {
   const { findings, problems } = readReport(report);
   const unread = problems.map((problem) => ({

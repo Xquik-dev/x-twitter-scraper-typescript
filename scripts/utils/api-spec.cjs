@@ -4,8 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const asObject = require('./json.cjs').asObject;
-const parseJson = require('./json.cjs').parseJson;
+const { asObject, parseJson } = require('./json.cjs');
 
 const publicSpec = 'https://xquik.com/openapi.json';
 const httpMethods = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
@@ -117,6 +116,7 @@ const groupEntries = (groups, { field, noun, entryPattern, entryHint, key }) => 
 const readGroups = (root, file, rules) => {
   /** @type {(problem: string) => CheckError} */
   const invalid = (problem) => new CheckError(`${file} is not valid. ${problem}.`);
+  /** @type {string} */
   let text;
   try {
     text = fs.readFileSync(path.join(root, file), 'utf8');

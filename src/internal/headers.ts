@@ -34,7 +34,7 @@ function* iterateHeaders(headers: HeadersLike): IterableIterator<readonly [strin
   }
 
   let shouldClear = false;
-  let iter: Iterable<readonly (HeaderValue | readonly HeaderValue[])[]>;
+  let iter: Iterable<readonly (HeaderValue | readonly HeaderValue[])[], undefined, undefined>;
   if (headers instanceof Headers) {
     iter = headers.entries();
   } else if (isReadonlyArray(headers)) {
@@ -81,9 +81,4 @@ export const buildHeaders = (newHeaders: HeadersLike[]): NullableHeaders => {
     }
   }
   return { [brand_privateNullableHeaders]: true, values: targetHeaders, nulls: nullHeaders };
-};
-
-export const isEmptyHeaders = (headers: HeadersLike) => {
-  for (const _ of iterateHeaders(headers)) return false;
-  return true;
 };

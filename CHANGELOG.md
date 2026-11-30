@@ -65,6 +65,10 @@ This release adds X connect links, which you can create, read, revoke and list, 
 - `Error.code` gains `media_not_uploaded`. A `switch` that handles every code needs a case for it.
 - `bin/check-local` hands its run to the command `git config checklocal.runner` names, with the checkout path and its arguments, unless `CHECK_LOCAL_HERE=1`. `bin/release-local` runs its checks the same way.
 
+### BREAKING CHANGES
+
+- `require('x-twitter-scraper')` returns the package's exports, as its types always said. It's no longer a function, so calling it or using it with `new` fails. Use `new XTwitterScraper(options)` with `XTwitterScraper` from `require('x-twitter-scraper')`.
+
 ### Changes
 
 - `fetchOptions` takes the options your runtime's global `fetch` accepts. Its type no longer changes with how your packages are installed.
@@ -79,12 +83,14 @@ This release adds X connect links, which you can create, read, revoke and list, 
 - `withOptions` throws an `XTwitterScraperError` when a subclass constructor returns an instance of another class.
 - `APIError.error` is typed `string | number | boolean | object | undefined`, not `Object | undefined`. Code and subclasses that type it as `Object` still compile.
 - When the SDK wraps a thrown value that isn't an `Error` and can't be written as JSON, the message names its type, such as `[object Object]`. It no longer calls the value's own `toString`.
+- `Stream`'s async iterator types its return value as `unknown` and the value `next` takes as `undefined`, where both were `any`. `for await` loops compile as before.
 
 ### Bug Fixes
 
 - `defaultHeaders` given as a `Headers` object or as header pairs were dropped when `X_TWITTER_SCRAPER_CUSTOM_HEADERS` was set. The client now sends both.
 - A negative `maxRetries` retried a failed request without end. The client now treats it as 0.
 - A `symbol` value in a multipart form threw a `TypeError` while the SDK built its error message. It now fails with the SDK's own message, which names the value.
+- A subpath that ends in `.js` or `.mjs`, such as `x-twitter-scraper/client.js`, loads the ES module build for `import` and the CommonJS build for `require`. Each subpath now gives the same classes as the package root in both module systems.
 
 ### Chores
 
