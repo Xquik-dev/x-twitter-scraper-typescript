@@ -170,6 +170,24 @@ export interface AnalysisBrandResponse {
    * Each post without an analysis, by ID & reason. These cost nothing.
    */
   unanalyzed: Array<AnalysisBrandResponse.Unanalyzed>;
+
+  /**
+   * IDs of the posts or texts the time ran out for. Send them again in tweetIds, or
+   * those texts in texts. They cost nothing.
+   */
+  unprocessed_ids: Array<string>;
+
+  /**
+   * What the image filter asked & how many posts it kept. Present when the request
+   * sent imageShows.
+   */
+  imageFilter?: Shared.ImageFilterSummary;
+
+  /**
+   * What the topic filter asked & how many posts it kept. Present when the request
+   * sent topic.
+   */
+  topicFilter?: Shared.TopicFilterSummary;
 }
 
 export declare namespace AnalysisBrandResponse {
@@ -582,6 +600,24 @@ export interface AnalysisClassifyResponse {
    * Each post without an analysis, by ID & reason. These cost nothing.
    */
   unanalyzed: Array<AnalysisClassifyResponse.Unanalyzed>;
+
+  /**
+   * IDs of the posts or texts the time ran out for. Send them again in tweetIds, or
+   * those texts in texts. They cost nothing.
+   */
+  unprocessed_ids: Array<string>;
+
+  /**
+   * What the image filter asked & how many posts it kept. Present when the request
+   * sent imageShows.
+   */
+  imageFilter?: Shared.ImageFilterSummary;
+
+  /**
+   * What the topic filter asked & how many posts it kept. Present when the request
+   * sent topic.
+   */
+  topicFilter?: Shared.TopicFilterSummary;
 }
 
 export declare namespace AnalysisClassifyResponse {
@@ -994,6 +1030,24 @@ export interface AnalysisMarketSignalsResponse {
    * Each post without an analysis, by ID & reason. These cost nothing.
    */
   unanalyzed: Array<AnalysisMarketSignalsResponse.Unanalyzed>;
+
+  /**
+   * IDs of the posts or texts the time ran out for. Send them again in tweetIds, or
+   * those texts in texts. They cost nothing.
+   */
+  unprocessed_ids: Array<string>;
+
+  /**
+   * What the image filter asked & how many posts it kept. Present when the request
+   * sent imageShows.
+   */
+  imageFilter?: Shared.ImageFilterSummary;
+
+  /**
+   * What the topic filter asked & how many posts it kept. Present when the request
+   * sent topic.
+   */
+  topicFilter?: Shared.TopicFilterSummary;
 }
 
 export declare namespace AnalysisMarketSignalsResponse {
@@ -1406,6 +1460,24 @@ export interface AnalysisNewsResponse {
    * Each post without an analysis, by ID & reason. These cost nothing.
    */
   unanalyzed: Array<AnalysisNewsResponse.Unanalyzed>;
+
+  /**
+   * IDs of the posts or texts the time ran out for. Send them again in tweetIds, or
+   * those texts in texts. They cost nothing.
+   */
+  unprocessed_ids: Array<string>;
+
+  /**
+   * What the image filter asked & how many posts it kept. Present when the request
+   * sent imageShows.
+   */
+  imageFilter?: Shared.ImageFilterSummary;
+
+  /**
+   * What the topic filter asked & how many posts it kept. Present when the request
+   * sent topic.
+   */
+  topicFilter?: Shared.TopicFilterSummary;
 }
 
 export declare namespace AnalysisNewsResponse {
@@ -1818,6 +1890,24 @@ export interface AnalysisSentimentResponse {
    * Each post without an analysis, by ID & reason. These cost nothing.
    */
   unanalyzed: Array<AnalysisSentimentResponse.Unanalyzed>;
+
+  /**
+   * IDs of the posts or texts the time ran out for. Send them again in tweetIds, or
+   * those texts in texts. They cost nothing.
+   */
+  unprocessed_ids: Array<string>;
+
+  /**
+   * What the image filter asked & how many posts it kept. Present when the request
+   * sent imageShows.
+   */
+  imageFilter?: Shared.ImageFilterSummary;
+
+  /**
+   * What the topic filter asked & how many posts it kept. Present when the request
+   * sent topic.
+   */
+  topicFilter?: Shared.TopicFilterSummary;
 }
 
 export declare namespace AnalysisSentimentResponse {
@@ -2230,6 +2320,24 @@ export interface AnalysisViralScoreResponse {
    * Each post without an analysis, by ID & reason. These cost nothing.
    */
   unanalyzed: Array<AnalysisViralScoreResponse.Unanalyzed>;
+
+  /**
+   * IDs of the posts or texts the time ran out for. Send them again in tweetIds, or
+   * those texts in texts. They cost nothing.
+   */
+  unprocessed_ids: Array<string>;
+
+  /**
+   * What the image filter asked & how many posts it kept. Present when the request
+   * sent imageShows.
+   */
+  imageFilter?: Shared.ImageFilterSummary;
+
+  /**
+   * What the topic filter asked & how many posts it kept. Present when the request
+   * sent topic.
+   */
+  topicFilter?: Shared.TopicFilterSummary;
 }
 
 export declare namespace AnalysisViralScoreResponse {
@@ -2629,12 +2737,31 @@ export interface AnalysisBrandParams {
   baseline?: Array<AnalysisBrandParams.Baseline>;
 
   /**
-   * The next_cursor of the page before. Send the same search with it.
+   * The next_cursor of the page before. Send the same search or page with it.
    */
   cursor?: string;
 
   /**
-   * Maximum posts to analyze from the search. Credits can return fewer.
+   * Keep only posts whose photos show this, the same as the Actors' imageShows
+   * input. Send charts, screenshots, product_photos, memes or people, or describe it
+   * in words, such as a rocket. AI-powered analysis checks posts with photos X
+   * doesn't mark sensitive & keeps scores of 0.5 or more. Only kept posts are
+   * analyzed & cost 2 credits each. imageFilter states the cutoff & counts. Send
+   * topic or imageShows, not both.
+   */
+  imageShows?: string;
+
+  /**
+   * Analyze the posts 1 account liked, as /x/users/{id}/likes reads them. Send a
+   * handle, with or without @, a user ID or a profile URL. Send no other posts or
+   * search with it.
+   */
+  likedBy?: string;
+
+  /**
+   * Maximum posts to analyze from the search or page. A low credit balance can
+   * return fewer. When the time runs out first, send next_cursor as cursor for the
+   * rest.
    */
   limit?: number;
 
@@ -2642,6 +2769,26 @@ export interface AnalysisBrandParams {
    * Analyze a public List's posts. Send its ID or URL.
    */
   listId?: string;
+
+  /**
+   * Analyze the posts of several public Lists in 1 search. Send their IDs or URLs.
+   * listId, when sent, joins them.
+   */
+  listIds?: Array<string>;
+
+  /**
+   * Analyze 1 account's posts with photos or videos, as its Media tab shows them.
+   * /x/users/{id}/media reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  mediaBy?: string;
+
+  /**
+   * X searches to analyze as 1 search. A post matching any of them counts. Each
+   * takes the operators of query. query, when sent, joins them. X searches up to 512
+   * characters, counted with the other search fields.
+   */
+  queries?: Array<string>;
 
   /**
    * X search to analyze, with the operators of /x/tweets/search, such as from:nasa
@@ -2661,6 +2808,13 @@ export interface AnalysisBrandParams {
   quotesOf?: string;
 
   /**
+   * Analyze 1 account's posts & replies, as its Replies tab shows them.
+   * /x/users/{id}/replies reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  repliesBy?: string;
+
+  /**
    * Analyze the replies in 1 post's conversation. Send its ID or URL.
    */
   repliesTo?: string;
@@ -2672,13 +2826,30 @@ export interface AnalysisBrandParams {
   sinceTime?: string | number;
 
   /**
-   * Your own texts to analyze, such as drafts. Reads nothing from X. Each text costs
-   * the same as 1 analyzed post.
+   * Your own texts to analyze, such as drafts, as many as the body holds. Reads
+   * nothing from X. Each text costs the same as 1 analyzed post. Texts left when the
+   * time runs out come back in unprocessed_ids.
    */
   texts?: Array<string>;
 
   /**
-   * Post IDs or post URLs to analyze, up to 100.
+   * Analyze 1 post's thread, as /x/tweets/{id}/thread reads it. Send the post's ID
+   * or URL. Send no other posts or search with it.
+   */
+  threadOf?: string;
+
+  /**
+   * Keep only posts about this topic, the same as the Actors' topic input.
+   * AI-powered analysis asks "Is this post about <topic>?" of each post & keeps
+   * scores of 0.5 or more. Only kept posts are analyzed & cost 2 credits each, & a
+   * post the filter drops costs nothing. topicFilter states the cutoff & counts.
+   * Send topic or imageShows, not both.
+   */
+  topic?: string;
+
+  /**
+   * Post IDs or post URLs to analyze, as many as the body holds. Posts left when the
+   * time runs out come back in unprocessed_ids.
    */
   tweetIds?: Array<string>;
 
@@ -2692,6 +2863,12 @@ export interface AnalysisBrandParams {
    * Analyze 1 account's posts. Send a handle, with or without @, or a profile URL.
    */
   username?: string;
+
+  /**
+   * Analyze the posts of several accounts in 1 search. Send handles, with or
+   * without @, or profile URLs. username, when sent, joins them.
+   */
+  usernames?: Array<string>;
 }
 
 export declare namespace AnalysisBrandParams {
@@ -2858,12 +3035,31 @@ export interface AnalysisClassifyParams {
   baseline?: Array<AnalysisClassifyParams.Baseline>;
 
   /**
-   * The next_cursor of the page before. Send the same search with it.
+   * The next_cursor of the page before. Send the same search or page with it.
    */
   cursor?: string;
 
   /**
-   * Maximum posts to analyze from the search. Credits can return fewer.
+   * Keep only posts whose photos show this, the same as the Actors' imageShows
+   * input. Send charts, screenshots, product_photos, memes or people, or describe it
+   * in words, such as a rocket. AI-powered analysis checks posts with photos X
+   * doesn't mark sensitive & keeps scores of 0.5 or more. Only kept posts are
+   * analyzed & cost 2 credits each. imageFilter states the cutoff & counts. Send
+   * topic or imageShows, not both.
+   */
+  imageShows?: string;
+
+  /**
+   * Analyze the posts 1 account liked, as /x/users/{id}/likes reads them. Send a
+   * handle, with or without @, a user ID or a profile URL. Send no other posts or
+   * search with it.
+   */
+  likedBy?: string;
+
+  /**
+   * Maximum posts to analyze from the search or page. A low credit balance can
+   * return fewer. When the time runs out first, send next_cursor as cursor for the
+   * rest.
    */
   limit?: number;
 
@@ -2871,6 +3067,26 @@ export interface AnalysisClassifyParams {
    * Analyze a public List's posts. Send its ID or URL.
    */
   listId?: string;
+
+  /**
+   * Analyze the posts of several public Lists in 1 search. Send their IDs or URLs.
+   * listId, when sent, joins them.
+   */
+  listIds?: Array<string>;
+
+  /**
+   * Analyze 1 account's posts with photos or videos, as its Media tab shows them.
+   * /x/users/{id}/media reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  mediaBy?: string;
+
+  /**
+   * X searches to analyze as 1 search. A post matching any of them counts. Each
+   * takes the operators of query. query, when sent, joins them. X searches up to 512
+   * characters, counted with the other search fields.
+   */
+  queries?: Array<string>;
 
   /**
    * X search to analyze, with the operators of /x/tweets/search, such as from:nasa
@@ -2890,6 +3106,13 @@ export interface AnalysisClassifyParams {
   quotesOf?: string;
 
   /**
+   * Analyze 1 account's posts & replies, as its Replies tab shows them.
+   * /x/users/{id}/replies reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  repliesBy?: string;
+
+  /**
    * Analyze the replies in 1 post's conversation. Send its ID or URL.
    */
   repliesTo?: string;
@@ -2901,13 +3124,30 @@ export interface AnalysisClassifyParams {
   sinceTime?: string | number;
 
   /**
-   * Your own texts to analyze, such as drafts. Reads nothing from X. Each text costs
-   * the same as 1 analyzed post.
+   * Your own texts to analyze, such as drafts, as many as the body holds. Reads
+   * nothing from X. Each text costs the same as 1 analyzed post. Texts left when the
+   * time runs out come back in unprocessed_ids.
    */
   texts?: Array<string>;
 
   /**
-   * Post IDs or post URLs to analyze, up to 100.
+   * Analyze 1 post's thread, as /x/tweets/{id}/thread reads it. Send the post's ID
+   * or URL. Send no other posts or search with it.
+   */
+  threadOf?: string;
+
+  /**
+   * Keep only posts about this topic, the same as the Actors' topic input.
+   * AI-powered analysis asks "Is this post about <topic>?" of each post & keeps
+   * scores of 0.5 or more. Only kept posts are analyzed & cost 2 credits each, & a
+   * post the filter drops costs nothing. topicFilter states the cutoff & counts.
+   * Send topic or imageShows, not both.
+   */
+  topic?: string;
+
+  /**
+   * Post IDs or post URLs to analyze, as many as the body holds. Posts left when the
+   * time runs out come back in unprocessed_ids.
    */
   tweetIds?: Array<string>;
 
@@ -2921,6 +3161,12 @@ export interface AnalysisClassifyParams {
    * Analyze 1 account's posts. Send a handle, with or without @, or a profile URL.
    */
   username?: string;
+
+  /**
+   * Analyze the posts of several accounts in 1 search. Send handles, with or
+   * without @, or profile URLs. username, when sent, joins them.
+   */
+  usernames?: Array<string>;
 }
 
 export declare namespace AnalysisClassifyParams {
@@ -3087,12 +3333,31 @@ export interface AnalysisMarketSignalsParams {
   baseline?: Array<AnalysisMarketSignalsParams.Baseline>;
 
   /**
-   * The next_cursor of the page before. Send the same search with it.
+   * The next_cursor of the page before. Send the same search or page with it.
    */
   cursor?: string;
 
   /**
-   * Maximum posts to analyze from the search. Credits can return fewer.
+   * Keep only posts whose photos show this, the same as the Actors' imageShows
+   * input. Send charts, screenshots, product_photos, memes or people, or describe it
+   * in words, such as a rocket. AI-powered analysis checks posts with photos X
+   * doesn't mark sensitive & keeps scores of 0.5 or more. Only kept posts are
+   * analyzed & cost 2 credits each. imageFilter states the cutoff & counts. Send
+   * topic or imageShows, not both.
+   */
+  imageShows?: string;
+
+  /**
+   * Analyze the posts 1 account liked, as /x/users/{id}/likes reads them. Send a
+   * handle, with or without @, a user ID or a profile URL. Send no other posts or
+   * search with it.
+   */
+  likedBy?: string;
+
+  /**
+   * Maximum posts to analyze from the search or page. A low credit balance can
+   * return fewer. When the time runs out first, send next_cursor as cursor for the
+   * rest.
    */
   limit?: number;
 
@@ -3100,6 +3365,26 @@ export interface AnalysisMarketSignalsParams {
    * Analyze a public List's posts. Send its ID or URL.
    */
   listId?: string;
+
+  /**
+   * Analyze the posts of several public Lists in 1 search. Send their IDs or URLs.
+   * listId, when sent, joins them.
+   */
+  listIds?: Array<string>;
+
+  /**
+   * Analyze 1 account's posts with photos or videos, as its Media tab shows them.
+   * /x/users/{id}/media reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  mediaBy?: string;
+
+  /**
+   * X searches to analyze as 1 search. A post matching any of them counts. Each
+   * takes the operators of query. query, when sent, joins them. X searches up to 512
+   * characters, counted with the other search fields.
+   */
+  queries?: Array<string>;
 
   /**
    * X search to analyze, with the operators of /x/tweets/search, such as from:nasa
@@ -3119,6 +3404,13 @@ export interface AnalysisMarketSignalsParams {
   quotesOf?: string;
 
   /**
+   * Analyze 1 account's posts & replies, as its Replies tab shows them.
+   * /x/users/{id}/replies reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  repliesBy?: string;
+
+  /**
    * Analyze the replies in 1 post's conversation. Send its ID or URL.
    */
   repliesTo?: string;
@@ -3130,13 +3422,30 @@ export interface AnalysisMarketSignalsParams {
   sinceTime?: string | number;
 
   /**
-   * Your own texts to analyze, such as drafts. Reads nothing from X. Each text costs
-   * the same as 1 analyzed post.
+   * Your own texts to analyze, such as drafts, as many as the body holds. Reads
+   * nothing from X. Each text costs the same as 1 analyzed post. Texts left when the
+   * time runs out come back in unprocessed_ids.
    */
   texts?: Array<string>;
 
   /**
-   * Post IDs or post URLs to analyze, up to 100.
+   * Analyze 1 post's thread, as /x/tweets/{id}/thread reads it. Send the post's ID
+   * or URL. Send no other posts or search with it.
+   */
+  threadOf?: string;
+
+  /**
+   * Keep only posts about this topic, the same as the Actors' topic input.
+   * AI-powered analysis asks "Is this post about <topic>?" of each post & keeps
+   * scores of 0.5 or more. Only kept posts are analyzed & cost 2 credits each, & a
+   * post the filter drops costs nothing. topicFilter states the cutoff & counts.
+   * Send topic or imageShows, not both.
+   */
+  topic?: string;
+
+  /**
+   * Post IDs or post URLs to analyze, as many as the body holds. Posts left when the
+   * time runs out come back in unprocessed_ids.
    */
   tweetIds?: Array<string>;
 
@@ -3150,6 +3459,12 @@ export interface AnalysisMarketSignalsParams {
    * Analyze 1 account's posts. Send a handle, with or without @, or a profile URL.
    */
   username?: string;
+
+  /**
+   * Analyze the posts of several accounts in 1 search. Send handles, with or
+   * without @, or profile URLs. username, when sent, joins them.
+   */
+  usernames?: Array<string>;
 }
 
 export declare namespace AnalysisMarketSignalsParams {
@@ -3316,12 +3631,31 @@ export interface AnalysisNewsParams {
   baseline?: Array<AnalysisNewsParams.Baseline>;
 
   /**
-   * The next_cursor of the page before. Send the same search with it.
+   * The next_cursor of the page before. Send the same search or page with it.
    */
   cursor?: string;
 
   /**
-   * Maximum posts to analyze from the search. Credits can return fewer.
+   * Keep only posts whose photos show this, the same as the Actors' imageShows
+   * input. Send charts, screenshots, product_photos, memes or people, or describe it
+   * in words, such as a rocket. AI-powered analysis checks posts with photos X
+   * doesn't mark sensitive & keeps scores of 0.5 or more. Only kept posts are
+   * analyzed & cost 2 credits each. imageFilter states the cutoff & counts. Send
+   * topic or imageShows, not both.
+   */
+  imageShows?: string;
+
+  /**
+   * Analyze the posts 1 account liked, as /x/users/{id}/likes reads them. Send a
+   * handle, with or without @, a user ID or a profile URL. Send no other posts or
+   * search with it.
+   */
+  likedBy?: string;
+
+  /**
+   * Maximum posts to analyze from the search or page. A low credit balance can
+   * return fewer. When the time runs out first, send next_cursor as cursor for the
+   * rest.
    */
   limit?: number;
 
@@ -3329,6 +3663,26 @@ export interface AnalysisNewsParams {
    * Analyze a public List's posts. Send its ID or URL.
    */
   listId?: string;
+
+  /**
+   * Analyze the posts of several public Lists in 1 search. Send their IDs or URLs.
+   * listId, when sent, joins them.
+   */
+  listIds?: Array<string>;
+
+  /**
+   * Analyze 1 account's posts with photos or videos, as its Media tab shows them.
+   * /x/users/{id}/media reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  mediaBy?: string;
+
+  /**
+   * X searches to analyze as 1 search. A post matching any of them counts. Each
+   * takes the operators of query. query, when sent, joins them. X searches up to 512
+   * characters, counted with the other search fields.
+   */
+  queries?: Array<string>;
 
   /**
    * X search to analyze, with the operators of /x/tweets/search, such as from:nasa
@@ -3348,6 +3702,13 @@ export interface AnalysisNewsParams {
   quotesOf?: string;
 
   /**
+   * Analyze 1 account's posts & replies, as its Replies tab shows them.
+   * /x/users/{id}/replies reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  repliesBy?: string;
+
+  /**
    * Analyze the replies in 1 post's conversation. Send its ID or URL.
    */
   repliesTo?: string;
@@ -3359,13 +3720,30 @@ export interface AnalysisNewsParams {
   sinceTime?: string | number;
 
   /**
-   * Your own texts to analyze, such as drafts. Reads nothing from X. Each text costs
-   * the same as 1 analyzed post.
+   * Your own texts to analyze, such as drafts, as many as the body holds. Reads
+   * nothing from X. Each text costs the same as 1 analyzed post. Texts left when the
+   * time runs out come back in unprocessed_ids.
    */
   texts?: Array<string>;
 
   /**
-   * Post IDs or post URLs to analyze, up to 100.
+   * Analyze 1 post's thread, as /x/tweets/{id}/thread reads it. Send the post's ID
+   * or URL. Send no other posts or search with it.
+   */
+  threadOf?: string;
+
+  /**
+   * Keep only posts about this topic, the same as the Actors' topic input.
+   * AI-powered analysis asks "Is this post about <topic>?" of each post & keeps
+   * scores of 0.5 or more. Only kept posts are analyzed & cost 2 credits each, & a
+   * post the filter drops costs nothing. topicFilter states the cutoff & counts.
+   * Send topic or imageShows, not both.
+   */
+  topic?: string;
+
+  /**
+   * Post IDs or post URLs to analyze, as many as the body holds. Posts left when the
+   * time runs out come back in unprocessed_ids.
    */
   tweetIds?: Array<string>;
 
@@ -3379,6 +3757,12 @@ export interface AnalysisNewsParams {
    * Analyze 1 account's posts. Send a handle, with or without @, or a profile URL.
    */
   username?: string;
+
+  /**
+   * Analyze the posts of several accounts in 1 search. Send handles, with or
+   * without @, or profile URLs. username, when sent, joins them.
+   */
+  usernames?: Array<string>;
 }
 
 export declare namespace AnalysisNewsParams {
@@ -3545,12 +3929,31 @@ export interface AnalysisSentimentParams {
   baseline?: Array<AnalysisSentimentParams.Baseline>;
 
   /**
-   * The next_cursor of the page before. Send the same search with it.
+   * The next_cursor of the page before. Send the same search or page with it.
    */
   cursor?: string;
 
   /**
-   * Maximum posts to analyze from the search. Credits can return fewer.
+   * Keep only posts whose photos show this, the same as the Actors' imageShows
+   * input. Send charts, screenshots, product_photos, memes or people, or describe it
+   * in words, such as a rocket. AI-powered analysis checks posts with photos X
+   * doesn't mark sensitive & keeps scores of 0.5 or more. Only kept posts are
+   * analyzed & cost 2 credits each. imageFilter states the cutoff & counts. Send
+   * topic or imageShows, not both.
+   */
+  imageShows?: string;
+
+  /**
+   * Analyze the posts 1 account liked, as /x/users/{id}/likes reads them. Send a
+   * handle, with or without @, a user ID or a profile URL. Send no other posts or
+   * search with it.
+   */
+  likedBy?: string;
+
+  /**
+   * Maximum posts to analyze from the search or page. A low credit balance can
+   * return fewer. When the time runs out first, send next_cursor as cursor for the
+   * rest.
    */
   limit?: number;
 
@@ -3558,6 +3961,26 @@ export interface AnalysisSentimentParams {
    * Analyze a public List's posts. Send its ID or URL.
    */
   listId?: string;
+
+  /**
+   * Analyze the posts of several public Lists in 1 search. Send their IDs or URLs.
+   * listId, when sent, joins them.
+   */
+  listIds?: Array<string>;
+
+  /**
+   * Analyze 1 account's posts with photos or videos, as its Media tab shows them.
+   * /x/users/{id}/media reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  mediaBy?: string;
+
+  /**
+   * X searches to analyze as 1 search. A post matching any of them counts. Each
+   * takes the operators of query. query, when sent, joins them. X searches up to 512
+   * characters, counted with the other search fields.
+   */
+  queries?: Array<string>;
 
   /**
    * X search to analyze, with the operators of /x/tweets/search, such as from:nasa
@@ -3577,6 +4000,13 @@ export interface AnalysisSentimentParams {
   quotesOf?: string;
 
   /**
+   * Analyze 1 account's posts & replies, as its Replies tab shows them.
+   * /x/users/{id}/replies reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  repliesBy?: string;
+
+  /**
    * Analyze the replies in 1 post's conversation. Send its ID or URL.
    */
   repliesTo?: string;
@@ -3588,13 +4018,30 @@ export interface AnalysisSentimentParams {
   sinceTime?: string | number;
 
   /**
-   * Your own texts to analyze, such as drafts. Reads nothing from X. Each text costs
-   * the same as 1 analyzed post.
+   * Your own texts to analyze, such as drafts, as many as the body holds. Reads
+   * nothing from X. Each text costs the same as 1 analyzed post. Texts left when the
+   * time runs out come back in unprocessed_ids.
    */
   texts?: Array<string>;
 
   /**
-   * Post IDs or post URLs to analyze, up to 100.
+   * Analyze 1 post's thread, as /x/tweets/{id}/thread reads it. Send the post's ID
+   * or URL. Send no other posts or search with it.
+   */
+  threadOf?: string;
+
+  /**
+   * Keep only posts about this topic, the same as the Actors' topic input.
+   * AI-powered analysis asks "Is this post about <topic>?" of each post & keeps
+   * scores of 0.5 or more. Only kept posts are analyzed & cost 2 credits each, & a
+   * post the filter drops costs nothing. topicFilter states the cutoff & counts.
+   * Send topic or imageShows, not both.
+   */
+  topic?: string;
+
+  /**
+   * Post IDs or post URLs to analyze, as many as the body holds. Posts left when the
+   * time runs out come back in unprocessed_ids.
    */
   tweetIds?: Array<string>;
 
@@ -3608,6 +4055,12 @@ export interface AnalysisSentimentParams {
    * Analyze 1 account's posts. Send a handle, with or without @, or a profile URL.
    */
   username?: string;
+
+  /**
+   * Analyze the posts of several accounts in 1 search. Send handles, with or
+   * without @, or profile URLs. username, when sent, joins them.
+   */
+  usernames?: Array<string>;
 }
 
 export declare namespace AnalysisSentimentParams {
@@ -3774,12 +4227,31 @@ export interface AnalysisViralScoreParams {
   baseline?: Array<AnalysisViralScoreParams.Baseline>;
 
   /**
-   * The next_cursor of the page before. Send the same search with it.
+   * The next_cursor of the page before. Send the same search or page with it.
    */
   cursor?: string;
 
   /**
-   * Maximum posts to analyze from the search. Credits can return fewer.
+   * Keep only posts whose photos show this, the same as the Actors' imageShows
+   * input. Send charts, screenshots, product_photos, memes or people, or describe it
+   * in words, such as a rocket. AI-powered analysis checks posts with photos X
+   * doesn't mark sensitive & keeps scores of 0.5 or more. Only kept posts are
+   * analyzed & cost 2 credits each. imageFilter states the cutoff & counts. Send
+   * topic or imageShows, not both.
+   */
+  imageShows?: string;
+
+  /**
+   * Analyze the posts 1 account liked, as /x/users/{id}/likes reads them. Send a
+   * handle, with or without @, a user ID or a profile URL. Send no other posts or
+   * search with it.
+   */
+  likedBy?: string;
+
+  /**
+   * Maximum posts to analyze from the search or page. A low credit balance can
+   * return fewer. When the time runs out first, send next_cursor as cursor for the
+   * rest.
    */
   limit?: number;
 
@@ -3787,6 +4259,26 @@ export interface AnalysisViralScoreParams {
    * Analyze a public List's posts. Send its ID or URL.
    */
   listId?: string;
+
+  /**
+   * Analyze the posts of several public Lists in 1 search. Send their IDs or URLs.
+   * listId, when sent, joins them.
+   */
+  listIds?: Array<string>;
+
+  /**
+   * Analyze 1 account's posts with photos or videos, as its Media tab shows them.
+   * /x/users/{id}/media reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  mediaBy?: string;
+
+  /**
+   * X searches to analyze as 1 search. A post matching any of them counts. Each
+   * takes the operators of query. query, when sent, joins them. X searches up to 512
+   * characters, counted with the other search fields.
+   */
+  queries?: Array<string>;
 
   /**
    * X search to analyze, with the operators of /x/tweets/search, such as from:nasa
@@ -3806,6 +4298,13 @@ export interface AnalysisViralScoreParams {
   quotesOf?: string;
 
   /**
+   * Analyze 1 account's posts & replies, as its Replies tab shows them.
+   * /x/users/{id}/replies reads the same posts. Send a handle, with or without @, a
+   * user ID or a profile URL. Send no other posts or search with it.
+   */
+  repliesBy?: string;
+
+  /**
    * Analyze the replies in 1 post's conversation. Send its ID or URL.
    */
   repliesTo?: string;
@@ -3817,13 +4316,30 @@ export interface AnalysisViralScoreParams {
   sinceTime?: string | number;
 
   /**
-   * Your own texts to analyze, such as drafts. Reads nothing from X. Each text costs
-   * the same as 1 analyzed post.
+   * Your own texts to analyze, such as drafts, as many as the body holds. Reads
+   * nothing from X. Each text costs the same as 1 analyzed post. Texts left when the
+   * time runs out come back in unprocessed_ids.
    */
   texts?: Array<string>;
 
   /**
-   * Post IDs or post URLs to analyze, up to 100.
+   * Analyze 1 post's thread, as /x/tweets/{id}/thread reads it. Send the post's ID
+   * or URL. Send no other posts or search with it.
+   */
+  threadOf?: string;
+
+  /**
+   * Keep only posts about this topic, the same as the Actors' topic input.
+   * AI-powered analysis asks "Is this post about <topic>?" of each post & keeps
+   * scores of 0.5 or more. Only kept posts are analyzed & cost 2 credits each, & a
+   * post the filter drops costs nothing. topicFilter states the cutoff & counts.
+   * Send topic or imageShows, not both.
+   */
+  topic?: string;
+
+  /**
+   * Post IDs or post URLs to analyze, as many as the body holds. Posts left when the
+   * time runs out come back in unprocessed_ids.
    */
   tweetIds?: Array<string>;
 
@@ -3837,6 +4353,12 @@ export interface AnalysisViralScoreParams {
    * Analyze 1 account's posts. Send a handle, with or without @, or a profile URL.
    */
   username?: string;
+
+  /**
+   * Analyze the posts of several accounts in 1 search. Send handles, with or
+   * without @, or profile URLs. username, when sent, joins them.
+   */
+  usernames?: Array<string>;
 }
 
 export declare namespace AnalysisViralScoreParams {

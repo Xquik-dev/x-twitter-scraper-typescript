@@ -149,6 +149,8 @@ import {
   type MonitorListParams,
   type MonitorListResponse,
   type MonitorUpdateParams,
+  type MonitorUpsertByUsernameParams,
+  type MonitorUpsertByUsernameResponse,
   Monitors,
 } from './resources/monitors/monitors';
 import { Support } from './resources/support/support';
@@ -295,7 +297,7 @@ export class XTwitterScraper {
    * @param {string | null | undefined} [opts.apiKey=process.env['X_TWITTER_SCRAPER_API_KEY'] ?? null]
    * @param {string | null | undefined} [opts.bearerToken=process.env['X_TWITTER_SCRAPER_BEARER_TOKEN'] ?? null]
    * @param {string} [opts.baseURL=process.env['X_TWITTER_SCRAPER_BASE_URL'] ?? https://xquik.com/api/v1] - Override the default base URL for the API.
-   * @param {number} [opts.timeout=1 minute] - The maximum amount of time (in milliseconds) the client will wait for a response before timing out.
+   * @param {number} [opts.timeout=80 seconds] - The maximum amount of time (in milliseconds) the client will wait for a response before timing out.
    * @param {MergedRequestInit} [opts.fetchOptions] - Additional `RequestInit` options to be passed to `fetch` calls.
    * @param {Fetch} [opts.fetch] - Specify a custom `fetch` function implementation.
    * @param {number} [opts.maxRetries=2] - The maximum number of times the client will retry a request.
@@ -905,7 +907,7 @@ export class XTwitterScraper {
   }
 
   static XTwitterScraper = this;
-  static DEFAULT_TIMEOUT = 60000;
+  static DEFAULT_TIMEOUT = 80000;
 
   static XTwitterScraperError = Errors.XTwitterScraperError;
   static APIError = Errors.APIError;
@@ -1074,9 +1076,11 @@ export declare namespace XTwitterScraper {
     type MonitorCreateResponse as MonitorCreateResponse,
     type MonitorListResponse as MonitorListResponse,
     type MonitorDeactivateResponse as MonitorDeactivateResponse,
+    type MonitorUpsertByUsernameResponse as MonitorUpsertByUsernameResponse,
     type MonitorCreateParams as MonitorCreateParams,
     type MonitorUpdateParams as MonitorUpdateParams,
     type MonitorListParams as MonitorListParams,
+    type MonitorUpsertByUsernameParams as MonitorUpsertByUsernameParams,
   };
 
   export {
@@ -1190,6 +1194,7 @@ export declare namespace XTwitterScraper {
   export type Community = API.Community;
   export type CommunityPage = API.CommunityPage;
   export type CommunityTopic = API.CommunityTopic;
+  export type CommunityUnavailable = API.CommunityUnavailable;
   export type ContentDisclosure = API.ContentDisclosure;
   export type Currency = API.Currency;
   export type EmbeddedTweet = API.EmbeddedTweet;

@@ -456,6 +456,11 @@ export interface TweetDetail {
   communityName?: string;
 
   /**
+   * Why X shows no Community for the post. Omitted when X names no reason.
+   */
+  communityUnavailable?: Shared.CommunityUnavailable;
+
+  /**
    * Community Note presentation metadata returned by X.
    */
   communityNote?: TweetDetail.CommunityNote;
@@ -2857,6 +2862,7 @@ export declare namespace TweetGetRepliesResponse {
         | 'page_cap'
         | 'partial_view'
         | 'repeated_cursor'
+        | 'reported_held'
         | 'window_covered'
         | 'window_passed';
 
@@ -3488,6 +3494,13 @@ export interface TweetCreateParams {
    * to 100 MB. Media adds 2 credits per started MB across all files.
    */
   media?: Array<string>;
+
+  /**
+   * Body param: Media IDs from `client.x.media.upload`, uploaded with this account.
+   * IDs last 24 hours. Send up to 4 image IDs or exactly 1 video ID. Send `media` or
+   * `media_ids`, not both. Media adds 2 credits per started MB across all files.
+   */
+  media_ids?: Array<string>;
 
   /**
    * Body param: The post to reply to. Any X post ID works, from 1 to 19 digits.

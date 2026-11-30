@@ -10,6 +10,7 @@ Types
 - <code><a href="./src/resources/shared.ts">Community</a></code>
 - <code><a href="./src/resources/shared.ts">CommunityPage</a></code>
 - <code><a href="./src/resources/shared.ts">CommunityTopic</a></code>
+- <code><a href="./src/resources/shared.ts">CommunityUnavailable</a></code>
 - <code><a href="./src/resources/shared.ts">ContentDisclosure</a></code>
 - <code><a href="./src/resources/shared.ts">Currency</a></code>
 - <code><a href="./src/resources/shared.ts">EmbeddedTweet</a></code>
@@ -136,6 +137,7 @@ Types
 - <code><a href="./src/resources/monitors/monitors.ts">MonitorCreateResponse</a></code>
 - <code><a href="./src/resources/monitors/monitors.ts">MonitorListResponse</a></code>
 - <code><a href="./src/resources/monitors/monitors.ts">MonitorDeactivateResponse</a></code>
+- <code><a href="./src/resources/monitors/monitors.ts">MonitorUpsertByUsernameResponse</a></code>
 
 Methods
 
@@ -144,6 +146,7 @@ Methods
 - <code title="patch /monitors/{id}">client.monitors.<a href="./src/resources/monitors/monitors.ts">update</a>(id, { ...params }) -> Monitor</code>
 - <code title="get /monitors">client.monitors.<a href="./src/resources/monitors/monitors.ts">list</a>({ ...params }) -> MonitorListResponse</code>
 - <code title="delete /monitors/{id}">client.monitors.<a href="./src/resources/monitors/monitors.ts">deactivate</a>(id) -> MonitorDeactivateResponse</code>
+- <code title="put /monitors/username/{username}">client.monitors.<a href="./src/resources/monitors/monitors.ts">upsertByUsername</a>(username, { ...params }) -> MonitorUpsertByUsernameResponse</code>
 
 ## Keywords
 
@@ -651,6 +654,22 @@ Methods
 
 - <code title="get /x/account-connection-attempts/{id}">client.x.accountConnectionAttempts.<a href="./src/resources/x/account-connection-attempts.ts">retrieve</a>(id) -> AccountConnectionAttemptRetrieveResponse</code>
 
+## AccountConnectionLinks
+
+Types
+
+- <code><a href="./src/resources/x/account-connection-links.ts">XAccountConnectionLink</a></code>
+- <code><a href="./src/resources/x/account-connection-links.ts">AccountConnectionLinkCreateResponse</a></code>
+- <code><a href="./src/resources/x/account-connection-links.ts">AccountConnectionLinkListResponse</a></code>
+- <code><a href="./src/resources/x/account-connection-links.ts">AccountConnectionLinkDeleteResponse</a></code>
+
+Methods
+
+- <code title="post /x/account-connection-links">client.x.accountConnectionLinks.<a href="./src/resources/x/account-connection-links.ts">create</a>({ ...params }) -> AccountConnectionLinkCreateResponse</code>
+- <code title="get /x/account-connection-links/{id}">client.x.accountConnectionLinks.<a href="./src/resources/x/account-connection-links.ts">retrieve</a>(id) -> XAccountConnectionLink</code>
+- <code title="get /x/account-connection-links">client.x.accountConnectionLinks.<a href="./src/resources/x/account-connection-links.ts">list</a>({ ...params }) -> AccountConnectionLinkListResponse</code>
+- <code title="delete /x/account-connection-links/{id}">client.x.accountConnectionLinks.<a href="./src/resources/x/account-connection-links.ts">delete</a>(id) -> AccountConnectionLinkDeleteResponse</code>
+
 ## Bookmarks
 
 Types
@@ -731,6 +750,7 @@ Types
 - <code><a href="./src/resources/x/sports.ts">FootballSchedulePeriod</a></code>
 - <code><a href="./src/resources/x/sports.ts">FootballOdds</a></code>
 - <code><a href="./src/resources/x/sports.ts">FootballScheduleGameOdds</a></code>
+- <code><a href="./src/resources/x/sports.ts">FootballPollRanking</a></code>
 - <code><a href="./src/resources/x/sports.ts">FootballScheduleGame</a></code>
 - <code><a href="./src/resources/x/sports.ts">SportsTeamColor</a></code>
 - <code><a href="./src/resources/x/sports.ts">SportsTeamLogos</a></code>

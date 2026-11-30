@@ -7,6 +7,15 @@ export {
   type AccountConnectionAttemptRetrieveResponse,
 } from './account-connection-attempts';
 export {
+  AccountConnectionLinks,
+  type XAccountConnectionLink,
+  type AccountConnectionLinkCreateResponse,
+  type AccountConnectionLinkListResponse,
+  type AccountConnectionLinkDeleteResponse,
+  type AccountConnectionLinkCreateParams,
+  type AccountConnectionLinkListParams,
+} from './account-connection-links';
+export {
   AccountConnectionChallenges,
   type AccountConnectionChallengeSubmitResponse,
   type AccountConnectionChallengeSubmitParams,
@@ -259,6 +268,7 @@ export {
   type FootballSchedulePeriod,
   type FootballOdds,
   type FootballScheduleGameOdds,
+  type FootballPollRanking,
   type FootballScheduleGame,
   type SportsTeamColor,
   type SportsTeamLogos,

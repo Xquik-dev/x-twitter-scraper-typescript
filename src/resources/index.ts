@@ -2,34 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-export type {
-  Broadcast,
-  Community,
-  CommunityPage,
-  CommunityTopic,
-  ContentDisclosure,
-  Currency,
-  EmbeddedTweet,
-  Error,
-  EventType,
-  FilterablePaginatedTweets,
-  ImageFilterSummary,
-  ImageFilteredTweets,
-  MonitorFollow,
-  PaginatedLists,
-  PaginatedTweets,
-  PaginatedUserIds,
-  PaginatedUsers,
-  SearchTweet,
-  SoftIntervention,
-  TopicFilterSummary,
-  TopicFilteredTweets,
-  TweetMedia,
-  UserListPage,
-  UserProfile,
-  XList,
-  XListBanner,
-} from './shared';
+export type * from './shared';
 export {
   Account,
   type AccountRetrieveResponse,
@@ -114,9 +87,11 @@ export {
   type MonitorCreateResponse,
   type MonitorListResponse,
   type MonitorDeactivateResponse,
+  type MonitorUpsertByUsernameResponse,
   type MonitorCreateParams,
   type MonitorUpdateParams,
   type MonitorListParams,
+  type MonitorUpsertByUsernameParams,
 } from './monitors/monitors';
 export {
   Radar,

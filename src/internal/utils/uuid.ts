@@ -12,16 +12,19 @@ type RuntimeCrypto = {
   getRandomValues(array: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer>;
 };
 
+const hasRandomUUID = (value: unknown): value is Required<Pick<RuntimeCrypto, 'randomUUID'>> =>
+  typeof readProperty(value, 'randomUUID') === 'function';
+
 const isRuntimeCrypto = (value: unknown): value is RuntimeCrypto =>
   typeof readProperty(value, 'getRandomValues') === 'function';
 
 export let uuid4 = function (): string {
   const runtimeCrypto = readGlobal('crypto');
-  const crypto = isRuntimeCrypto(runtimeCrypto) ? runtimeCrypto : undefined;
-  if (typeof crypto?.randomUUID === 'function') {
-    uuid4 = crypto.randomUUID.bind(crypto);
-    return crypto.randomUUID();
+  if (hasRandomUUID(runtimeCrypto)) {
+    uuid4 = runtimeCrypto.randomUUID.bind(runtimeCrypto);
+    return runtimeCrypto.randomUUID();
   }
+  const crypto = isRuntimeCrypto(runtimeCrypto) ? runtimeCrypto : undefined;
   const u8 = new Uint8Array(1);
   const randomByte =
     crypto !== undefined ? () => crypto.getRandomValues(u8)[0] ?? 0 : () => (Math.random() * 0xff) & 0xff;

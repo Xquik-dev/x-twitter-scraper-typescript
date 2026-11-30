@@ -56,6 +56,11 @@ export class Media extends APIResource {
 export interface MediaDownloadResponse {
   cacheHit?: boolean;
 
+  /**
+   * Posts Xquik couldn't read, at no charge. Send them again.
+   */
+  failedTweetIds?: Array<string>;
+
   galleryUrl?: string;
 
   /**
@@ -69,11 +74,21 @@ export interface MediaDownloadResponse {
    */
   items?: Array<MediaDownloadResponse.Item>;
 
+  /**
+   * Posts with no media to save, at no charge.
+   */
+  noMediaTweetIds?: Array<string>;
+
   totalMedia?: number;
 
   totalTweets?: number;
 
   tweetId?: string;
+
+  /**
+   * Posts Xquik had no time to read, at no charge. Send them again.
+   */
+  unprocessedTweetIds?: Array<string>;
 }
 
 export declare namespace MediaDownloadResponse {
