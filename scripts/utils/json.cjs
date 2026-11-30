@@ -31,4 +31,4 @@ const parseJson = (text) => {
   return value;
 };
 
-module.exports = { asObject, parseJson };
+module.exports = { asObject, isJsonValue, parseJson };
