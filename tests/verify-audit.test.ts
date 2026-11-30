@@ -70,9 +70,6 @@ const audited = (advisories: Advisory[]): Report => ({
   },
 });
 
-const report = (id: string, name: string, version: string, patched: string | null): Report =>
-  audited([advisory(id, name, [version], patched)]);
-
 const PICOMATCH_ADVISORY = advisory('GHSA-fc5q-39xc-vjpf', 'picomatch', ['4.0.7'], null);
 const PICOMATCH = audited([PICOMATCH_ADVISORY]);
 const NO_COUNTS = { critical: 0, high: 0, info: 0, low: 0, moderate: 0 };
