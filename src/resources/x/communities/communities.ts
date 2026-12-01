@@ -3,22 +3,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../../../core/resource';
-import * as Shared from '../../shared';
+import type * as Shared from '../../shared';
 import * as JoinAPI from './join';
 import {
   Join,
-  JoinCreateParams,
-  JoinCreateResponse,
-  JoinDeleteAllParams,
-  JoinDeleteAllResponse,
+  type JoinCreateParams,
+  type JoinCreateResponse,
+  type JoinDeleteAllParams,
+  type JoinDeleteAllResponse,
 } from './join';
 import * as MediaAPI from './media';
-import { Media, MediaListParams } from './media';
+import { Media, type MediaListParams } from './media';
 import * as TweetsAPI from './tweets';
-import { TweetListByCommunityParams, TweetListParams, Tweets } from './tweets';
-import { APIPromise } from '../../../core/api-promise';
+import { type TweetListByCommunityParams, type TweetListParams, Tweets } from './tweets';
+import type { APIPromise } from '../../../core/api-promise';
 import { buildHeaders } from '../../../internal/headers';
-import { RequestOptions } from '../../../internal/request-options';
+import type { RequestOptions } from '../../../internal/request-options';
 import { path } from '../../../internal/utils/path';
 
 export class Communities extends APIResource {
@@ -283,7 +283,7 @@ export interface CommunityAnalytics {
   periodEndsAt: string;
 }
 
-export namespace CommunityAnalytics {
+export declare namespace CommunityAnalytics {
   /**
    * The period's activity, each metric with its count and changePercent. likes
    * counts likes on community posts and newMembers the accounts that joined. posts
@@ -514,7 +514,7 @@ export interface CommunityCreateResponse {
   updatedAt?: string;
 }
 
-export namespace CommunityCreateResponse {
+export declare namespace CommunityCreateResponse {
   /**
    * Connected account selected for the write.
    */
@@ -771,7 +771,7 @@ export interface CommunityDeleteResponse {
   updatedAt?: string;
 }
 
-export namespace CommunityDeleteResponse {
+export declare namespace CommunityDeleteResponse {
   /**
    * Connected account selected for the write.
    */

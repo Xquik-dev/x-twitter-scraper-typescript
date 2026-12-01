@@ -24,7 +24,7 @@ describe('resource drafts', () => {
   });
 
   test('create: required and optional params', async () => {
-    const response = await client.drafts.create({
+    await client.drafts.create({
       text: 'AI is the future of productivity',
       goal: 'engagement',
       topic: 'AI trends',
@@ -63,10 +63,9 @@ describe('resource drafts', () => {
     const responsePromise = client.drafts.delete('id');
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
-    const response = await responsePromise;
-    expect(response).not.toBeInstanceOf(Response);
+    await expect(responsePromise).resolves.not.toBeInstanceOf(Response);
     const dataAndResponse = await responsePromise.withResponse();
-    expect(dataAndResponse.data).toBe(response);
+    await expect(responsePromise).resolves.toBe(dataAndResponse.data);
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 

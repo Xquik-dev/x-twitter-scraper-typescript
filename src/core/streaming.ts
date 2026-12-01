@@ -3,13 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { XTwitterScraperError } from './error';
-import { type ReadableStream } from '../internal/shim-types';
+import type { ReadableStream } from '../internal/shim-types';
 import { makeReadableStream } from '../internal/shims';
 import { findDoubleNewlineIndex, LineDecoder } from '../internal/decoders/line';
 import { ReadableStreamToAsyncIterable } from '../internal/shims';
 import { isAbortError } from '../internal/errors';
 import { encodeUTF8 } from '../internal/utils/bytes';
 import { loggerFor } from '../internal/utils/log';
+import { readGlobal, readProperty } from '../internal/utils/globals';
 import type { XTwitterScraper } from '../client';
 
 type Bytes = string | ArrayBuffer | Uint8Array | null | undefined;
@@ -20,12 +21,12 @@ export type ServerSentEvent = {
   raw: string[];
 };
 
-export class Stream<Item> implements AsyncIterable<Item> {
+export class Stream<Item> implements AsyncIterable<Item, unknown, undefined> {
   controller: AbortController;
-  #client: XTwitterScraper | undefined;
+  readonly #client: XTwitterScraper | undefined;
 
   constructor(
-    private iterator: () => AsyncIterator<Item>,
+    private readonly iterator: () => AsyncIterator<Item, unknown, undefined>,
     controller: AbortController,
     client?: XTwitterScraper,
   ) {
@@ -39,9 +40,9 @@ export class Stream<Item> implements AsyncIterable<Item> {
     client?: XTwitterScraper,
   ): Stream<Item> {
     let consumed = false;
-    const logger = client ? loggerFor(client) : console;
+    const logger = client !== undefined ? loggerFor(client) : console;
 
-    async function* iterator(): AsyncIterator<Item, any, undefined> {
+    async function* iterator(): AsyncIterator<Item, void, undefined> {
       if (consumed) {
         throw new XTwitterScraperError(
           'Cannot iterate over a consumed stream, use `.tee()` to split the stream.',
@@ -51,7 +52,7 @@ export class Stream<Item> implements AsyncIterable<Item> {
       let done = false;
       try {
         for await (const sse of _iterSSEMessages(response, controller)) {
-          if (!sse.data) continue;
+          if (sse.data === '') continue;
 
           try {
             yield JSON.parse(sse.data);
@@ -78,7 +79,7 @@ export class Stream<Item> implements AsyncIterable<Item> {
    * where each item is a JSON value.
    */
   static fromReadableStream<Item>(
-    readableStream: ReadableStream,
+    readableStream: ReadableStream<Bytes>,
     controller: AbortController,
     client?: XTwitterScraper,
   ): Stream<Item> {
@@ -99,7 +100,7 @@ export class Stream<Item> implements AsyncIterable<Item> {
       }
     }
 
-    async function* iterator(): AsyncIterator<Item, any, undefined> {
+    async function* iterator(): AsyncIterator<Item, void, undefined> {
       if (consumed) {
         throw new XTwitterScraperError(
           'Cannot iterate over a consumed stream, use `.tee()` to split the stream.',
@@ -109,8 +110,7 @@ export class Stream<Item> implements AsyncIterable<Item> {
       let done = false;
       try {
         for await (const line of iterLines()) {
-          if (done) continue;
-          if (line) yield JSON.parse(line);
+          if (line !== '') yield JSON.parse(line);
         }
         done = true;
       } catch (e) {
@@ -124,7 +124,7 @@ export class Stream<Item> implements AsyncIterable<Item> {
     return new Stream(iterator, controller, client);
   }
 
-  [Symbol.asyncIterator](): AsyncIterator<Item> {
+  [Symbol.asyncIterator](): AsyncIterator<Item, unknown, undefined> {
     return this.iterator();
   }
 
@@ -133,26 +133,28 @@ export class Stream<Item> implements AsyncIterable<Item> {
    * independently read from at different speeds.
    */
   tee(): [Stream<Item>, Stream<Item>] {
-    const left: Array<Promise<IteratorResult<Item>>> = [];
-    const right: Array<Promise<IteratorResult<Item>>> = [];
+    const left: Array<Promise<IteratorResult<Item, unknown>>> = [];
+    const right: Array<Promise<IteratorResult<Item, unknown>>> = [];
     const iterator = this.iterator();
 
-    const teeIterator = (queue: Array<Promise<IteratorResult<Item>>>): AsyncIterator<Item> => {
+    const teeIterator = (
+      queue: Array<Promise<IteratorResult<Item, unknown>>>,
+      other: Array<Promise<IteratorResult<Item, unknown>>>,
+    ): AsyncIterator<Item, unknown, undefined> => {
       return {
         next: () => {
-          if (queue.length === 0) {
-            const result = iterator.next();
-            left.push(result);
-            right.push(result);
-          }
-          return queue.shift()!;
+          const queued = queue.shift();
+          if (queued !== undefined) return queued;
+          const result = iterator.next();
+          other.push(result);
+          return result;
         },
       };
     };
 
     return [
-      new Stream(() => teeIterator(left), this.controller, this.#client),
-      new Stream(() => teeIterator(right), this.controller, this.#client),
+      new Stream(() => teeIterator(left, right), this.controller, this.#client),
+      new Stream(() => teeIterator(right, left), this.controller, this.#client),
     ];
   }
 
@@ -161,20 +163,19 @@ export class Stream<Item> implements AsyncIterable<Item> {
    * JSON stringified values in the stream
    * which can be turned back into a Stream with `Stream.fromReadableStream()`.
    */
-  toReadableStream(): ReadableStream {
-    const self = this;
-    let iter: AsyncIterator<Item>;
+  toReadableStream(): ReadableStream<Uint8Array> {
+    const iter = this[Symbol.asyncIterator]();
 
-    return makeReadableStream({
-      async start() {
-        iter = self[Symbol.asyncIterator]();
-      },
-      async pull(ctrl: any) {
+    return makeReadableStream<Uint8Array>({
+      async pull(ctrl) {
         try {
-          const { value, done } = await iter.next();
-          if (done) return ctrl.close();
+          const result = await iter.next();
+          if (result.done === true) {
+            ctrl.close();
+            return;
+          }
 
-          const bytes = encodeUTF8(JSON.stringify(value) + '\n');
+          const bytes = encodeUTF8(JSON.stringify(result.value) + '\n');
 
           ctrl.enqueue(bytes);
         } catch (err) {
@@ -192,12 +193,10 @@ export async function* _iterSSEMessages(
   response: Response,
   controller: AbortController,
 ): AsyncGenerator<ServerSentEvent, void, unknown> {
-  if (!response.body) {
+  const { body }: { body: ReadableStream<Bytes> | null } = response;
+  if (body === null) {
     controller.abort();
-    if (
-      typeof (globalThis as any).navigator !== 'undefined' &&
-      (globalThis as any).navigator.product === 'ReactNative'
-    ) {
+    if (readProperty(readGlobal('navigator'), 'product') === 'ReactNative') {
       throw new XTwitterScraperError(
         `The default react-native fetch implementation does not support streaming. Please use expo/fetch: https://docs.expo.dev/versions/latest/sdk/expo/#expofetch-api`,
       );
@@ -208,25 +207,27 @@ export async function* _iterSSEMessages(
   const sseDecoder = new SSEDecoder();
   const lineDecoder = new LineDecoder();
 
-  const iter = ReadableStreamToAsyncIterable<Bytes>(response.body);
+  const iter = ReadableStreamToAsyncIterable<Bytes>(body);
   for await (const sseChunk of iterSSEChunks(iter)) {
     for (const line of lineDecoder.decode(sseChunk)) {
       const sse = sseDecoder.decode(line);
-      if (sse) yield sse;
+      if (sse !== null) yield sse;
     }
   }
 
   for (const line of lineDecoder.flush()) {
     const sse = sseDecoder.decode(line);
-    if (sse) yield sse;
+    if (sse !== null) yield sse;
   }
 }
 
-async function* iterSSEChunks(iterator: AsyncIterableIterator<Bytes>): AsyncGenerator<Uint8Array> {
+async function* iterSSEChunks(
+  iterator: AsyncIterable<Bytes, unknown, undefined>,
+): AsyncGenerator<Uint8Array, void, undefined> {
   let data = new Uint8Array();
 
   for await (const chunk of iterator) {
-    if (chunk == null) {
+    if (chunk === null || chunk === undefined) {
       continue;
     }
 
@@ -235,12 +236,12 @@ async function* iterSSEChunks(iterator: AsyncIterableIterator<Bytes>): AsyncGene
       : typeof chunk === 'string' ? encodeUTF8(chunk)
       : chunk;
 
-    let newData = new Uint8Array(data.length + binaryChunk.length);
+    const newData = new Uint8Array(data.length + binaryChunk.length);
     newData.set(data);
     newData.set(binaryChunk, data.length);
     data = newData;
 
-    let patternIndex;
+    let patternIndex: number;
     while ((patternIndex = findDoubleNewlineIndex(data)) !== -1) {
       yield data.slice(0, patternIndex);
       data = data.slice(patternIndex);
@@ -263,13 +264,11 @@ class SSEDecoder {
     this.chunks = [];
   }
 
-  decode(line: string) {
-    if (line.endsWith('\r')) {
-      line = line.substring(0, line.length - 1);
-    }
+  decode(rawLine: string) {
+    const line = rawLine.endsWith('\r') ? rawLine.substring(0, rawLine.length - 1) : rawLine;
 
-    if (!line) {
-      if (!this.event && !this.data.length) return null;
+    if (line === '') {
+      if ((this.event === null || this.event === '') && this.data.length === 0) return null;
 
       const sse: ServerSentEvent = {
         event: this.event,
@@ -290,11 +289,8 @@ class SSEDecoder {
       return null;
     }
 
-    let [fieldname, _, value] = partition(line, ':');
-
-    if (value.startsWith(' ')) {
-      value = value.substring(1);
-    }
+    const [fieldname, , rawValue] = partition(line, ':');
+    const value = rawValue.startsWith(' ') ? rawValue.substring(1) : rawValue;
 
     if (fieldname === 'event') {
       this.event = value;

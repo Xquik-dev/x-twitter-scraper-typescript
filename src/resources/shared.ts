@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import * as Shared from './shared';
+import type * as Shared from './shared';
 
 /**
  * X broadcast, a live video
@@ -134,7 +134,7 @@ export interface Broadcast {
   width?: number;
 }
 
-export namespace Broadcast {
+export declare namespace Broadcast {
   /**
    * Broadcaster, as X's live video service names the account
    */
@@ -214,7 +214,7 @@ export interface Community {
    * The creator's public profile, or the ID, username and badge alone when X sends
    * no profile
    */
-  creator?: UserProfile | Community.UnionMember1;
+  creator?: (UserProfile & { verified: boolean }) | Community.UnionMember1;
 
   /**
    * About text for the community
@@ -264,7 +264,7 @@ export interface Community {
   searchTags?: Array<string>;
 }
 
-export namespace Community {
+export declare namespace Community {
   /**
    * The banner X shows for a community, with its size & colors.
    */
@@ -455,7 +455,7 @@ export interface CommunityTopic {
   subtopics: Array<CommunityTopic.Subtopic>;
 }
 
-export namespace CommunityTopic {
+export declare namespace CommunityTopic {
   export interface Subtopic {
     /**
      * Subtopic ID, which topicId also takes
@@ -470,6 +470,16 @@ export namespace CommunityTopic {
 }
 
 /**
+ * Why X shows no Community for the post. Omitted when X names no reason.
+ */
+export interface CommunityUnavailable {
+  /**
+   * X's reason, as X writes it.
+   */
+  reason: string;
+}
+
+/**
  * Content disclosure metadata shown by X when a tweet is labeled as paid
  * partnership content or AI-generated media.
  */
@@ -479,7 +489,7 @@ export interface ContentDisclosure {
   aiGenerated?: ContentDisclosure.AIGenerated;
 }
 
-export namespace ContentDisclosure {
+export declare namespace ContentDisclosure {
   export interface Advertising {
     /**
      * True when X labels the tweet as paid promotion content.
@@ -541,300 +551,21 @@ export type Currency =
  * A parent, quoted or retweeted tweet. It has the TweetPublicData fields and an
  * author. Nesting stops after 4 levels.
  */
-export interface EmbeddedTweet {
-  id: string;
-
-  bookmarkCount: number;
-
-  likeCount: number;
-
-  quoteCount: number;
-
-  replyCount: number;
-
-  retweetCount: number;
-
-  text: string;
-
-  viewCount: number;
-
-  /**
-   * Describes an X Article preview and its lifecycle metadata.
-   */
-  article?: SearchTweet.Article;
-
-  /**
-   * Public X profile.
-   */
-  author?: UserProfile;
-
-  /**
-   * Why the tweet has no author. X serves a suspended or deleted account as an
-   * unavailable user with a reason such as Suspended or NotFound. Omitted when the
-   * author is available.
-   */
-  authorUnavailable?: SearchTweet.AuthorUnavailable;
-
-  /**
-   * Describes a public card and its referenced profiles.
-   */
-  card?: SearchTweet.Card;
-
-  /**
-   * Price charts the author attached under the post, 1 per cashtag. Absent when the
-   * post has none. X may send a cashtag without a chart window.
-   */
-  cashtagAttachments?: Array<SearchTweet.CashtagAttachment>;
-
-  /**
-   * Community ID.
-   */
-  communityId?: string;
-
-  /**
-   * Community name. Present when X sends it with the post.
-   */
-  communityName?: string;
-
-  /**
-   * Community Note presentation metadata returned by X.
-   */
-  communityNote?: SearchTweet.CommunityNote;
-
-  /**
-   * Content disclosure metadata shown by X when a tweet is labeled as paid
-   * partnership content or AI-generated media.
-   */
-  contentDisclosure?: ContentDisclosure;
-
-  /**
-   * Reply policy & conversation owner.
-   */
-  conversationControl?: SearchTweet.ConversationControl;
-
-  conversationId?: string;
-
-  /**
-   * Author-published point, with longitude before latitude.
-   */
-  coordinates?: SearchTweet.Coordinates;
-
-  createdAt?: string;
-
-  displayTextRange?: Array<number>;
-
-  /**
-   * Lists edit-chain identifiers and the remaining edit window.
-   */
-  edit?: SearchTweet.Edit;
-
-  /**
-   * Lists hashtags, symbols, links, and mentions from tweet text.
-   */
-  entities?: SearchTweet.Entities;
-
-  /**
-   * Marks a subscriber-only post with the creator whose subscription unlocks it.
-   * Non-subscribers get the preview text & the subscribe link. Omitted on public
-   * posts.
-   */
-  exclusiveContent?: SearchTweet.ExclusiveContent;
-
-  /**
-   * Author-published point, with latitude before longitude.
-   */
-  geo?: SearchTweet.Geo;
-
-  /**
-   * Public metadata whose fields are defined by X.
-   */
-  grokShareAttachment?: { [key: string]: unknown };
-
-  /**
-   * Grok's translation of the post, as X shows it.
-   */
-  grokTranslatedPost?: { [key: string]: unknown };
-
-  /**
-   * Whether X holds Community Notes on the post, shown or not.
-   */
-  hasCommunityNotes?: boolean;
-
-  inReplyToId?: string;
-
-  inReplyToUserId?: string;
-
-  inReplyToUsername?: string;
-
-  /**
-   * The notice x.com covers the post with until the reader views it, such as X's
-   * public interest notice on a post that broke its rules but stays up.
-   */
-  interstitial?: SearchTweet.Interstitial;
-
-  isLimitedReply?: boolean;
-
-  isNoteTweet?: boolean;
-
-  isPinned?: boolean;
-
-  isQuoteStatus?: boolean;
-
-  isReply?: boolean;
-
-  isRetweet?: boolean;
-
-  isTranslatable?: boolean;
-
-  /**
-   * Public metadata whose fields are defined by X.
-   */
-  jetfuelAttachment?: { [key: string]: unknown };
-
-  lang?: string;
-
-  /**
-   * Public restrictions & prompts.
-   */
-  limitedActions?: Array<SearchTweet.LimitedAction>;
-
-  /**
-   * The live event the post belongs to, such as an election.
-   */
-  liveEventContext?: SearchTweet.LiveEventContext;
-
-  /**
-   * Media, omitted when unavailable.
-   */
-  media?: Array<TweetMedia>;
-
-  /**
-   * Complete Note Tweet content and rich-text metadata.
-   */
-  noteTweet?: SearchTweet.NoteTweet;
-
+export interface EmbeddedTweet extends SearchTweet {
   /**
    * The post this one replies to, with the same fields.
    */
   parentTweet?: EmbeddedTweet;
 
   /**
-   * Describes public place metadata on a geotagged tweet.
-   */
-  place?: SearchTweet.Place;
-
-  possiblySensitive?: boolean;
-
-  /**
-   * Public metadata whose fields are defined by X.
-   */
-  postCta?: { [key: string]: unknown };
-
-  /**
-   * Engagement counts retained from a prior tweet edit.
-   */
-  previousCounts?: SearchTweet.PreviousCounts;
-
-  /**
    * The post this one quotes, with the same fields.
    */
   quoted_tweet?: EmbeddedTweet;
-
-  quotedTweetId?: string;
-
-  /**
-   * The quoted post's link, kept when X withholds that post.
-   */
-  quotedTweetPermalink?: SearchTweet.QuotedTweetPermalink;
-
-  /**
-   * Why X shows no quoted post. Omitted when X names no reason, as its legacy
-   * answers never do.
-   */
-  quotedTweetUnavailable?: SearchTweet.QuotedTweetUnavailable;
-
-  /**
-   * Public post & user this reaction references.
-   */
-  reactionContext?: SearchTweet.ReactionContext;
 
   /**
    * The post this one reposts, with the same fields.
    */
   retweeted_tweet?: EmbeddedTweet;
-
-  /**
-   * Repost event time in UTC. Null when unavailable. Omitted for other posts.
-   */
-  retweetedAt?: string | null;
-
-  /**
-   * Public metadata whose fields are defined by X.
-   */
-  scopes?: { [key: string]: unknown };
-
-  /**
-   * The label X shows under a post whose reach it limits. It links to the page that
-   * explains it.
-   */
-  softIntervention?: SoftIntervention;
-
-  /**
-   * The app the post was sent from, as X labels it. X sends it for some posts only.
-   */
-  source?: string;
-
-  /**
-   * Game metadata attached to this post.
-   */
-  sportsContext?: SearchTweet.SportsContext;
-
-  /**
-   * The Subscriber badge X shows on a reply. The reply's author subscribes to the
-   * creator who started the conversation. Omitted on a post without the badge.
-   */
-  subscriberBadge?: SearchTweet.SubscriberBadge;
-
-  /**
-   * Where `text` matches the search, on each row a search read. Offsets count code
-   * points of `text`, as `displayTextRange` does. Empty when X marks nothing in the
-   * post. X marks matches only in a post's first 280 characters.
-   */
-  textHighlights?: Array<SearchTweet.TextHighlight>;
-
-  /**
-   * Public visibility notice attached to an available tweet.
-   */
-  tombstone?: SearchTweet.Tombstone;
-
-  type?: string;
-
-  /**
-   * The author's ID when X withholds the author's profile.
-   */
-  unavailableAuthorId?: string;
-
-  /**
-   * X did not send these counts, so each 0 means unknown.
-   */
-  unknownCounts?: Array<
-    'retweetCount' | 'replyCount' | 'likeCount' | 'quoteCount' | 'viewCount' | 'bookmarkCount'
-  >;
-
-  /**
-   * The fields X did not send for this post. text reads empty, so treat it as
-   * unknown rather than empty. Left out when X sent the text.
-   */
-  unknownFields?: Array<'text'>;
-
-  /**
-   * User IDs that left this conversation.
-   */
-  unmentionedUserIds?: Array<string>;
-
-  url?: string;
-
-  viewState?: string;
 
   [k: string]: unknown;
 }
@@ -887,7 +618,7 @@ export interface Error {
   retryAfterMs?: number;
 }
 
-export namespace Error {
+export declare namespace Error {
   export type Code =
     | 'internal_error'
     | 'account_already_connected'
@@ -923,6 +654,7 @@ export namespace Error {
     | 'login_cooldown'
     | 'login_failed'
     | 'media_download_failed'
+    | 'media_not_uploaded'
     | 'media_too_large'
     | 'media_unavailable'
     | 'missing_params'
@@ -1166,7 +898,7 @@ export interface ImageFilteredTweets extends PaginatedTweets {
   tweets: Array<ImageFilteredTweets.Tweet>;
 }
 
-export namespace ImageFilteredTweets {
+export declare namespace ImageFilteredTweets {
   /**
    * A post the image filter kept, with its score.
    */
@@ -1214,7 +946,7 @@ export interface ImageFilterSummary {
   unchecked: Array<ImageFilterSummary.Unchecked>;
 }
 
-export namespace ImageFilterSummary {
+export declare namespace ImageFilterSummary {
   /**
    * A post the image filter left out without a score, with the reason.
    */
@@ -1258,11 +990,18 @@ export interface MonitorFollow {
 
   /**
    * Why the account left the list, on following.removed & follower.removed.
-   * unavailable means X no longer serves the account. unfollowed means X's follow
-   * check says the follow ended. It is missing when X fails the check. Xquik sends no
-   * removal while X still confirms the follow.
+   * unavailable means X shows no account for it, and unavailableReason says why.
+   * unfollowed means the follow ended. It is missing when the cause isn't known.
    */
   reason?: 'unavailable' | 'unfollowed';
+
+  /**
+   * Why X shows no account, when reason is unavailable. not_found means the account
+   * no longer exists, as X answers for a deactivated or deleted account. suspended
+   * means X suspended it. A user lookup of the ID answers user_not_found with the
+   * same reason.
+   */
+  unavailableReason?: 'not_found' | 'suspended';
 
   [k: string]: unknown;
 }
@@ -1294,9 +1033,23 @@ export interface PaginatedTweets {
   tweets: Array<SearchTweet>;
 
   /**
+   * Present on a last page that X cut short. `stalled` means X returned no new
+   * results 2 times in a row, 30 s apart. The list may hold more. Read it again
+   * later without cursor.
+   */
+  endReason?: 'stalled';
+
+  /**
    * Whole number from 0.
    */
   filtered_count?: number;
+
+  /**
+   * Present on an empty last page when X shows this account's timeline to nobody.
+   * The page is empty because of that, so it doesn't mean the account posted
+   * nothing. A retry returns the same page.
+   */
+  hiddenTimeline?: true;
 
   /**
    * How far back a filtered Latest search has read, in UTC. Every newer post was
@@ -1321,7 +1074,7 @@ export interface PaginatedTweets {
   windowComplete?: true;
 }
 
-export namespace PaginatedTweets {
+export declare namespace PaginatedTweets {
   /**
    * What X shows beside a search's posts that is the same for every reader. Present
    * on a search for a cashtag X has a card for, such as $BTC.
@@ -1382,6 +1135,13 @@ export interface PaginatedUsers {
   next_cursor: string;
 
   users: Array<UserProfile>;
+
+  /**
+   * Present on a last page that X cut short. `stalled` means X returned no new
+   * results 2 times in a row, 30 s apart. The list may hold more. Read it again
+   * later without cursor.
+   */
+  endReason?: 'stalled';
 
   /**
    * Whole number from 0.
@@ -1446,6 +1206,11 @@ export interface SearchTweet {
    * Community name. Present when X sends it with the post.
    */
   communityName?: string;
+
+  /**
+   * Why X shows no Community for the post. Omitted when X names no reason.
+   */
+  communityUnavailable?: CommunityUnavailable;
 
   /**
    * Community Note presentation metadata returned by X.
@@ -1618,7 +1383,7 @@ export interface SearchTweet {
   retweeted_tweet?: EmbeddedTweet;
 
   /**
-   * Repost event time in UTC. Null when unavailable; omitted for other posts.
+   * Repost event time in UTC. Null when unavailable. Omitted for other posts.
    */
   retweetedAt?: string | null;
 
@@ -1691,7 +1456,7 @@ export interface SearchTweet {
   viewState?: string;
 }
 
-export namespace SearchTweet {
+export declare namespace SearchTweet {
   /**
    * Describes an X Article preview and its lifecycle metadata.
    */
@@ -2855,7 +2620,7 @@ export interface SoftIntervention {
   url?: SoftIntervention.URL;
 }
 
-export namespace SoftIntervention {
+export declare namespace SoftIntervention {
   export interface Text {
     /**
      * Links inside the label, by character range.
@@ -2926,7 +2691,7 @@ export interface TopicFilteredTweets extends PaginatedTweets {
   tweets: Array<TopicFilteredTweets.Tweet>;
 }
 
-export namespace TopicFilteredTweets {
+export declare namespace TopicFilteredTweets {
   /**
    * A post the topic filter kept, with its score.
    */
@@ -2973,7 +2738,7 @@ export interface TopicFilterSummary {
   unchecked: Array<TopicFilterSummary.Unchecked>;
 }
 
-export namespace TopicFilterSummary {
+export declare namespace TopicFilterSummary {
   /**
    * A post the topic filter left out without a score, with the reason.
    */
@@ -3166,7 +2931,7 @@ export interface TweetMedia {
   width?: number;
 }
 
-export namespace TweetMedia {
+export declare namespace TweetMedia {
   export interface FaceRect {
     /**
      * Whole number from 0.
@@ -3273,9 +3038,15 @@ export interface UserListPage extends PaginatedUsers {
    * list's last.
    */
   scanLimit?: UserListPage.ScanLimit;
+
+  /**
+   * Present on the last page of an empty list whose profile counts 0 accounts in
+   * it.
+   */
+  windowComplete?: true;
 }
 
-export namespace UserListPage {
+export declare namespace UserListPage {
   /**
    * Present on the last page of a filtered automatic read that sent no maxScan,
    * once the list scanned 100,000 profiles across its pages. That page is the
@@ -3603,9 +3374,14 @@ export interface UserProfile {
    * Whether X withholds a post or user
    */
   withheldScope?: string;
+
+  /**
+   * Public work history entries shown on the profile.
+   */
+  workExperience?: Array<UserProfile.WorkExperience>;
 }
 
-export namespace UserProfile {
+export declare namespace UserProfile {
   /**
    * X's best-effort public label inferred from aggregated account-access IP
    * addresses. It does not state nationality, residence, identity, registration,
@@ -3853,6 +3629,117 @@ export namespace UserProfile {
       urlType?: string;
     }
   }
+
+  /**
+   * Public work experience entry shown on an X profile.
+   */
+  export interface WorkExperience {
+    /**
+     * Company logo image attached to a work experience entry.
+     */
+    companyImage?: WorkExperience.CompanyImage;
+
+    /**
+     * Employer or organization name.
+     */
+    companyName?: string;
+
+    /**
+     * X account linked to a work experience entry.
+     */
+    companyUser?: WorkExperience.CompanyUser;
+
+    /**
+     * Role summary text.
+     */
+    description?: string;
+
+    /**
+     * Employment type reported by X.
+     */
+    employmentType?: string;
+
+    /**
+     * End month from 1 to 12. Omitted for current roles.
+     */
+    endMonth?: number;
+
+    /**
+     * End year. Omitted for current roles.
+     */
+    endYear?: number;
+
+    /**
+     * Entry ID assigned by X.
+     */
+    id?: string;
+
+    /**
+     * Job location text.
+     */
+    location?: string;
+
+    /**
+     * Start month from 1 to 12.
+     */
+    startMonth?: number;
+
+    /**
+     * Start year.
+     */
+    startYear?: number;
+
+    /**
+     * Job title or role.
+     */
+    title?: string;
+  }
+
+  export namespace WorkExperience {
+    /**
+     * Company logo image attached to a work experience entry.
+     */
+    export interface CompanyImage {
+      /**
+       * X media ID of the company image.
+       */
+      mediaId?: string;
+
+      /**
+       * Full-size company image URL.
+       */
+      url?: string;
+    }
+
+    /**
+     * X account linked to a work experience entry.
+     */
+    export interface CompanyUser {
+      id?: string;
+
+      /**
+       * Display name of the linked company account.
+       */
+      name?: string;
+
+      /**
+       * Profile picture URL at 48 px.
+       */
+      profilePicture?: string;
+
+      /**
+       * Full-size profile picture URL.
+       */
+      profilePictureOriginal?: string;
+
+      username?: string;
+
+      /**
+       * Verification category, such as Business.
+       */
+      verifiedType?: string;
+    }
+  }
 }
 
 /**
@@ -3967,7 +3854,7 @@ export interface XListBanner {
   width?: number;
 }
 
-export namespace XListBanner {
+export declare namespace XListBanner {
   export interface Palette {
     /**
      * Share of the banner, from 0 to 100.

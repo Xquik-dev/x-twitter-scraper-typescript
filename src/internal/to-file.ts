@@ -2,9 +2,13 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { BlobPart, getName, makeFile, isAsyncIterable } from './uploads';
+import { type BlobPart, getName, makeFile } from './uploads';
+import { isAsyncIterable } from './shims';
 import type { FilePropertyBag } from './builtin-types';
 import { checkFileSupport } from './uploads';
+import { readProperty, readString } from './utils/globals';
+import { arrayBufferBytes } from './utils/bytes';
+import { isNonEmptyString, isPresent } from './utils/values';
 
 type BlobLikePart = string | ArrayBuffer | ArrayBufferView | BlobLike | DataView;
 
@@ -15,13 +19,18 @@ interface BlobLike {
   slice(start?: number, end?: number): BlobLike;
 }
 
-const isBlobLike = (value: any): value is BlobLike & { arrayBuffer(): Promise<ArrayBuffer> } =>
-  value != null &&
+const isBlobLike = (value: unknown): value is BlobLike & { arrayBuffer(): Promise<ArrayBuffer> } =>
   typeof value === 'object' &&
+  value !== null &&
+  'size' in value &&
   typeof value.size === 'number' &&
+  'type' in value &&
   typeof value.type === 'string' &&
+  'text' in value &&
   typeof value.text === 'function' &&
+  'slice' in value &&
   typeof value.slice === 'function' &&
+  'arrayBuffer' in value &&
   typeof value.arrayBuffer === 'function';
 
 interface FileLike extends BlobLike {
@@ -29,10 +38,12 @@ interface FileLike extends BlobLike {
   readonly name?: string | undefined;
 }
 
-const isFileLike = (value: any): value is FileLike & { arrayBuffer(): Promise<ArrayBuffer> } =>
-  value != null &&
+const isFileLike = (value: unknown): value is FileLike & { arrayBuffer(): Promise<ArrayBuffer> } =>
   typeof value === 'object' &&
+  value !== null &&
+  'name' in value &&
   typeof value.name === 'string' &&
+  'lastModified' in value &&
   typeof value.lastModified === 'number' &&
   isBlobLike(value);
 
@@ -41,10 +52,12 @@ export interface ResponseLike {
   blob(): Promise<BlobLike>;
 }
 
-const isResponseLike = (value: any): value is ResponseLike =>
-  value != null &&
+const isResponseLike = (value: unknown): value is ResponseLike =>
   typeof value === 'object' &&
+  value !== null &&
+  'url' in value &&
   typeof value.url === 'string' &&
+  'blob' in value &&
   typeof value.blob === 'function';
 
 export type ToFileInput =
@@ -61,56 +74,50 @@ export type ToFileInput =
  */
 export async function toFile(
   value: ToFileInput | PromiseLike<ToFileInput>,
-  name?: string | null | undefined,
-  options?: FilePropertyBag | undefined,
+  name?: string | null,
+  options?: FilePropertyBag,
 ): Promise<File> {
   checkFileSupport();
 
-  value = await value;
+  const input = await value;
 
-  if (isFileLike(value)) {
-    if (value instanceof File) {
-      return value;
+  if (isFileLike(input)) {
+    if (input instanceof File) {
+      return input;
     }
-    return makeFile([await value.arrayBuffer()], value.name);
+    return makeFile([await input.arrayBuffer()], input.name);
   }
 
-  if (isResponseLike(value)) {
-    const blob = await value.blob();
-    name ||= new URL(value.url).pathname.split(/[\\/]/).pop();
+  if (isResponseLike(input)) {
+    const blob = await input.blob();
+    const fileName = isNonEmptyString(name) ? name : new URL(input.url).pathname.split(/[\\/]/).pop();
 
-    return makeFile(await getBytes(blob), name, options);
+    return makeFile(await getBytes(blob), fileName, options);
   }
 
-  const parts = await getBytes(value);
+  const parts = await getBytes(input);
 
-  name ||= getName(value);
-
-  if (!options?.type) {
-    const type = parts.find((part) => typeof part === 'object' && 'type' in part && part.type);
-    if (typeof type === 'string') {
-      options = { ...options, type };
-    }
-  }
-
-  return makeFile(parts, name, options);
+  return makeFile(parts, isNonEmptyString(name) ? name : getName(input), options);
 }
 
-async function getBytes(value: BlobLikePart | AsyncIterable<BlobLikePart>): Promise<Array<BlobPart>> {
-  let parts: Array<BlobPart> = [];
-  if (typeof value === 'string' || ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
+async function getBytes(value: unknown): Promise<Array<BlobPart>> {
+  const parts: Array<BlobPart> = [];
+  if (typeof value === 'string' || value instanceof ArrayBuffer) {
     parts.push(value);
+  } else if (ArrayBuffer.isView(value)) {
+    parts.push(arrayBufferBytes(value));
   } else if (isBlobLike(value)) {
     parts.push(value instanceof Blob ? value : await value.arrayBuffer());
   } else if (isAsyncIterable(value)) {
     for await (const chunk of value) {
-      parts.push(...(await getBytes(chunk as BlobLikePart)));
+      parts.push(...(await getBytes(chunk)));
     }
   } else {
-    const constructor = value?.constructor?.name;
+    const constructor =
+      !isPresent(value) ? undefined : readString(readProperty(Object(value), 'constructor'), 'name');
     throw new Error(
       `Unexpected data type: ${typeof value}${
-        constructor ? `; constructor: ${constructor}` : ''
+        isNonEmptyString(constructor) ? `; constructor: ${constructor}` : ''
       }${propsForError(value)}`,
     );
   }

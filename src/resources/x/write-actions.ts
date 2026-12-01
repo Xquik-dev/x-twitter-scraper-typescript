@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../../core/resource';
-import { APIPromise } from '../../core/api-promise';
-import { RequestOptions } from '../../internal/request-options';
+import type { APIPromise } from '../../core/api-promise';
+import type { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
 
 /**
@@ -207,7 +207,7 @@ export interface WriteActionRetrieveResponse {
   updatedAt?: string;
 }
 
-export namespace WriteActionRetrieveResponse {
+export declare namespace WriteActionRetrieveResponse {
   /**
    * Connected account selected for the write.
    */

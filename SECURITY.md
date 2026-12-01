@@ -6,9 +6,9 @@ Security fixes target the latest published release.
 
 ## Report a vulnerability
 
-Use this repository's private vulnerability reporting option.
+Use [GitHub private vulnerability reporting](https://github.com/Xquik-dev/x-twitter-scraper-typescript/security/advisories/new).
 
-Use [security@xquik.com](mailto:security@xquik.com) when private reporting fails.
+Email [support@xquik.com](mailto:support@xquik.com) with the subject `Security report` when private reporting is unavailable.
 
 Never post exploit details through public channels.
 
@@ -66,6 +66,14 @@ These mitigations are required.
 - Pin production dependencies and development tools.
 - Run coverage, CodeQL, audits, and reproducibility checks.
 - Publish only through `bin/release-local` after every local check passes.
+
+Each GitHub release after 0.22.0 carries `<archive>.intoto.jsonl`, an SLSA provenance statement signed with the key in `cosign.pub`.
+Check a downloaded archive with this command.
+
+```sh
+cosign verify-blob-attestation --key cosign.pub --type slsaprovenance1 \
+  --bundle x-twitter-scraper-<version>.tgz.intoto.jsonl x-twitter-scraper-<version>.tgz
+```
 
 ## Response process
 

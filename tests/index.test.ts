@@ -7,6 +7,13 @@ import { APIPromise } from 'x-twitter-scraper/core/api-promise';
 import util from 'node:util';
 import XTwitterScraper from 'x-twitter-scraper';
 import { APIUserAbortError } from 'x-twitter-scraper';
+import { asyncValues } from './async-values';
+
+const headersOf = (init: RequestInit | undefined): Headers => {
+  const headers = init?.headers;
+  if (headers instanceof Headers) return headers;
+  throw new Error('Expected the request to carry a Headers object');
+};
 const defaultFetch = fetch;
 
 describe('instantiate client', () => {
@@ -51,13 +58,44 @@ describe('instantiate client', () => {
       });
       expect(req.headers.has('x-my-default-header')).toBe(false);
     });
+
+    test.each([
+      ['a Headers object', new Headers({ 'X-My-Default-Header': '2' })],
+      ['header pairs', [['X-My-Default-Header', '2']]],
+    ])('keep %s next to the custom headers env variable', async (_kind, defaultHeaders) => {
+      process.env['X_TWITTER_SCRAPER_CUSTOM_HEADERS'] = 'X-From-Env: 1';
+      const envClient = new XTwitterScraper({
+        baseURL: 'http://localhost:5000/',
+        defaultHeaders,
+        apiKey: 'My API Key',
+      });
+      const { req } = await envClient.buildRequest({ path: '/foo', method: 'post' });
+      expect(req.headers.get('x-my-default-header')).toEqual('2');
+      expect(req.headers.get('x-from-env')).toEqual('1');
+    });
+  });
+
+  test('an API promise resolves through Promise.all, Promise.resolve and finally', async () => {
+    const client = new XTwitterScraper({
+      apiKey: 'My API Key',
+      bearerToken: null,
+      fetch: () => Promise.resolve(Response.json({ ok: true })),
+    });
+
+    const [fromAll] = await Promise.all([client.get('/foo')]);
+
+    expect(fromAll).toEqual({ ok: true });
+    await expect(Promise.resolve(client.get('/foo'))).resolves.toEqual({ ok: true });
+    expect(await client.get('/foo').finally(() => undefined)).toEqual({ ok: true });
   });
 
   test('requests name the SDK in X-Xquik-SDK and keep the language header', async () => {
     let capturedRequest: RequestInit | undefined;
-    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
+    const testFetch = (_url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
       capturedRequest = init;
-      return new Response(JSON.stringify({}), { headers: { 'Content-Type': 'application/json' } });
+      return Promise.resolve(
+        new Response(JSON.stringify({}), { headers: { 'Content-Type': 'application/json' } }),
+      );
     };
     const client = new XTwitterScraper({
       apiKey: 'My API Key',
@@ -67,7 +105,7 @@ describe('instantiate client', () => {
 
     await client.request({ path: '/foo', method: 'get' });
 
-    const headers = capturedRequest!.headers as Headers;
+    const headers = headersOf(capturedRequest);
     expect(headers.get('x-xquik-sdk')).toEqual('js');
     expect(headers.get('x-stainless-lang')).toEqual('js');
   });
@@ -83,6 +121,8 @@ describe('instantiate client', () => {
     afterEach(() => {
       process.env = env;
     });
+
+    const mockLogger = () => ({ debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() });
 
     const forceAPIResponseForClient = async (client: XTwitterScraper) => {
       await new APIPromise(
@@ -102,13 +142,7 @@ describe('instantiate client', () => {
     };
 
     test('debug logs when log level is debug', async () => {
-      const debugMock = vi.fn();
-      const logger = {
-        debug: debugMock,
-        info: vi.fn(),
-        warn: vi.fn(),
-        error: vi.fn(),
-      };
+      const logger = mockLogger();
 
       const client = new XTwitterScraper({
         logger: logger,
@@ -118,22 +152,16 @@ describe('instantiate client', () => {
       });
 
       await forceAPIResponseForClient(client);
-      expect(debugMock).toHaveBeenCalled();
+      expect(logger.debug).toHaveBeenCalled();
     });
 
-    test('default logLevel is warn', async () => {
+    test('default logLevel is warn', () => {
       const client = new XTwitterScraper({ apiKey: 'My API Key', bearerToken: 'My Bearer Token' });
       expect(client.logLevel).toBe('warn');
     });
 
     test('debug logs are skipped when log level is info', async () => {
-      const debugMock = vi.fn();
-      const logger = {
-        debug: debugMock,
-        info: vi.fn(),
-        warn: vi.fn(),
-        error: vi.fn(),
-      };
+      const logger = mockLogger();
 
       const client = new XTwitterScraper({
         logger: logger,
@@ -143,17 +171,11 @@ describe('instantiate client', () => {
       });
 
       await forceAPIResponseForClient(client);
-      expect(debugMock).not.toHaveBeenCalled();
+      expect(logger.debug).not.toHaveBeenCalled();
     });
 
     test('debug logs happen with debug env var', async () => {
-      const debugMock = vi.fn();
-      const logger = {
-        debug: debugMock,
-        info: vi.fn(),
-        warn: vi.fn(),
-        error: vi.fn(),
-      };
+      const logger = mockLogger();
 
       process.env['X_TWITTER_SCRAPER_LOG'] = 'debug';
       const client = new XTwitterScraper({
@@ -164,17 +186,11 @@ describe('instantiate client', () => {
       expect(client.logLevel).toBe('debug');
 
       await forceAPIResponseForClient(client);
-      expect(debugMock).toHaveBeenCalled();
+      expect(logger.debug).toHaveBeenCalled();
     });
 
-    test('warn when env var level is invalid', async () => {
-      const warnMock = vi.fn();
-      const logger = {
-        debug: vi.fn(),
-        info: vi.fn(),
-        warn: warnMock,
-        error: vi.fn(),
-      };
+    test('warn when env var level is invalid', () => {
+      const logger = mockLogger();
 
       process.env['X_TWITTER_SCRAPER_LOG'] = 'not a log level';
       const client = new XTwitterScraper({
@@ -183,19 +199,13 @@ describe('instantiate client', () => {
         bearerToken: 'My Bearer Token',
       });
       expect(client.logLevel).toBe('warn');
-      expect(warnMock).toHaveBeenCalledWith(
+      expect(logger.warn).toHaveBeenCalledWith(
         'process.env[\'X_TWITTER_SCRAPER_LOG\'] was set to "not a log level", expected one of ["off","error","warn","info","debug"]',
       );
     });
 
     test('client log level overrides env var', async () => {
-      const debugMock = vi.fn();
-      const logger = {
-        debug: debugMock,
-        info: vi.fn(),
-        warn: vi.fn(),
-        error: vi.fn(),
-      };
+      const logger = mockLogger();
 
       process.env['X_TWITTER_SCRAPER_LOG'] = 'debug';
       const client = new XTwitterScraper({
@@ -206,17 +216,11 @@ describe('instantiate client', () => {
       });
 
       await forceAPIResponseForClient(client);
-      expect(debugMock).not.toHaveBeenCalled();
+      expect(logger.debug).not.toHaveBeenCalled();
     });
 
-    test('no warning logged for invalid env var level + valid client level', async () => {
-      const warnMock = vi.fn();
-      const logger = {
-        debug: vi.fn(),
-        info: vi.fn(),
-        warn: warnMock,
-        error: vi.fn(),
-      };
+    test('no warning logged for invalid env var level + valid client level', () => {
+      const logger = mockLogger();
 
       process.env['X_TWITTER_SCRAPER_LOG'] = 'not a log level';
       const client = new XTwitterScraper({
@@ -226,7 +230,7 @@ describe('instantiate client', () => {
         bearerToken: 'My Bearer Token',
       });
       expect(client.logLevel).toBe('debug');
-      expect(warnMock).not.toHaveBeenCalled();
+      expect(logger.warn).not.toHaveBeenCalled();
     });
   });
 
@@ -280,13 +284,16 @@ describe('instantiate client', () => {
     expect(response).toEqual({ url: 'http://localhost:5000/foo', custom: true });
   });
 
-  test('explicit global fetch', async () => {
-    const client = new XTwitterScraper({
-      baseURL: 'http://localhost:5000/',
-      apiKey: 'My API Key',
-      bearerToken: 'My Bearer Token',
-      fetch: defaultFetch,
-    });
+  test('explicit global fetch', () => {
+    expect(
+      () =>
+        new XTwitterScraper({
+          baseURL: 'http://localhost:5000/',
+          apiKey: 'My API Key',
+          bearerToken: 'My Bearer Token',
+          fetch: defaultFetch,
+        }),
+    ).not.toThrow();
   });
 
   test('custom signal', async () => {
@@ -295,20 +302,18 @@ describe('instantiate client', () => {
       apiKey: 'My API Key',
       bearerToken: 'My Bearer Token',
       fetch: (...args) => {
-        return new Promise((resolve, reject) =>
-          setTimeout(
-            () =>
-              defaultFetch(...args)
-                .then(resolve)
-                .catch(reject),
-            300,
-          ),
-        );
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            defaultFetch(...args).then(resolve, reject);
+          }, 300);
+        });
       },
     });
 
     const controller = new AbortController();
-    setTimeout(() => controller.abort(), 200);
+    setTimeout(() => {
+      controller.abort();
+    }, 200);
 
     const spy = vi.spyOn(client, 'request');
 
@@ -318,9 +323,11 @@ describe('instantiate client', () => {
 
   test('normalized method', async () => {
     let capturedRequest: RequestInit | undefined;
-    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
+    const testFetch = (_url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
       capturedRequest = init;
-      return new Response(JSON.stringify({}), { headers: { 'Content-Type': 'application/json' } });
+      return Promise.resolve(
+        new Response(JSON.stringify({}), { headers: { 'Content-Type': 'application/json' } }),
+      );
     };
 
     const client = new XTwitterScraper({
@@ -424,7 +431,7 @@ describe('instantiate client', () => {
   });
 
   describe('withOptions', () => {
-    test('creates a new client with overridden options', async () => {
+    test('creates a new client with overridden options', () => {
       const client = new XTwitterScraper({
         baseURL: 'http://localhost:5000/',
         maxRetries: 3,
@@ -491,6 +498,25 @@ describe('instantiate client', () => {
 
       expect(newClient.buildURL('/bar', null)).toEqual('http://localhost:6000/bar');
     });
+
+    test('keeps the subclass of the parent client', () => {
+      class Subclient extends XTwitterScraper {}
+      const client = new Subclient({ apiKey: 'My API Key', bearerToken: null });
+
+      expect(client.withOptions({ maxRetries: 1 })).toBeInstanceOf(Subclient);
+    });
+
+    test('rejects a subclass whose constructor returns another class', () => {
+      class Forwarding extends XTwitterScraper {
+        constructor(options: ConstructorParameters<typeof XTwitterScraper>[0]) {
+          super(options);
+          if (options?.maxRetries === 1) return new XTwitterScraper(options);
+        }
+      }
+      const client = new Forwarding({ apiKey: 'My API Key', bearerToken: null });
+
+      expect(() => client.withOptions({ maxRetries: 1 })).toThrow(XTwitterScraper.XTwitterScraperError);
+    });
   });
 
   test('with environment variable arguments', () => {
@@ -538,7 +564,7 @@ describe('default encoder', () => {
     }
   }
   class Collection<T> {
-    #things: T[];
+    readonly #things: T[];
     constructor(things: T[]) {
       this.#things = Array.from(things);
     }
@@ -563,11 +589,7 @@ describe('default encoder', () => {
   }
 
   const encoder = new TextEncoder();
-  const asyncIterable = (async function* () {
-    yield encoder.encode('a\n');
-    yield encoder.encode('b\n');
-    yield encoder.encode('c\n');
-  })();
+  const asyncIterable = asyncValues([encoder.encode('a\n'), encoder.encode('b\n'), encoder.encode('c\n')]);
   for (const streamValue of [
     [encoder.encode('a\nb\nc\n')][Symbol.iterator](),
     new Response('a\nb\nc\n').body,
@@ -601,16 +623,41 @@ describe('default encoder', () => {
 });
 
 describe('retries', () => {
+  const retriedTwice = (defaultHeaders?: Record<string, string | null>) => {
+    let count = 0;
+    let captured: RequestInit | undefined;
+    const testFetch = (_url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
+      count++;
+      if (count <= 2) {
+        return Promise.resolve(new Response(undefined, { status: 429, headers: { 'Retry-After': '0.1' } }));
+      }
+      captured = init;
+      return Promise.resolve(
+        new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } }),
+      );
+    };
+    const client = new XTwitterScraper({
+      apiKey: 'My API Key',
+      bearerToken: 'My Bearer Token',
+      fetch: testFetch,
+      maxRetries: 4,
+      ...(defaultHeaders === undefined ? {} : { defaultHeaders }),
+    });
+    return { client, capturedRequest: () => captured, count: () => count };
+  };
+
   test('retry on timeout', async () => {
     let count = 0;
     const testFetch = async (
-      url: string | URL | Request,
+      _url: string | URL | Request,
       { signal }: RequestInit = {},
     ): Promise<Response> => {
       if (count++ === 0) {
-        return new Promise((resolve, reject) =>
-          signal?.addEventListener('abort', () => reject(new Error('timed out'))),
-        );
+        return await new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => {
+            reject(new Error('timed out'));
+          });
+        });
       }
       return new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } });
     };
@@ -634,57 +681,16 @@ describe('retries', () => {
   });
 
   test('retry count header', async () => {
-    let count = 0;
-    let capturedRequest: RequestInit | undefined;
-    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
-      count++;
-      if (count <= 2) {
-        return new Response(undefined, {
-          status: 429,
-          headers: {
-            'Retry-After': '0.1',
-          },
-        });
-      }
-      capturedRequest = init;
-      return new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } });
-    };
-
-    const client = new XTwitterScraper({
-      apiKey: 'My API Key',
-      bearerToken: 'My Bearer Token',
-      fetch: testFetch,
-      maxRetries: 4,
-    });
+    const { client, capturedRequest, count } = retriedTwice();
 
     expect(await client.request({ path: '/foo', method: 'get' })).toEqual({ a: 1 });
 
-    expect((capturedRequest!.headers as Headers).get('x-stainless-retry-count')).toEqual('2');
-    expect(count).toEqual(3);
+    expect(headersOf(capturedRequest()).get('x-stainless-retry-count')).toEqual('2');
+    expect(count()).toEqual(3);
   });
 
   test('omit retry count header', async () => {
-    let count = 0;
-    let capturedRequest: RequestInit | undefined;
-    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
-      count++;
-      if (count <= 2) {
-        return new Response(undefined, {
-          status: 429,
-          headers: {
-            'Retry-After': '0.1',
-          },
-        });
-      }
-      capturedRequest = init;
-      return new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } });
-    };
-    const client = new XTwitterScraper({
-      apiKey: 'My API Key',
-      bearerToken: 'My Bearer Token',
-      fetch: testFetch,
-      maxRetries: 4,
-    });
+    const { client, capturedRequest } = retriedTwice();
 
     expect(
       await client.request({
@@ -694,32 +700,11 @@ describe('retries', () => {
       }),
     ).toEqual({ a: 1 });
 
-    expect((capturedRequest!.headers as Headers).has('x-stainless-retry-count')).toBe(false);
+    expect(headersOf(capturedRequest()).has('x-stainless-retry-count')).toBe(false);
   });
 
   test('omit retry count header by default', async () => {
-    let count = 0;
-    let capturedRequest: RequestInit | undefined;
-    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
-      count++;
-      if (count <= 2) {
-        return new Response(undefined, {
-          status: 429,
-          headers: {
-            'Retry-After': '0.1',
-          },
-        });
-      }
-      capturedRequest = init;
-      return new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } });
-    };
-    const client = new XTwitterScraper({
-      apiKey: 'My API Key',
-      bearerToken: 'My Bearer Token',
-      fetch: testFetch,
-      maxRetries: 4,
-      defaultHeaders: { 'X-Stainless-Retry-Count': null },
-    });
+    const { client, capturedRequest } = retriedTwice({ 'X-Stainless-Retry-Count': null });
 
     expect(
       await client.request({
@@ -728,31 +713,11 @@ describe('retries', () => {
       }),
     ).toEqual({ a: 1 });
 
-    expect(capturedRequest!.headers as Headers).not.toHaveProperty('x-stainless-retry-count');
+    expect(headersOf(capturedRequest())).not.toHaveProperty('x-stainless-retry-count');
   });
 
   test('overwrite retry count header', async () => {
-    let count = 0;
-    let capturedRequest: RequestInit | undefined;
-    const testFetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
-      count++;
-      if (count <= 2) {
-        return new Response(undefined, {
-          status: 429,
-          headers: {
-            'Retry-After': '0.1',
-          },
-        });
-      }
-      capturedRequest = init;
-      return new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } });
-    };
-    const client = new XTwitterScraper({
-      apiKey: 'My API Key',
-      bearerToken: 'My Bearer Token',
-      fetch: testFetch,
-      maxRetries: 4,
-    });
+    const { client, capturedRequest } = retriedTwice();
 
     expect(
       await client.request({
@@ -762,58 +727,21 @@ describe('retries', () => {
       }),
     ).toEqual({ a: 1 });
 
-    expect((capturedRequest!.headers as Headers).get('x-stainless-retry-count')).toEqual('42');
+    expect(headersOf(capturedRequest()).get('x-stainless-retry-count')).toEqual('42');
   });
 
-  test('retry on 429 with retry-after', async () => {
+  test.each([
+    ['retry-after', 'Retry-After', '0.1'],
+    ['retry-after-ms', 'Retry-After-Ms', '10'],
+  ])('retry on 429 with %s', async (_name, header, value) => {
     let count = 0;
-    const testFetch = async (
-      url: string | URL | Request,
-      { signal }: RequestInit = {},
-    ): Promise<Response> => {
+    const testFetch = (): Promise<Response> => {
       if (count++ === 0) {
-        return new Response(undefined, {
-          status: 429,
-          headers: {
-            'Retry-After': '0.1',
-          },
-        });
+        return Promise.resolve(new Response(undefined, { status: 429, headers: { [header]: value } }));
       }
-      return new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } });
-    };
-
-    const client = new XTwitterScraper({
-      apiKey: 'My API Key',
-      bearerToken: 'My Bearer Token',
-      fetch: testFetch,
-    });
-
-    expect(await client.request({ path: '/foo', method: 'get' })).toEqual({ a: 1 });
-    expect(count).toEqual(2);
-    expect(
-      await client
-        .request({ path: '/foo', method: 'get' })
-        .asResponse()
-        .then((r) => r.text()),
-    ).toEqual(JSON.stringify({ a: 1 }));
-    expect(count).toEqual(3);
-  });
-
-  test('retry on 429 with retry-after-ms', async () => {
-    let count = 0;
-    const testFetch = async (
-      url: string | URL | Request,
-      { signal }: RequestInit = {},
-    ): Promise<Response> => {
-      if (count++ === 0) {
-        return new Response(undefined, {
-          status: 429,
-          headers: {
-            'Retry-After-Ms': '10',
-          },
-        });
-      }
-      return new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } });
+      return Promise.resolve(
+        new Response(JSON.stringify({ a: 1 }), { headers: { 'Content-Type': 'application/json' } }),
+      );
     };
 
     const client = new XTwitterScraper({

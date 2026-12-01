@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../../../core/resource';
-import { APIPromise } from '../../../core/api-promise';
+import type { APIPromise } from '../../../core/api-promise';
 import { buildHeaders } from '../../../internal/headers';
-import { RequestOptions } from '../../../internal/request-options';
+import type { RequestOptions } from '../../../internal/request-options';
 import { path } from '../../../internal/utils/path';
 
 /**
@@ -241,7 +241,7 @@ export interface FollowCreateResponse {
   updatedAt?: string;
 }
 
-export namespace FollowCreateResponse {
+export declare namespace FollowCreateResponse {
   /**
    * Connected account selected for the write.
    */
@@ -498,7 +498,7 @@ export interface FollowDeleteAllResponse {
   updatedAt?: string;
 }
 
-export namespace FollowDeleteAllResponse {
+export declare namespace FollowDeleteAllResponse {
   /**
    * Connected account selected for the write.
    */

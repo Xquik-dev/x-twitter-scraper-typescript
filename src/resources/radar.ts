@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../core/resource';
-import { APIPromise } from '../core/api-promise';
-import { RequestOptions } from '../internal/request-options';
+import type { APIPromise } from '../core/api-promise';
+import type { RequestOptions } from '../internal/request-options';
 
 /**
  * AI tweet composition, drafts, writing styles, and radar
@@ -89,7 +89,7 @@ export interface RadarItem {
   url?: string;
 }
 
-export namespace RadarItem {
+export declare namespace RadarItem {
   /**
    * Source fields vary:
    * - reddit: { author, authorId?, subreddit, subredditId?, subredditSubscribers?,

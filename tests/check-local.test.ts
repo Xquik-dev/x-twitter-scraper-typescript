@@ -2,9 +2,20 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { leftoverStep, runUntilStarted, waitingStep } from './signal-run';
+import { itStopsCleanly, leftoverStep, waitingStep } from './signal-run';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 
@@ -59,7 +70,7 @@ const sarif = ({
   });
 
 const fakeCheck = (exitCode: number, line: string) =>
-  `process.${exitCode === 0 ? 'stdout' : 'stderr'}.write(${JSON.stringify(`${line}\n`)});\nprocess.exitCode = ${exitCode};\n`;
+  `process.${exitCode === 0 ? 'stdout' : 'stderr'}.write(${JSON.stringify(`${line}\n`)});\nprocess.exitCode = ${String(exitCode)};\n`;
 
 const covered = fakeCheck(
   0,
@@ -94,6 +105,7 @@ const setUp = (
   write(join('project', 'scripts', 'test'), '#!/bin/sh\necho "      Tests  2 passed (2)"\n');
   write(join('project', 'scripts', 'utils', 'check-api-coverage.cjs'), apiCoverage, 0o644);
   write(join('project', 'scripts', 'utils', 'check-api-fields.cjs'), apiFields, 0o644);
+  write(join('project', 'scripts', 'utils', 'verify-audit.cjs'), 'process.exitCode = 0;\n', 0o644);
   copyFileSync(
     resolve(__dirname, '..', 'scripts', 'temp-directory.sh'),
     join(root, 'project', 'scripts', 'temp-directory.sh'),
@@ -121,6 +133,53 @@ const checkLocal = (codeqlSarif: string, pnpm = passes, apiCoverage = covered, a
     rmSync(root, { recursive: true, force: true });
   }
 };
+
+const withRunner = (here: boolean, runnerExit = 0) => {
+  const { root, command, env } = setUp(sarif({}));
+  try {
+    const project = join(root, 'project');
+    const log = join(root, 'runner.log');
+    writeFileSync(
+      join(root, 'runner'),
+      `#!/bin/sh\nprintf '%s\\n' "$@" >"${log}"\nexit ${String(runnerExit)}\n`,
+    );
+    chmodSync(join(root, 'runner'), 0o755);
+    spawnSync('git', ['init', '--quiet', project], { env });
+    spawnSync('git', ['-C', project, 'config', 'checklocal.runner', join(root, 'runner')], { env });
+    const result = spawnSync(command, ['--no-status'], {
+      encoding: 'utf8',
+      env: { ...env, CHECK_LOCAL_HERE: here ? '1' : '' },
+    });
+    const runnerArguments = existsSync(log) ? readFileSync(log, 'utf8') : '';
+    return { status: result.status, stdout: result.stdout, runnerArguments, project: realpathSync(project) };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+};
+
+describe('bin/check-local with a configured runner', () => {
+  it('hands the runner the checkout and its arguments instead of running the checks', () => {
+    const result = withRunner(false);
+
+    expect(result.status).toBe(0);
+    expect(result.runnerArguments).toBe(`${result.project}\n--no-status\n`);
+    expect(result.stdout).not.toContain('==> API coverage');
+  });
+
+  it('fails with the runner exit status when the runner fails', () => {
+    const result = withRunner(false, 7);
+
+    expect(result.status).toBe(7);
+    expect(result.runnerArguments).toBe(`${result.project}\n--no-status\n`);
+  });
+
+  it('runs the checks here when CHECK_LOCAL_HERE is 1', () => {
+    const result = withRunner(true);
+
+    expect(result.runnerArguments).toBe('');
+    expect(result.stdout).toContain('==> API coverage\n');
+  });
+});
 
 describe('bin/check-local', () => {
   it('passes when CodeQL read every file and found no result', () => {
@@ -229,19 +288,5 @@ fi
     }
   });
 
-  it.each([
-    ['SIGTERM', 143],
-    ['SIGINT', null],
-    ['SIGHUP', 129],
-  ] as const)('removes its temp directory when %s stops it mid-run', async (signal, code) => {
-    const { root, temp, command, env } = setUp(sarif({}), { lint: waitingStep });
-    try {
-      const result = await runUntilStarted(command, ['--no-status'], { env, root, signal });
-
-      expect(result).toEqual({ code, signal: signal === 'SIGINT' ? signal : null });
-      expect(readdirSync(temp)).toEqual([]);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
+  itStopsCleanly(() => setUp(sarif({}), { lint: waitingStep }), ['--no-status']);
 });

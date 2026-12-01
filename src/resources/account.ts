@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../core/resource';
-import { APIPromise } from '../core/api-promise';
-import { RequestOptions } from '../internal/request-options';
+import type { APIPromise } from '../core/api-promise';
+import type { RequestOptions } from '../internal/request-options';
 
 /**
  * Account info and settings
@@ -84,7 +84,7 @@ export interface AccountRetrieveResponse {
   xUsername?: string;
 }
 
-export namespace AccountRetrieveResponse {
+export declare namespace AccountRetrieveResponse {
   export interface MonitorBilling {
     /**
      * Daily credits for currently active monitors.

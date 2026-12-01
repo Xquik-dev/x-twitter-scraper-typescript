@@ -2,11 +2,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { NullableHeaders } from './headers';
+import type { NullableHeaders } from './headers';
 
 import type { BodyInit } from './builtin-types';
 import type { HTTPMethod, MergedRequestInit } from './types';
-import { type HeadersLike } from './headers';
+import type { HeadersLike } from './headers';
 
 export type FinalRequestOptions = RequestOptions & { method: HTTPMethod; path: string };
 
@@ -82,10 +82,10 @@ export type RequestOptions = {
   __binaryResponse?: boolean | undefined;
 };
 
-export type EncodedContent = { bodyHeaders: HeadersLike; body: BodyInit };
+type EncodedContent = { bodyHeaders: HeadersLike; body: BodyInit };
 export type RequestEncoder = (request: { headers: NullableHeaders; body: unknown }) => EncodedContent;
 
-export const FallbackEncoder: RequestEncoder = ({ headers, body }) => {
+export const FallbackEncoder: RequestEncoder = ({ body }) => {
   return {
     bodyHeaders: {
       'content-type': 'application/json',

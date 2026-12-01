@@ -16,15 +16,14 @@ describe('resource credits', () => {
     const responsePromise = client.credits.redirectTopupCheckout({ session_id: 'session_id' });
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
-    const response = await responsePromise;
-    expect(response).not.toBeInstanceOf(Response);
+    await expect(responsePromise).resolves.not.toBeInstanceOf(Response);
     const dataAndResponse = await responsePromise.withResponse();
-    expect(dataAndResponse.data).toBe(response);
+    await expect(responsePromise).resolves.toBe(dataAndResponse.data);
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 
   test('redirectTopupCheckout: required and optional params', async () => {
-    const response = await client.credits.redirectTopupCheckout({ session_id: 'session_id' });
+    await client.credits.redirectTopupCheckout({ session_id: 'session_id' });
   });
 
   test('retrieveBalance', async () => {
@@ -50,7 +49,7 @@ describe('resource credits', () => {
   });
 
   test('retrieveTopupStatus: required and optional params', async () => {
-    const response = await client.credits.retrieveTopupStatus({ session_id: 'session_id' });
+    await client.credits.retrieveTopupStatus({ session_id: 'session_id' });
   });
 
   test('topupBalance: only required params', async () => {
@@ -65,7 +64,7 @@ describe('resource credits', () => {
   });
 
   test('topupBalance: required and optional params', async () => {
-    const response = await client.credits.topupBalance({ dollars: 10, locale: 'en' });
+    await client.credits.topupBalance({ dollars: 10, locale: 'en' });
   });
 
   test('topupBalance: sends the tool page to return to after Checkout', async () => {

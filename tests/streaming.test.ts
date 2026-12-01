@@ -4,6 +4,7 @@
 
 import XTwitterScraper from 'x-twitter-scraper';
 import { _iterSSEMessages, Stream } from 'x-twitter-scraper/core/streaming';
+import { ensurePresent } from 'x-twitter-scraper/internal/utils/values';
 
 function sseResponse(chunks: Array<string | Uint8Array>, init?: ResponseInit): Response {
   const encoder = new TextEncoder();
@@ -18,7 +19,7 @@ function sseResponse(chunks: Array<string | Uint8Array>, init?: ResponseInit): R
   return new Response(body, { headers: { 'content-type': 'text/event-stream' }, ...init });
 }
 
-async function collect<T>(iterable: AsyncIterable<T>): Promise<T[]> {
+async function collect<T>(iterable: AsyncIterable<T, unknown, undefined>): Promise<T[]> {
   const items: T[] = [];
   for await (const item of iterable) items.push(item);
   return items;
@@ -60,8 +61,8 @@ describe('_iterSSEMessages', () => {
       ),
     );
     expect(events).toHaveLength(1);
-    expect(events[0]!.event).toBe('ping');
-    expect(JSON.parse(events[0]!.data)).toEqual({ foo: true });
+    expect(events[0]?.event).toBe('ping');
+    expect(JSON.parse(ensurePresent(events[0]).data)).toEqual({ foo: true });
   });
 
   test('ids, comments and unknown fields are ignored', async () => {
@@ -87,7 +88,7 @@ describe('_iterSSEMessages', () => {
         new AbortController(),
       ),
     );
-    expect(events.map((e) => JSON.parse(e.data))).toEqual([
+    expect(events.map((e): unknown => JSON.parse(e.data))).toEqual([
       { content: 'culpa ' },
       { content: ' ' },
       { content: 'foo' },
@@ -102,7 +103,7 @@ describe('_iterSSEMessages', () => {
         new AbortController(),
       ),
     );
-    expect(events.map((e) => JSON.parse(e.data))).toEqual([{ content: 'известни' }]);
+    expect(events.map((e): unknown => JSON.parse(e.data))).toEqual([{ content: 'известни' }]);
   });
 
   test('an unterminated final event is dropped', async () => {
@@ -126,8 +127,8 @@ describe('_iterSSEMessages', () => {
         'expo/fetch',
       );
     } finally {
-      if (original) Object.defineProperty(globalThis, 'navigator', original);
-      else delete (globalThis as { navigator?: unknown }).navigator;
+      if (original !== undefined) Object.defineProperty(globalThis, 'navigator', original);
+      else Reflect.deleteProperty(globalThis, 'navigator');
     }
   });
 });
@@ -262,9 +263,9 @@ describe('events.stream', () => {
     return new XTwitterScraper({
       apiKey: 'My API Key',
       baseURL: 'https://example.com/api/v1',
-      fetch: async (input, init) => {
+      fetch: (input, init) => {
         requests.push(new Request(input, init));
-        return sseResponse(chunks);
+        return Promise.resolve(sseResponse(chunks));
       },
     });
   }
@@ -290,10 +291,10 @@ describe('events.stream', () => {
       },
     ]);
     expect(requests).toHaveLength(1);
-    expect(requests[0]!.method).toBe('GET');
-    expect(requests[0]!.url).toBe('https://example.com/api/v1/events/stream');
-    expect(requests[0]!.headers.get('accept')).toBe('text/event-stream');
-    expect(requests[0]!.headers.has('last-event-id')).toBe(false);
+    expect(requests[0]?.method).toBe('GET');
+    expect(requests[0]?.url).toBe('https://example.com/api/v1/events/stream');
+    expect(requests[0]?.headers.get('accept')).toBe('text/event-stream');
+    expect(requests[0]?.headers.has('last-event-id')).toBe(false);
   });
 
   test('resumes after the last event ID', async () => {
@@ -303,6 +304,14 @@ describe('events.stream', () => {
     const stream = await client.events.stream({ 'Last-Event-ID': '42' });
 
     expect(await collect(stream)).toEqual([]);
-    expect(requests[0]!.headers.get('last-event-id')).toBe('42');
+    expect(requests[0]?.headers.get('last-event-id')).toBe('42');
+  });
+});
+
+describe('Stream iterator types', () => {
+  test('a stream iterator returns unknown and takes no value in next', () => {
+    expectTypeOf<ReturnType<Stream<number>[typeof Symbol.asyncIterator]>>().toEqualTypeOf<
+      AsyncIterator<number, unknown, undefined>
+    >();
   });
 });

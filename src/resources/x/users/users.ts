@@ -3,28 +3,34 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../../../core/resource';
-import * as Shared from '../../shared';
+import type * as Shared from '../../shared';
 import * as BlockAPI from './block';
 import {
   Block,
-  BlockCreateParams,
-  BlockCreateResponse,
-  BlockDeleteParams,
-  BlockDeleteResponse,
+  type BlockCreateParams,
+  type BlockCreateResponse,
+  type BlockDeleteParams,
+  type BlockDeleteResponse,
 } from './block';
 import * as FollowAPI from './follow';
 import {
   Follow,
-  FollowCreateParams,
-  FollowCreateResponse,
-  FollowDeleteAllParams,
-  FollowDeleteAllResponse,
+  type FollowCreateParams,
+  type FollowCreateResponse,
+  type FollowDeleteAllParams,
+  type FollowDeleteAllResponse,
 } from './follow';
 import * as MuteAPI from './mute';
-import { Mute, MuteCreateParams, MuteCreateResponse, MuteDeleteParams, MuteDeleteResponse } from './mute';
-import { APIPromise } from '../../../core/api-promise';
+import {
+  Mute,
+  type MuteCreateParams,
+  type MuteCreateResponse,
+  type MuteDeleteParams,
+  type MuteDeleteResponse,
+} from './mute';
+import type { APIPromise } from '../../../core/api-promise';
 import { buildHeaders } from '../../../internal/headers';
-import { RequestOptions } from '../../../internal/request-options';
+import type { RequestOptions } from '../../../internal/request-options';
 import { path } from '../../../internal/utils/path';
 
 export class Users extends APIResource {
@@ -739,7 +745,7 @@ export interface UserRemoveFollowerResponse {
   updatedAt?: string;
 }
 
-export namespace UserRemoveFollowerResponse {
+export declare namespace UserRemoveFollowerResponse {
   /**
    * Connected account selected for the write.
    */
@@ -837,6 +843,12 @@ export interface UserRetrieveBatchResponse {
   next_cursor: string;
 
   /**
+   * The unavailable IDs no account holds, as X answers for an account that was
+   * deactivated or deleted, in first-seen request order.
+   */
+  not_found_ids: Array<string>;
+
+  /**
    * Number of requested IDs included in the lookup.
    */
   processed_count: number;
@@ -852,7 +864,13 @@ export interface UserRetrieveBatchResponse {
   returned_count: number;
 
   /**
-   * Processed IDs with no profile on X, in first-seen request order.
+   * The unavailable IDs of accounts X suspended, in first-seen request order.
+   */
+  suspended_ids: Array<string>;
+
+  /**
+   * Processed IDs with no profile on X, in first-seen request order. not_found_ids
+   * and suspended_ids split them by X's answer.
    */
   unavailable_ids: Array<string>;
 
@@ -886,11 +904,29 @@ export interface UserRetrieveBatchTweetsResponse {
    */
   next_cursor: string;
 
+  /**
+   * The unavailable users no account holds, as X answers for an account that was
+   * deactivated or deleted, in first-seen request order.
+   */
+  not_found_ids: Array<string>;
+
+  /**
+   * The unavailable users whose posts only approved followers see, in first-seen
+   * request order.
+   */
+  protected_ids: Array<string>;
+
+  /**
+   * The unavailable users X suspended, in first-seen request order.
+   */
+  suspended_ids: Array<string>;
+
   tweets: Array<Shared.SearchTweet>;
 
   /**
    * Users with no account on X or with protected posts, in first-seen request order.
-   * They cost nothing.
+   * They cost nothing. not_found_ids, suspended_ids and protected_ids split them by
+   * X's answer.
    */
   unavailable_ids: Array<string>;
 
@@ -975,7 +1011,7 @@ export interface FollowerAudit {
   verified: FollowerAudit.Verified;
 }
 
-export namespace FollowerAudit {
+export declare namespace FollowerAudit {
   export interface ArrivalBand {
     /**
      * Whole number from 0.
@@ -1169,7 +1205,7 @@ export type UserRetrieveFollowerIDsResponse = Shared.PaginatedUserIds;
 export type UserRetrieveFollowersResponse =
   Shared.UserListPage | UserRetrieveFollowersResponse.UserListCoverageResponse;
 
-export namespace UserRetrieveFollowersResponse {
+export declare namespace UserRetrieveFollowersResponse {
   /**
    * Terminal relationship coverage response with diagnostics.
    */
@@ -1284,7 +1320,7 @@ export namespace UserRetrieveFollowersResponse {
 export type UserRetrieveFollowingResponse =
   Shared.UserListPage | UserRetrieveFollowingResponse.UserListCoverageResponse;
 
-export namespace UserRetrieveFollowingResponse {
+export declare namespace UserRetrieveFollowingResponse {
   /**
    * Terminal relationship coverage response with diagnostics.
    */
@@ -1409,7 +1445,7 @@ export interface UserRetrieveInsightsResponse {
   message?: string;
 }
 
-export namespace UserRetrieveInsightsResponse {
+export declare namespace UserRetrieveInsightsResponse {
   /**
    * Engagement insights of one profile. Engagements are likes, replies, reposts and
    * quotes. A rate is null when nothing divides it, such as a profile without posts
@@ -1545,16 +1581,22 @@ export namespace UserRetrieveInsightsResponse {
       oldestAt: string | null;
 
       /**
-       * Posts read.
+       * Posts the averages used. Reposts and the pinned post stay out, so this can be
+       * lower than `read`.
        */
       posts: number;
+
+      /**
+       * Posts read, reposts and the pinned post included.
+       */
+      read: number;
     }
   }
 }
 
 export type UserRetrieveListMembershipsResponse = Shared.PaginatedLists;
 
-export namespace UserRetrieveListMembershipsResponse {
+export declare namespace UserRetrieveListMembershipsResponse {
   export type List = Shared.XList;
 
   export namespace List {
@@ -1586,7 +1628,7 @@ export namespace UserRetrieveListMembershipsResponse {
 
 export type UserRetrieveListsResponse = Shared.PaginatedLists;
 
-export namespace UserRetrieveListsResponse {
+export declare namespace UserRetrieveListsResponse {
   export type List = Shared.XList;
 
   export namespace List {
@@ -1655,7 +1697,7 @@ export interface ShadowbanReport {
   username: string | null;
 }
 
-export namespace ShadowbanReport {
+export declare namespace ShadowbanReport {
   /**
    * The 9 checks, each with a verdict, a reason & evidence.
    */
@@ -2098,7 +2140,7 @@ export interface UserRetrieveLiveResponse {
   userName: string;
 }
 
-export namespace UserRetrieveLiveResponse {
+export declare namespace UserRetrieveLiveResponse {
   export type Broadcast = Shared.Broadcast;
 
   export namespace Broadcast {
@@ -2112,7 +2154,7 @@ export namespace UserRetrieveLiveResponse {
 export type UserRetrieveVerifiedFollowersResponse =
   Shared.UserListPage | UserRetrieveVerifiedFollowersResponse.UserListCoverageResponse;
 
-export namespace UserRetrieveVerifiedFollowersResponse {
+export declare namespace UserRetrieveVerifiedFollowersResponse {
   /**
    * Terminal relationship coverage response with diagnostics.
    */
@@ -2233,7 +2275,7 @@ export interface UserTranslateBioResponse {
   message?: string;
 }
 
-export namespace UserTranslateBioResponse {
+export declare namespace UserTranslateBioResponse {
   /**
    * Holds X's translation of one profile's bio into the requested language.
    * `entities` holds the links, mentions, and tags with their offsets in the
@@ -4575,6 +4617,12 @@ export interface UserRetrieveMentionsParams {
    * fields. With fields, it drops from the kept fields.
    */
   omit?: string;
+
+  /**
+   * With replies=exclude, also leaves out replies to the author's own posts, so the
+   * search skips every reply.
+   */
+  ownThreads?: 'exclude';
 
   /**
    * Items per page (1-100, default 20). Source, filters or credits can return fewer.

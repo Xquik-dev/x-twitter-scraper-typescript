@@ -36,7 +36,7 @@ describe('resource styles', () => {
   });
 
   test('update: required and optional params', async () => {
-    const response = await client.styles.update('id', {
+    await client.styles.update('id', {
       tweets: [{ text: 'Excited to share our latest research.' }],
       label: 'Professional Voice',
     });
@@ -63,10 +63,9 @@ describe('resource styles', () => {
     const responsePromise = client.styles.delete('id');
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
-    const response = await responsePromise;
-    expect(response).not.toBeInstanceOf(Response);
+    await expect(responsePromise).resolves.not.toBeInstanceOf(Response);
     const dataAndResponse = await responsePromise.withResponse();
-    expect(dataAndResponse.data).toBe(response);
+    await expect(responsePromise).resolves.toBe(dataAndResponse.data);
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 
@@ -82,7 +81,7 @@ describe('resource styles', () => {
   });
 
   test('analyze: required and optional params', async () => {
-    const response = await client.styles.analyze({ username: 'elonmusk' });
+    await client.styles.analyze({ username: 'elonmusk' });
   });
 
   test('compare: only required params', async () => {
@@ -97,7 +96,7 @@ describe('resource styles', () => {
   });
 
   test('compare: required and optional params', async () => {
-    const response = await client.styles.compare({ username1: 'username1', username2: 'username2' });
+    await client.styles.compare({ username1: 'username1', username2: 'username2' });
   });
 
   test('getPerformance', async () => {

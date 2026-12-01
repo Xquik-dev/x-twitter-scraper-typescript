@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../core/resource';
-import { APIPromise } from '../core/api-promise';
+import type { APIPromise } from '../core/api-promise';
 import { buildHeaders } from '../internal/headers';
-import { RequestOptions } from '../internal/request-options';
+import type { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
 
 /**
@@ -188,7 +188,7 @@ export interface ActivityRecord {
   url: string;
 }
 
-export namespace ActivityRecord {
+export declare namespace ActivityRecord {
   export interface Caller {
     /**
      * Name and prefix of the API key used. Never its value.

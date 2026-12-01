@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../../core/resource';
-import * as Shared from '../shared';
-import { APIPromise } from '../../core/api-promise';
-import { type Uploadable } from '../../core/uploads';
+import type * as Shared from '../shared';
+import type { APIPromise } from '../../core/api-promise';
+import type { Uploadable } from '../../core/uploads';
 import { buildHeaders } from '../../internal/headers';
-import { RequestOptions } from '../../internal/request-options';
+import type { RequestOptions } from '../../internal/request-options';
 import { maybeMultipartFormRequestOptions } from '../../internal/uploads';
 
 export class Media extends APIResource {
@@ -56,6 +56,11 @@ export class Media extends APIResource {
 export interface MediaDownloadResponse {
   cacheHit?: boolean;
 
+  /**
+   * Posts Xquik couldn't read, at no charge. Send them again.
+   */
+  failedTweetIds?: Array<string>;
+
   galleryUrl?: string;
 
   /**
@@ -69,14 +74,24 @@ export interface MediaDownloadResponse {
    */
   items?: Array<MediaDownloadResponse.Item>;
 
+  /**
+   * Posts with no media to save, at no charge.
+   */
+  noMediaTweetIds?: Array<string>;
+
   totalMedia?: number;
 
   totalTweets?: number;
 
   tweetId?: string;
+
+  /**
+   * Posts Xquik had no time to read, at no charge. Send them again.
+   */
+  unprocessedTweetIds?: Array<string>;
 }
 
-export namespace MediaDownloadResponse {
+export declare namespace MediaDownloadResponse {
   /**
    * 1 file saved to your gallery.
    */
@@ -329,7 +344,7 @@ export interface MediaUploadResponse {
   updatedAt?: string;
 }
 
-export namespace MediaUploadResponse {
+export declare namespace MediaUploadResponse {
   /**
    * Connected account selected for the write.
    */

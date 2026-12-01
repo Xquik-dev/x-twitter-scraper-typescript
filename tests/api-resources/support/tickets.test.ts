@@ -4,6 +4,8 @@
 
 import XTwitterScraper from 'x-twitter-scraper';
 import { fixtureClient } from '../../fixture-client';
+import { ensurePresent } from 'x-twitter-scraper/internal/utils/values';
+import { formFile } from '../../form-file';
 
 const client = new XTwitterScraper({
   apiKey: 'My API Key',
@@ -27,7 +29,7 @@ describe('resource tickets', () => {
   });
 
   test('create: required and optional params', async () => {
-    const response = await client.support.tickets.create({
+    await client.support.tickets.create({
       body: 'I am unable to connect my X account. Please help.',
       subject: 'Cannot connect X account',
       'Idempotency-Key': 'Idempotency-Key',
@@ -59,7 +61,7 @@ describe('resource tickets', () => {
   });
 
   test('update: required and optional params', async () => {
-    const response = await client.support.tickets.update('tkt_a1b2c3d4e5f6a1b2c3d4e5f6', {
+    await client.support.tickets.update('tkt_a1b2c3d4e5f6a1b2c3d4e5f6', {
       status: 'resolved',
     });
   });
@@ -95,14 +97,14 @@ describe('resource tickets', () => {
   });
 
   test('reply: required and optional params', async () => {
-    const response = await client.support.tickets.reply('tkt_a1b2c3d4e5f6a1b2c3d4e5f6', {
+    await client.support.tickets.reply('tkt_a1b2c3d4e5f6a1b2c3d4e5f6', {
       body: 'Thank you for the update.',
       'Idempotency-Key': 'Idempotency-Key',
     });
   });
 
   test('create: sends each attachment under the attachments field', async () => {
-    const { client: fixture, sent } = fixtureClient({});
+    const { client: fixture, forms } = fixtureClient({});
 
     await fixture.support.tickets.create({
       subject: 'Billing question',
@@ -113,21 +115,21 @@ describe('resource tickets', () => {
       ],
     });
 
-    const form = await sent[0]!.formData();
+    const form = ensurePresent(forms[0]);
     expect(form.get('subject')).toBe('Billing question');
     expect(form.get('body')).toBe('The screenshot shows the charge.');
-    expect(form.getAll('attachments').map((file) => (file as File).name)).toEqual(['screen.png', 'clip.mp4']);
+    expect(form.getAll('attachments').map((file) => formFile(file).name)).toEqual(['screen.png', 'clip.mp4']);
   });
 
   test('reply: sends attachments with the message', async () => {
-    const { client: fixture, sent } = fixtureClient({});
+    const { client: fixture, forms } = fixtureClient({});
 
     await fixture.support.tickets.reply('1', {
       body: 'Here is the screenshot.',
       attachments: [new File(['first'], 'screen.png', { type: 'image/png' })],
     });
 
-    const form = await sent[0]!.formData();
-    expect(form.getAll('attachments').map((file) => (file as File).name)).toEqual(['screen.png']);
+    const form = ensurePresent(forms[0]);
+    expect(form.getAll('attachments').map((file) => formFile(file).name)).toEqual(['screen.png']);
   });
 });

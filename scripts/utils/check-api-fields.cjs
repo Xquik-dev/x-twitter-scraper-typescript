@@ -24,6 +24,7 @@ const differencePattern = new RegExp(
   `^(${httpMethods.join('|').toUpperCase()}) /\\S* (request|response) (missing|extra|enum|required|nullable) \\S+$`,
 );
 
+/** @type {() => Promise<string>} */
 const fields = async () => {
   const accepted = readGroups(root, acceptedFile, {
     field: 'differences',
@@ -39,8 +40,8 @@ const fields = async () => {
   const shapes = new SpecShapes(spec);
 
   const operations = specOperations(spec).filter(({ key }) => !excluded.has(key));
-  const unread = operations.filter(({ key }) => !sdk.ops[key]);
-  if (unread.length) {
+  const unread = operations.filter(({ key }) => sdk.ops[key] === undefined);
+  if (unread.length > 0) {
     throw new CheckError(
       [
         ...unread.map(({ id }) => `${id} has no SDK method the field check can read.`),
@@ -49,26 +50,29 @@ const fields = async () => {
     );
   }
 
-  const found = operations.flatMap(({ id, key, pathItem, operation }) =>
-    compareOperation(shapes.operation(pathItem, operation), sdk.ops[key], sdk.defs).map(
+  const found = operations.flatMap(({ id, key, pathItem, operation }) => {
+    const sdkOp = sdk.ops[key];
+    if (sdkOp === undefined) return [];
+    return compareOperation(shapes.operation(pathItem, operation), sdkOp, sdk.defs).map(
       ({ side, kind, path: field }) => `${id} ${side} ${kind} ${field}`,
-    ),
-  );
+    );
+  });
   const acceptedKeys = new Set(accepted.map(comparable));
   const foundKeys = new Set(found.map(comparable));
   const differences = found.filter((difference) => !acceptedKeys.has(comparable(difference)));
   const stale = accepted
     .filter((difference) => !foundKeys.has(comparable(difference)))
     .map((difference) => `${acceptedFile} lists ${difference}, which the check no longer finds. Remove it.`);
-  if (differences.length || stale.length) {
+  if (differences.length > 0 || stale.length > 0) {
     const next =
-      differences.length ?
+      differences.length > 0 ?
         `Fix each field above in the SDK, or list it in ${acceptedFile} with a reason.`
       : `Remove each difference above from ${acceptedFile}.`;
     throw new CheckError([...differences, ...stale, next].join('\n'));
   }
   const count = accepted.length;
-  const plural = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+  /** @type {(n: number, noun: string) => string} */
+  const plural = (n, noun) => `${String(n)} ${noun}${n === 1 ? '' : 's'}`;
   return `The SDK's fields match the API for ${plural(operations.length, 'operation')}, and ${acceptedFile} lists ${plural(count, 'accepted difference')}.`;
 };
 

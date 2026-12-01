@@ -2,15 +2,13 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-// @ts-check
 const fs = require('fs');
 const path = require('path');
+const { asObject, parseJson } = require('./json.cjs');
 
-const distDir =
-  process.env['DIST_PATH'] ?
-    path.resolve(process.env['DIST_PATH'])
-  : path.resolve(__dirname, '..', '..', 'dist');
+const distDir = path.resolve(__dirname, '..', '..', 'dist');
 
+/** @type {(dir: string) => AsyncGenerator<string>} */
 async function* walk(dir) {
   for await (const d of await fs.promises.opendir(dir)) {
     const entry = path.join(dir, d.name);
@@ -36,6 +34,7 @@ async function postprocess() {
     }
   }
 
+  /** @type {Record<string, import('./types').ExportConditions | undefined>} */
   const newExports = {
     '.': {
       require: {
@@ -51,46 +50,32 @@ async function postprocess() {
   for (const entry of await fs.promises.readdir(distDir, { withFileTypes: true })) {
     if (entry.isDirectory() && !nonModuleDirectories.has(entry.name)) {
       const subpath = './' + entry.name;
-      newExports[subpath + '/*.mjs'] = {
-        default: subpath + '/*.mjs',
-      };
-      newExports[subpath + '/*.js'] = {
-        default: subpath + '/*.js',
-      };
-      newExports[subpath + '/*'] = {
-        import: subpath + '/*.mjs',
-        require: subpath + '/*.js',
-      };
-    } else if (entry.isFile() && /\.[cm]?js$/.test(entry.name)) {
-      const { name, ext } = path.parse(entry.name);
-      const subpathWithoutExt = './' + name;
-      const subpath = './' + entry.name;
-      newExports[subpathWithoutExt] ||= { import: undefined, require: undefined };
-      const isModule = ext[1] === 'm';
-      if (isModule) {
-        newExports[subpathWithoutExt].import = subpath;
-      } else {
-        newExports[subpathWithoutExt].require = subpath;
-      }
-      newExports[subpath] = {
-        default: subpath,
-      };
+      const formats = { import: subpath + '/*.mjs', require: subpath + '/*.js' };
+      newExports[subpath + '/*.mjs'] = formats;
+      newExports[subpath + '/*.js'] = formats;
+      newExports[subpath + '/*'] = formats;
+    } else if (entry.isFile() && entry.name.endsWith('.mjs')) {
+      const subpath = './' + entry.name.slice(0, -'.mjs'.length);
+      const formats = { import: subpath + '.mjs', require: subpath + '.js' };
+      newExports[subpath] = formats;
+      newExports[subpath + '.mjs'] = formats;
+      newExports[subpath + '.js'] = formats;
     }
   }
+  const distPackage = parseJson(await fs.promises.readFile('dist/package.json', 'utf-8'));
   await fs.promises.writeFile(
     'dist/package.json',
     JSON.stringify(
-      Object.assign(
-        /** @type {Record<String, unknown>} */ (
-          JSON.parse(await fs.promises.readFile('dist/package.json', 'utf-8'))
-        ),
-        {
-          exports: newExports,
-        },
-      ),
+      {
+        ...asObject(distPackage),
+        exports: newExports,
+      },
       null,
       2,
     ),
   );
 }
-postprocess();
+postprocess().catch((/** @type {unknown} */ error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

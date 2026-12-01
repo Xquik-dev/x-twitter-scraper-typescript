@@ -1,6 +1,6 @@
 import { APIResource } from '../../core/resource';
-import { APIPromise } from '../../core/api-promise';
-import { RequestOptions } from '../../internal/request-options';
+import type { APIPromise } from '../../core/api-promise';
+import type { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
 
 /**
@@ -32,7 +32,7 @@ export type AccountConnectionAttemptRetrieveResponse =
   | AccountConnectionAttemptRetrieveResponse.XAccountConnectionAttemptFailed
   | AccountConnectionAttemptRetrieveResponse.XAccountConnectionChallenge;
 
-export namespace AccountConnectionAttemptRetrieveResponse {
+export declare namespace AccountConnectionAttemptRetrieveResponse {
   /**
    * The connection is still in progress.
    */
@@ -55,6 +55,11 @@ export namespace AccountConnectionAttemptRetrieveResponse {
     object: 'x_account_connection_attempt';
 
     status: 'success';
+
+    /**
+     * The connected account's ID.
+     */
+    accountId?: string;
   }
 
   /**

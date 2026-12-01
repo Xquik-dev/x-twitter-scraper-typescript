@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../../core/resource';
-import * as Shared from '../shared';
-import { APIPromise } from '../../core/api-promise';
-import { RequestOptions } from '../../internal/request-options';
+import type * as Shared from '../shared';
+import type { APIPromise } from '../../core/api-promise';
+import type { RequestOptions } from '../../internal/request-options';
 
 /**
  * Look up, search, and analyze individual tweets
@@ -58,7 +58,7 @@ export interface BookmarkRetrieveFoldersResponse {
   next_cursor: string;
 }
 
-export namespace BookmarkRetrieveFoldersResponse {
+export declare namespace BookmarkRetrieveFoldersResponse {
   /**
    * Bookmark folder and its optional public cover image.
    */
@@ -156,6 +156,12 @@ export interface BookmarkListParams {
    * Optional bookmark folder ID. Folders need X Premium.
    */
   folderId?: string;
+
+  /**
+   * Items per page, 1 to 100, default 20. Source, filters or credits can return
+   * fewer. Follow next_cursor for more pages.
+   */
+  pageSize?: number;
 }
 
 export interface BookmarkRetrieveFoldersParams {

@@ -4,6 +4,8 @@
 
 import { multipartFormRequestOptions, createForm } from 'x-twitter-scraper/internal/uploads';
 import { toFile } from 'x-twitter-scraper/core/uploads';
+import { asyncValues } from './async-values';
+import { formFile } from './form-file';
 
 describe('form data validation', () => {
   test('valid values do not error', async () => {
@@ -32,6 +34,19 @@ describe('form data validation', () => {
         fetch,
       ),
     ).rejects.toThrow(TypeError);
+  });
+
+  test('a streamed file with a chunk that is not a Uint8Array fails with a TypeError', async () => {
+    const chunks = asyncValues<unknown>([new Uint8Array([1]), 'two']);
+
+    await expect(createForm({ file: chunks }, fetch)).rejects.toThrow(TypeError);
+  });
+
+  test('a streamed file of Uint8Array chunks keeps its bytes', async () => {
+    const chunks = asyncValues([new Uint8Array([1, 2]), new Uint8Array([3])]);
+
+    const file = formFile((await createForm({ file: chunks }, fetch)).get('file'));
+    expect([...new Uint8Array(await file.arrayBuffer())]).toEqual([1, 2, 3]);
   });
 
   test('undefined is stripped', async () => {

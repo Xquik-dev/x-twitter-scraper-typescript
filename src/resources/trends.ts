@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../core/resource';
-import { APIPromise } from '../core/api-promise';
-import { RequestOptions } from '../internal/request-options';
+import type { APIPromise } from '../core/api-promise';
+import type { RequestOptions } from '../internal/request-options';
 
 /**
  * Trending topics and hashtags by region
@@ -30,7 +30,7 @@ export interface TrendListResponse {
   woeid: number;
 }
 
-export namespace TrendListResponse {
+export declare namespace TrendListResponse {
   export interface Trend {
     name: string;
 

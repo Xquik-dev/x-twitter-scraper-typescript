@@ -118,6 +118,10 @@ It stops at the first failure and says what to fix.
 When the tree is clean and `HEAD` is pushed, it posts the `xquik-local-checks` commit status.
 Pass `--no-status` to skip the status.
 
+When `git config checklocal.runner` names a command, `bin/check-local` runs that command with the checkout path and its own arguments instead.
+A maintainer can use it to run the checks on another machine, and `bin/release-local` runs its checks the same way.
+Set `CHECK_LOCAL_HERE=1` to run them here anyway.
+
 `pnpm audit` fails the run on any advisory, in a shipped or a development dependency.
 Severity never excuses a finding.
 Fix a finding by upgrading, overriding or replacing the vulnerable package.
@@ -231,10 +235,20 @@ It releases only from a clean `main` that matches `origin/main`.
 It refuses a version whose `v<version>` tag already exists.
 It runs `bin/check-local`, repeats the audit, and builds the package with `bin/prepare-npm-release`.
 It publishes the packed archive to npm unless that version is already there.
+Before that, it signs an SLSA provenance statement for the archive with `cosign attest-blob` and checks it with the committed `cosign.pub`.
 It reads the npm token from the macOS Keychain and never writes it to a lasting file.
 Set `NPM_KEYCHAIN_SERVICE` and `NPM_KEYCHAIN_ACCOUNT` to the Keychain item that holds the token.
-The script stops with 1 line when either is unset. A dry run needs neither.
+Set `COSIGN_PRIVATE_KEY` to the release signing key and `COSIGN_PASSWORD` to its password.
+The script stops with 1 line when any of these is unset. A dry run needs none of them.
+`COSIGN_PRIVATE_KEY` takes the key's PEM text. A Keychain item holds it base64-encoded, so decode it with `base64 -d` as below.
+
+```sh
+COSIGN_PRIVATE_KEY="$(security find-generic-password -s <service> -a <account> -w | base64 -d)"
+```
+
+The script hands the key and its password only to `cosign attest-blob`, and no other step sees them.
 When npm asks for 2FA approval, it prints npm's approval URL and waits, with or without a terminal.
-Then it pushes the annotated tag and creates the GitHub release from the `CHANGELOG.md` section.
+Then it pushes the annotated tag and uploads the archive and its `<archive>.intoto.jsonl` provenance to a draft GitHub release with the `CHANGELOG.md` section.
+It publishes the release only after `cosign.pub` verifies the draft's copies, and it leaves the release a draft when signing, uploading or verifying fails.
 
 Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.

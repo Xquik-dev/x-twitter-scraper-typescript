@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-export * from './shared';
+export type * from './shared';
 export {
   Account,
   type AccountRetrieveResponse,
@@ -87,9 +87,11 @@ export {
   type MonitorCreateResponse,
   type MonitorListResponse,
   type MonitorDeactivateResponse,
+  type MonitorUpsertByUsernameResponse,
   type MonitorCreateParams,
   type MonitorUpdateParams,
   type MonitorListParams,
+  type MonitorUpsertByUsernameParams,
 } from './monitors/monitors';
 export {
   Radar,

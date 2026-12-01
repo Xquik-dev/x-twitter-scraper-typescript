@@ -3,324 +3,335 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../../core/resource';
-import * as Shared from '../shared';
+import type * as Shared from '../shared';
 import * as AccountConnectionAttemptsAPI from './account-connection-attempts';
 import {
-  AccountConnectionAttemptRetrieveResponse,
+  type AccountConnectionAttemptRetrieveResponse,
   AccountConnectionAttempts,
 } from './account-connection-attempts';
+import * as AccountConnectionLinksAPI from './account-connection-links';
+import {
+  type AccountConnectionLinkCreateParams,
+  type AccountConnectionLinkCreateResponse,
+  type AccountConnectionLinkDeleteResponse,
+  type AccountConnectionLinkListParams,
+  type AccountConnectionLinkListResponse,
+  AccountConnectionLinks,
+  type XAccountConnectionLink,
+} from './account-connection-links';
 import * as AccountConnectionChallengesAPI from './account-connection-challenges';
 import {
-  AccountConnectionChallengeSubmitParams,
-  AccountConnectionChallengeSubmitResponse,
+  type AccountConnectionChallengeSubmitParams,
+  type AccountConnectionChallengeSubmitResponse,
   AccountConnectionChallenges,
 } from './account-connection-challenges';
 import * as AccountsAPI from './accounts';
 import {
-  AccountBulkRetryParams,
-  AccountBulkRetryResponse,
-  AccountCreateParams,
-  AccountCreateResponse,
-  AccountDeleteResponse,
-  AccountListParams,
-  AccountListResponse,
-  AccountReauthParams,
-  AccountReauthResponse,
+  type AccountBulkRetryParams,
+  type AccountBulkRetryResponse,
+  type AccountCreateParams,
+  type AccountCreateResponse,
+  type AccountDeleteResponse,
+  type AccountListParams,
+  type AccountListResponse,
+  type AccountReauthParams,
+  type AccountReauthResponse,
   Accounts,
-  XAccount,
-  XAccountDetail,
+  type XAccount,
+  type XAccountDetail,
 } from './accounts';
 import * as AnalysisAPI from './analysis';
 import {
   Analysis,
-  AnalysisBrandParams,
-  AnalysisBrandResponse,
-  AnalysisClassifyParams,
-  AnalysisClassifyResponse,
-  AnalysisMarketSignalsParams,
-  AnalysisMarketSignalsResponse,
-  AnalysisNewsParams,
-  AnalysisNewsResponse,
-  AnalysisSentimentParams,
-  AnalysisSentimentResponse,
-  AnalysisViralScoreParams,
-  AnalysisViralScoreResponse,
+  type AnalysisBrandParams,
+  type AnalysisBrandResponse,
+  type AnalysisClassifyParams,
+  type AnalysisClassifyResponse,
+  type AnalysisMarketSignalsParams,
+  type AnalysisMarketSignalsResponse,
+  type AnalysisNewsParams,
+  type AnalysisNewsResponse,
+  type AnalysisSentimentParams,
+  type AnalysisSentimentResponse,
+  type AnalysisViralScoreParams,
+  type AnalysisViralScoreResponse,
 } from './analysis';
 import * as BookmarksAPI from './bookmarks';
 import {
-  BookmarkListParams,
-  BookmarkRetrieveFoldersParams,
-  BookmarkRetrieveFoldersResponse,
+  type BookmarkListParams,
+  type BookmarkRetrieveFoldersParams,
+  type BookmarkRetrieveFoldersResponse,
   Bookmarks,
 } from './bookmarks';
 import * as BroadcastsAPI from './broadcasts';
-import { BroadcastRetrieveParams, BroadcastRetrieveResponse, Broadcasts } from './broadcasts';
+import { type BroadcastRetrieveParams, type BroadcastRetrieveResponse, Broadcasts } from './broadcasts';
 import * as CommunityNotesAPI from './community-notes';
 import {
-  CommunityNoteListContributorDeletedNotesParams,
-  CommunityNoteListContributorDeletedNotesResponse,
-  CommunityNoteListContributorNotesParams,
-  CommunityNoteListContributorNotesResponse,
-  CommunityNoteRetrieveContributorParams,
-  CommunityNoteRetrieveContributorResponse,
+  type CommunityNoteListContributorDeletedNotesParams,
+  type CommunityNoteListContributorDeletedNotesResponse,
+  type CommunityNoteListContributorNotesParams,
+  type CommunityNoteListContributorNotesResponse,
+  type CommunityNoteRetrieveContributorParams,
+  type CommunityNoteRetrieveContributorResponse,
   CommunityNotes,
-  CommunityNotesContributor,
-  CommunityNotesRatingOutcome,
-  PaginatedCommunityNotes,
+  type CommunityNotesContributor,
+  type CommunityNotesRatingOutcome,
+  type PaginatedCommunityNotes,
 } from './community-notes';
 import * as DmAPI from './dm';
 import {
   Dm,
-  DmDeleteMessageParams,
-  DmDeleteMessageResponse,
-  DmRetrieveHistoryParams,
-  DmRetrieveHistoryResponse,
-  DmSendParams,
-  DmSendResponse,
+  type DmDeleteMessageParams,
+  type DmDeleteMessageResponse,
+  type DmRetrieveHistoryParams,
+  type DmRetrieveHistoryResponse,
+  type DmSendParams,
+  type DmSendResponse,
 } from './dm';
 import * as FollowersAPI from './followers';
-import { FollowerCheckParams, FollowerCheckResponse, Followers } from './followers';
+import { type FollowerCheckParams, type FollowerCheckResponse, Followers } from './followers';
 import * as JobsAPI from './jobs';
 import {
-  Job,
-  JobListLocationsParams,
-  JobListLocationsResponse,
-  JobRetrieveParams,
-  JobRetrieveResponse,
-  JobSearchParams,
-  JobSearchResponse,
+  type Job,
+  type JobListLocationsParams,
+  type JobListLocationsResponse,
+  type JobRetrieveParams,
+  type JobRetrieveResponse,
+  type JobSearchParams,
+  type JobSearchResponse,
   Jobs,
 } from './jobs';
 import * as ListsAPI from './lists';
 import {
-  ListRetrieveFollowersParams,
-  ListRetrieveFollowersResponse,
-  ListRetrieveMembersParams,
-  ListRetrieveMembersResponse,
-  ListRetrieveParams,
-  ListRetrieveResponse,
-  ListRetrieveSearchParams,
-  ListRetrieveSearchResponse,
-  ListRetrieveTweetsParams,
+  type ListRetrieveFollowersParams,
+  type ListRetrieveFollowersResponse,
+  type ListRetrieveMembersParams,
+  type ListRetrieveMembersResponse,
+  type ListRetrieveParams,
+  type ListRetrieveResponse,
+  type ListRetrieveSearchParams,
+  type ListRetrieveSearchResponse,
+  type ListRetrieveTweetsParams,
   Lists,
 } from './lists';
 import * as MediaAPI from './media';
 import {
   Media,
-  MediaDownloadParams,
-  MediaDownloadResponse,
-  MediaUploadParams,
-  MediaUploadResponse,
+  type MediaDownloadParams,
+  type MediaDownloadResponse,
+  type MediaUploadParams,
+  type MediaUploadResponse,
 } from './media';
 import * as ProfileAPI from './profile';
 import {
   Profile,
-  ProfileUpdateAvatarParams,
-  ProfileUpdateAvatarResponse,
-  ProfileUpdateBannerParams,
-  ProfileUpdateBannerResponse,
-  ProfileUpdateParams,
-  ProfileUpdateResponse,
+  type ProfileUpdateAvatarParams,
+  type ProfileUpdateAvatarResponse,
+  type ProfileUpdateBannerParams,
+  type ProfileUpdateBannerResponse,
+  type ProfileUpdateParams,
+  type ProfileUpdateResponse,
 } from './profile';
 import * as SportsAPI from './sports';
 import {
-  FootballBoxScore,
-  FootballDrive,
-  FootballFumbleStats,
-  FootballLeague,
-  FootballOdds,
-  FootballPassingStats,
-  FootballPeriod,
-  FootballPlay,
-  FootballPlayDetail,
-  FootballPlayDetailPenalty,
-  FootballPlayDetailPlayer,
-  FootballPlayOnField,
-  FootballPlayPost,
-  FootballPlayScore,
-  FootballPlayStart,
-  FootballPlayer,
-  FootballPlayerHeadshots,
-  FootballPlayerProp,
-  FootballPlayerStats,
-  FootballPlayerStatsConversions,
-  FootballPlayerStatsDefense,
-  FootballPlayerStatsExtraPoints,
-  FootballPlayerStatsFieldGoals,
-  FootballPlayerStatsPunts,
-  FootballPlayerStatsReceiving,
-  FootballPlayerXUser,
-  FootballPlays,
-  FootballPropCategory,
-  FootballProps,
-  FootballQuarter,
-  FootballReturnStats,
-  FootballRoster,
-  FootballRosterTeam,
-  FootballRushingStats,
-  FootballSchedule,
-  FootballScheduleGame,
-  FootballScheduleGameOdds,
-  FootballSchedulePeriod,
-  FootballScoreboard,
-  FootballScoreboardSituation,
-  FootballSide,
-  FootballTeamBox,
-  FootballTeamScore,
-  FootballTeamTotals,
-  FootballTeamTotalsPenalties,
-  FootballTeamTotalsThirdDowns,
-  SportListGamesParams,
-  SportListPostsParams,
-  SportRetrieveAudienceParams,
-  SportRetrieveBoxScoreParams,
-  SportRetrievePlayerPropsParams,
-  SportRetrievePlaysParams,
-  SportRetrieveRosterParams,
-  SportRetrieveScoreboardParams,
+  type FootballBoxScore,
+  type FootballDrive,
+  type FootballFumbleStats,
+  type FootballLeague,
+  type FootballOdds,
+  type FootballPassingStats,
+  type FootballPeriod,
+  type FootballPlay,
+  type FootballPlayDetail,
+  type FootballPlayDetailPenalty,
+  type FootballPlayDetailPlayer,
+  type FootballPlayOnField,
+  type FootballPlayPost,
+  type FootballPlayScore,
+  type FootballPlayStart,
+  type FootballPlayer,
+  type FootballPlayerHeadshots,
+  type FootballPlayerProp,
+  type FootballPlayerStats,
+  type FootballPlayerStatsConversions,
+  type FootballPlayerStatsDefense,
+  type FootballPlayerStatsExtraPoints,
+  type FootballPlayerStatsFieldGoals,
+  type FootballPlayerStatsPunts,
+  type FootballPlayerStatsReceiving,
+  type FootballPlayerXUser,
+  type FootballPlays,
+  type FootballPollRanking,
+  type FootballPropCategory,
+  type FootballProps,
+  type FootballQuarter,
+  type FootballReturnStats,
+  type FootballRoster,
+  type FootballRosterTeam,
+  type FootballRushingStats,
+  type FootballSchedule,
+  type FootballScheduleGame,
+  type FootballScheduleGameOdds,
+  type FootballSchedulePeriod,
+  type FootballScoreboard,
+  type FootballScoreboardSituation,
+  type FootballSide,
+  type FootballTeamBox,
+  type FootballTeamScore,
+  type FootballTeamTotals,
+  type FootballTeamTotalsPenalties,
+  type FootballTeamTotalsThirdDowns,
+  type SportListGamesParams,
+  type SportListPostsParams,
+  type SportRetrieveAudienceParams,
+  type SportRetrieveBoxScoreParams,
+  type SportRetrievePlayerPropsParams,
+  type SportRetrievePlaysParams,
+  type SportRetrieveRosterParams,
+  type SportRetrieveScoreboardParams,
   Sports,
-  SportsGameAudience,
-  SportsGameAudienceChat,
-  SportsGameAudienceChatOpensIn,
-  SportsGameAudienceTeamPick,
-  SportsGameAudienceTeamPicks,
-  SportsGameAudienceViewers,
-  SportsGamePosts,
-  SportsTeam,
-  SportsTeamColor,
-  SportsTeamGame,
-  SportsTeamLogos,
-  SportsTeamRecord,
+  type SportsGameAudience,
+  type SportsGameAudienceChat,
+  type SportsGameAudienceChatOpensIn,
+  type SportsGameAudienceTeamPick,
+  type SportsGameAudienceTeamPicks,
+  type SportsGameAudienceViewers,
+  type SportsGamePosts,
+  type SportsTeam,
+  type SportsTeamColor,
+  type SportsTeamGame,
+  type SportsTeamLogos,
+  type SportsTeamRecord,
 } from './sports';
 import * as SpacesAPI from './spaces';
 import {
-  Space,
-  SpaceParticipant,
-  SpaceRetrieveParams,
-  SpaceRetrieveReplayParams,
-  SpaceRetrieveReplayResponse,
-  SpaceRetrieveResponse,
-  SpaceSearchParams,
-  SpaceSearchResponse,
+  type Space,
+  type SpaceParticipant,
+  type SpaceRetrieveParams,
+  type SpaceRetrieveReplayParams,
+  type SpaceRetrieveReplayResponse,
+  type SpaceRetrieveResponse,
+  type SpaceSearchParams,
+  type SpaceSearchResponse,
   Spaces,
 } from './spaces';
 import * as WriteActionsAPI from './write-actions';
-import { WriteActionRetrieveResponse, WriteActions } from './write-actions';
+import { type WriteActionRetrieveResponse, WriteActions } from './write-actions';
 import * as CommunitiesAPI from './communities/communities';
 import {
   Communities,
-  CommunityAnalytics,
-  CommunityAnalyticsMetric,
-  CommunityCreateParams,
-  CommunityCreateResponse,
-  CommunityDeleteParams,
-  CommunityDeleteResponse,
-  CommunityFindParams,
-  CommunityListPopularParams,
-  CommunityListSuggestedParams,
-  CommunityListSuggestedResponse,
-  CommunityListTopicsParams,
-  CommunityListTopicsResponse,
-  CommunityRetrieveAnalyticsParams,
-  CommunityRetrieveInfoParams,
-  CommunityRetrieveInfoResponse,
-  CommunityRetrieveMembersParams,
-  CommunityRetrieveModeratorsParams,
-  CommunityRetrieveSearchParams,
-  CommunitySearchMembersParams,
+  type CommunityAnalytics,
+  type CommunityAnalyticsMetric,
+  type CommunityCreateParams,
+  type CommunityCreateResponse,
+  type CommunityDeleteParams,
+  type CommunityDeleteResponse,
+  type CommunityFindParams,
+  type CommunityListPopularParams,
+  type CommunityListSuggestedParams,
+  type CommunityListSuggestedResponse,
+  type CommunityListTopicsParams,
+  type CommunityListTopicsResponse,
+  type CommunityRetrieveAnalyticsParams,
+  type CommunityRetrieveInfoParams,
+  type CommunityRetrieveInfoResponse,
+  type CommunityRetrieveMembersParams,
+  type CommunityRetrieveModeratorsParams,
+  type CommunityRetrieveSearchParams,
+  type CommunitySearchMembersParams,
 } from './communities/communities';
 import * as TweetsAPI from './tweets/tweets';
 import {
-  TweetAuthor,
-  TweetCheckRepostParams,
-  TweetCheckRepostResponse,
-  TweetCreateParams,
-  TweetCreateResponse,
-  TweetDeleteParams,
-  TweetDeleteResponse,
-  TweetDetail,
-  TweetEmbedParams,
-  TweetEmbedResponse,
-  TweetGetFavoritersParams,
-  TweetGetHiddenRepliesParams,
-  TweetGetInsightsParams,
-  TweetGetInsightsResponse,
-  TweetGetQuotesParams,
-  TweetGetRepliesParams,
-  TweetGetRepliesResponse,
-  TweetGetRetweeterIDsParams,
-  TweetGetRetweeterIDsResponse,
-  TweetGetRetweetersParams,
-  TweetGetSubtitlesParams,
-  TweetGetSubtitlesResponse,
-  TweetGetThreadParams,
-  TweetListParams,
-  TweetListResponse,
-  TweetListTopParams,
-  TweetResolveLinksParams,
-  TweetResolveLinksResponse,
-  TweetRetrieveParams,
-  TweetRetrieveResponse,
-  TweetSearchParams,
-  TweetSearchResponse,
-  TweetTranslateParams,
-  TweetTranslateResponse,
+  type TweetAuthor,
+  type TweetCheckRepostParams,
+  type TweetCheckRepostResponse,
+  type TweetCreateParams,
+  type TweetCreateResponse,
+  type TweetDeleteParams,
+  type TweetDeleteResponse,
+  type TweetDetail,
+  type TweetEmbedParams,
+  type TweetEmbedResponse,
+  type TweetGetFavoritersParams,
+  type TweetGetHiddenRepliesParams,
+  type TweetGetInsightsParams,
+  type TweetGetInsightsResponse,
+  type TweetGetQuotesParams,
+  type TweetGetRepliesParams,
+  type TweetGetRepliesResponse,
+  type TweetGetRetweeterIDsParams,
+  type TweetGetRetweeterIDsResponse,
+  type TweetGetRetweetersParams,
+  type TweetGetSubtitlesParams,
+  type TweetGetSubtitlesResponse,
+  type TweetGetThreadParams,
+  type TweetListParams,
+  type TweetListResponse,
+  type TweetListTopParams,
+  type TweetResolveLinksParams,
+  type TweetResolveLinksResponse,
+  type TweetRetrieveParams,
+  type TweetRetrieveResponse,
+  type TweetSearchParams,
+  type TweetSearchResponse,
+  type TweetTranslateParams,
+  type TweetTranslateResponse,
   Tweets,
 } from './tweets/tweets';
 import * as UsersAPI from './users/users';
 import {
-  ShadowbanReport,
-  ShadowbanVerdict,
-  UserRemoveFollowerParams,
-  UserRemoveFollowerResponse,
-  UserRetrieveAffiliatesParams,
-  UserRetrieveArticlesParams,
-  UserRetrieveBatchParams,
-  UserRetrieveBatchResponse,
-  UserRetrieveBatchTweetsParams,
-  UserRetrieveBatchTweetsResponse,
-  UserRetrieveFollowerAuditParams,
-  UserRetrieveFollowerIDsParams,
-  UserRetrieveFollowerAuditResponse,
-  FollowerAudit,
-  AuditedFollower,
-  FollowerClass,
-  FollowerValueCount,
-  UserRetrieveFollowerIDsResponse,
-  UserRetrieveFollowersParams,
-  UserRetrieveFollowersResponse,
-  UserRetrieveFollowersYouKnowParams,
-  UserRetrieveFollowingIDsParams,
-  UserRetrieveFollowingIDsResponse,
-  UserRetrieveFollowingParams,
-  UserRetrieveFollowingResponse,
-  UserRetrieveHighlightsParams,
-  UserRetrieveInsightsParams,
-  UserRetrieveInsightsResponse,
-  UserRetrieveLikesParams,
-  UserRetrieveListMembershipsParams,
-  UserRetrieveListMembershipsResponse,
-  UserRetrieveListsParams,
-  UserRetrieveListsResponse,
-  UserRetrieveLiveParams,
-  UserRetrieveLiveResponse,
-  UserRetrieveMediaParams,
-  UserRetrieveMentionsParams,
-  UserRetrieveParams,
-  UserRetrieveRepliesParams,
-  UserRetrieveSearchParams,
-  UserRetrieveShadowbanParams,
-  UserRetrieveSimilarParams,
-  UserRetrieveSubscriptionsParams,
-  UserRetrieveTweetsParams,
-  UserRetrieveVerifiedFollowersParams,
-  UserRetrieveVerifiedFollowersResponse,
-  UserTranslateBioParams,
-  UserTranslateBioResponse,
+  type ShadowbanReport,
+  type ShadowbanVerdict,
+  type UserRemoveFollowerParams,
+  type UserRemoveFollowerResponse,
+  type UserRetrieveAffiliatesParams,
+  type UserRetrieveArticlesParams,
+  type UserRetrieveBatchParams,
+  type UserRetrieveBatchResponse,
+  type UserRetrieveBatchTweetsParams,
+  type UserRetrieveBatchTweetsResponse,
+  type UserRetrieveFollowerAuditParams,
+  type UserRetrieveFollowerIDsParams,
+  type UserRetrieveFollowerAuditResponse,
+  type FollowerAudit,
+  type AuditedFollower,
+  type FollowerClass,
+  type FollowerValueCount,
+  type UserRetrieveFollowerIDsResponse,
+  type UserRetrieveFollowersParams,
+  type UserRetrieveFollowersResponse,
+  type UserRetrieveFollowersYouKnowParams,
+  type UserRetrieveFollowingIDsParams,
+  type UserRetrieveFollowingIDsResponse,
+  type UserRetrieveFollowingParams,
+  type UserRetrieveFollowingResponse,
+  type UserRetrieveHighlightsParams,
+  type UserRetrieveInsightsParams,
+  type UserRetrieveInsightsResponse,
+  type UserRetrieveLikesParams,
+  type UserRetrieveListMembershipsParams,
+  type UserRetrieveListMembershipsResponse,
+  type UserRetrieveListsParams,
+  type UserRetrieveListsResponse,
+  type UserRetrieveLiveParams,
+  type UserRetrieveLiveResponse,
+  type UserRetrieveMediaParams,
+  type UserRetrieveMentionsParams,
+  type UserRetrieveParams,
+  type UserRetrieveRepliesParams,
+  type UserRetrieveSearchParams,
+  type UserRetrieveShadowbanParams,
+  type UserRetrieveSimilarParams,
+  type UserRetrieveSubscriptionsParams,
+  type UserRetrieveTweetsParams,
+  type UserRetrieveVerifiedFollowersParams,
+  type UserRetrieveVerifiedFollowersResponse,
+  type UserTranslateBioParams,
+  type UserTranslateBioResponse,
   Users,
 } from './users/users';
-import { APIPromise } from '../../core/api-promise';
-import { RequestOptions } from '../../internal/request-options';
+import type { APIPromise } from '../../core/api-promise';
+import type { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
 
 export class X extends APIResource {
@@ -339,6 +350,8 @@ export class X extends APIResource {
     new AccountConnectionChallengesAPI.AccountConnectionChallenges(this._client);
   accountConnectionAttempts: AccountConnectionAttemptsAPI.AccountConnectionAttempts =
     new AccountConnectionAttemptsAPI.AccountConnectionAttempts(this._client);
+  accountConnectionLinks: AccountConnectionLinksAPI.AccountConnectionLinks =
+    new AccountConnectionLinksAPI.AccountConnectionLinks(this._client);
   bookmarks: BookmarksAPI.Bookmarks = new BookmarksAPI.Bookmarks(this._client);
   lists: ListsAPI.Lists = new ListsAPI.Lists(this._client);
   broadcasts: BroadcastsAPI.Broadcasts = new BroadcastsAPI.Broadcasts(this._client);
@@ -560,7 +573,7 @@ export interface XAutocompleteSearchResponse {
   users: Array<XAutocompleteSearchResponse.User>;
 }
 
-export namespace XAutocompleteSearchResponse {
+export declare namespace XAutocompleteSearchResponse {
   /**
    * A stock or crypto token X suggests for the query.
    */
@@ -789,7 +802,7 @@ export interface XGetArticleResponse {
   author?: XGetArticleResponse.Author;
 }
 
-export namespace XGetArticleResponse {
+export declare namespace XGetArticleResponse {
   export interface Article {
     /**
      * X's ID for the Article, which differs from its post's ID
@@ -1046,7 +1059,7 @@ export interface XGetHashflagsResponse {
   message?: string;
 }
 
-export namespace XGetHashflagsResponse {
+export declare namespace XGetHashflagsResponse {
   /**
    * A custom emoji X shows after a hashtag for a set time.
    */
@@ -1116,7 +1129,7 @@ export interface XGetNewsStoryVersionsResponse {
   versions: Array<XGetNewsStoryVersionsResponse.Version>;
 }
 
-export namespace XGetNewsStoryVersionsResponse {
+export declare namespace XGetNewsStoryVersionsResponse {
   /**
    * 1 version X wrote of a news story.
    */
@@ -1152,7 +1165,7 @@ export interface XGetNotificationsResponse {
   notifications: Array<XGetNotificationsResponse.Notification>;
 }
 
-export namespace XGetNotificationsResponse {
+export declare namespace XGetNotificationsResponse {
   export interface Notification {
     id: string;
 
@@ -1225,7 +1238,7 @@ export interface XGetTrendLocationsResponse {
   message?: string;
 }
 
-export namespace XGetTrendLocationsResponse {
+export declare namespace XGetTrendLocationsResponse {
   export type Location = TrendLocation;
 }
 
@@ -1255,7 +1268,7 @@ export interface XGetTrendsResponse {
   requestedAt?: string;
 }
 
-export namespace XGetTrendsResponse {
+export declare namespace XGetTrendsResponse {
   export interface Trend {
     name: string;
 
@@ -1326,7 +1339,7 @@ export interface XGetTrendsHistoryResponse {
   location?: TrendLocation;
 }
 
-export namespace XGetTrendsHistoryResponse {
+export declare namespace XGetTrendsHistoryResponse {
   export interface Snapshot {
     /**
      * When Xquik read this stored list from X. Xquik never estimates it.
@@ -1393,7 +1406,7 @@ export interface XSearchPlacesResponse {
   message?: string;
 }
 
-export namespace XSearchPlacesResponse {
+export declare namespace XSearchPlacesResponse {
   /**
    * A place X found, with the larger places it lies in.
    */
@@ -1646,6 +1659,12 @@ export interface XGetHomeTimelineParams {
    * Comma-separated tweet IDs to exclude from results. Empty entries are ignored.
    */
   seenTweetIds?: string;
+
+  /**
+   * Items per page, 1 to 100, default 20. Source, filters or credits can return
+   * fewer. Follow next_cursor for more pages.
+   */
+  pageSize?: number;
 }
 
 export interface XGetNewsStoryVersionsParams {
@@ -1888,6 +1907,7 @@ X.Communities = Communities;
 X.Accounts = Accounts;
 X.AccountConnectionChallenges = AccountConnectionChallenges;
 X.AccountConnectionAttempts = AccountConnectionAttempts;
+X.AccountConnectionLinks = AccountConnectionLinks;
 X.Bookmarks = Bookmarks;
 X.Lists = Lists;
 X.Broadcasts = Broadcasts;
@@ -2122,6 +2142,16 @@ export declare namespace X {
   };
 
   export {
+    AccountConnectionLinks as AccountConnectionLinks,
+    type XAccountConnectionLink as XAccountConnectionLink,
+    type AccountConnectionLinkCreateResponse as AccountConnectionLinkCreateResponse,
+    type AccountConnectionLinkListResponse as AccountConnectionLinkListResponse,
+    type AccountConnectionLinkDeleteResponse as AccountConnectionLinkDeleteResponse,
+    type AccountConnectionLinkCreateParams as AccountConnectionLinkCreateParams,
+    type AccountConnectionLinkListParams as AccountConnectionLinkListParams,
+  };
+
+  export {
     Bookmarks as Bookmarks,
     type BookmarkRetrieveFoldersResponse as BookmarkRetrieveFoldersResponse,
     type BookmarkListParams as BookmarkListParams,
@@ -2179,6 +2209,7 @@ export declare namespace X {
     type FootballSchedulePeriod as FootballSchedulePeriod,
     type FootballOdds as FootballOdds,
     type FootballScheduleGameOdds as FootballScheduleGameOdds,
+    type FootballPollRanking as FootballPollRanking,
     type FootballScheduleGame as FootballScheduleGame,
     type SportsTeamColor as SportsTeamColor,
     type SportsTeamLogos as SportsTeamLogos,
