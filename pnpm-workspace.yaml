@@ -2,6 +2,7 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@isaacs/nonrecursive-glob-match'
   - brace-expansion
+  - cross-spawn
   - minimatch
   - x-twitter-scraper
 overrides:
