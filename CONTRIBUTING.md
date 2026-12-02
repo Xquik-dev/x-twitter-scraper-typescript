@@ -240,6 +240,13 @@ It reads the npm token from the macOS Keychain and never writes it to a lasting 
 Set `NPM_KEYCHAIN_SERVICE` and `NPM_KEYCHAIN_ACCOUNT` to the Keychain item that holds the token.
 Set `COSIGN_PRIVATE_KEY` to the release signing key and `COSIGN_PASSWORD` to its password.
 The script stops with 1 line when any of these is unset. A dry run needs none of them.
+`COSIGN_PRIVATE_KEY` takes the key's PEM text. A Keychain item holds it base64-encoded, so decode it with `base64 -d` as below.
+
+```sh
+COSIGN_PRIVATE_KEY="$(security find-generic-password -s <service> -a <account> -w | base64 -d)"
+```
+
+The script hands the key and its password only to `cosign attest-blob`, and no other step sees them.
 When npm asks for 2FA approval, it prints npm's approval URL and waits, with or without a terminal.
 Then it pushes the annotated tag and uploads the archive and its `<archive>.intoto.jsonl` provenance to a draft GitHub release with the `CHANGELOG.md` section.
 It publishes the release only after `cosign.pub` verifies the draft's copies, and it leaves the release a draft when signing, uploading or verifying fails.

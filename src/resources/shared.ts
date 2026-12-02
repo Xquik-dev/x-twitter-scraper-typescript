@@ -3435,6 +3435,11 @@ export interface UserProfile {
    * Whether X withholds a post or user
    */
   withheldScope?: string;
+
+  /**
+   * Public work history entries shown on the profile.
+   */
+  workExperience?: Array<UserProfile.WorkExperience>;
 }
 
 export declare namespace UserProfile {
@@ -3683,6 +3688,117 @@ export declare namespace UserProfile {
       url?: string;
 
       urlType?: string;
+    }
+  }
+
+  /**
+   * Public work experience entry shown on an X profile.
+   */
+  export interface WorkExperience {
+    /**
+     * Company logo image attached to a work experience entry.
+     */
+    companyImage?: WorkExperience.CompanyImage;
+
+    /**
+     * Employer or organization name.
+     */
+    companyName?: string;
+
+    /**
+     * X account linked to a work experience entry.
+     */
+    companyUser?: WorkExperience.CompanyUser;
+
+    /**
+     * Role summary text.
+     */
+    description?: string;
+
+    /**
+     * Employment type reported by X.
+     */
+    employmentType?: string;
+
+    /**
+     * End month from 1 to 12. Omitted for current roles.
+     */
+    endMonth?: number;
+
+    /**
+     * End year. Omitted for current roles.
+     */
+    endYear?: number;
+
+    /**
+     * Entry ID assigned by X.
+     */
+    id?: string;
+
+    /**
+     * Job location text.
+     */
+    location?: string;
+
+    /**
+     * Start month from 1 to 12.
+     */
+    startMonth?: number;
+
+    /**
+     * Start year.
+     */
+    startYear?: number;
+
+    /**
+     * Job title or role.
+     */
+    title?: string;
+  }
+
+  export namespace WorkExperience {
+    /**
+     * Company logo image attached to a work experience entry.
+     */
+    export interface CompanyImage {
+      /**
+       * X media ID of the company image.
+       */
+      mediaId?: string;
+
+      /**
+       * Full-size company image URL.
+       */
+      url?: string;
+    }
+
+    /**
+     * X account linked to a work experience entry.
+     */
+    export interface CompanyUser {
+      id?: string;
+
+      /**
+       * Display name of the linked company account.
+       */
+      name?: string;
+
+      /**
+       * Profile picture URL at 48 px.
+       */
+      profilePicture?: string;
+
+      /**
+       * Full-size profile picture URL.
+       */
+      profilePictureOriginal?: string;
+
+      username?: string;
+
+      /**
+       * Verification category, such as Business.
+       */
+      verifiedType?: string;
     }
   }
 }

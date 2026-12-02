@@ -2,12 +2,13 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@isaacs/nonrecursive-glob-match'
   - brace-expansion
+  - cross-spawn
   - minimatch
   - x-twitter-scraper
 overrides:
   'brace-expansion': 5.0.12
   'flat-cache>flatted': 3.4.2
-  'minimatch': 11.0.4
+  'minimatch': 11.0.9
   'ts-node>diff': 4.0.4
 patchedDependencies:
   picomatch@4.0.7: patches/picomatch@4.0.7.patch

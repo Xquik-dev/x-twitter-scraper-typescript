@@ -6,6 +6,10 @@
 
 set -euo pipefail
 
+signing_key="${COSIGN_PRIVATE_KEY:-}"
+signing_password="${COSIGN_PASSWORD:-}"
+unset COSIGN_PRIVATE_KEY COSIGN_PASSWORD
+
 cd "$(dirname "$0")/.."
 
 readonly expected_name="x-twitter-scraper"
@@ -37,9 +41,9 @@ if ((dry_run == 0)); then
     fail "NPM_KEYCHAIN_SERVICE is unset. Set it to the Keychain service that holds the npm token, then run bin/release-local again."
   [[ -n "${NPM_KEYCHAIN_ACCOUNT:-}" ]] ||
     fail "NPM_KEYCHAIN_ACCOUNT is unset. Set it to the Keychain account that holds the npm token, then run bin/release-local again."
-  [[ -n "${COSIGN_PRIVATE_KEY:-}" ]] ||
+  [[ -n "$signing_key" ]] ||
     fail "COSIGN_PRIVATE_KEY is unset. Set it to the release signing key that matches cosign.pub, then run bin/release-local again."
-  [[ -n "${COSIGN_PASSWORD:-}" ]] ||
+  [[ -n "$signing_password" ]] ||
     fail "COSIGN_PASSWORD is unset. Set it to the password of the release signing key, then run bin/release-local again."
 fi
 
@@ -133,7 +137,8 @@ jq -n \
     runDetails: {builder: {id: $builder}}
   }' >"${work_directory}/predicate.json"
 (cd "$work_directory" &&
-  cosign attest-blob --yes --key env://COSIGN_PRIVATE_KEY --type slsaprovenance1 \
+  COSIGN_PRIVATE_KEY="$signing_key" COSIGN_PASSWORD="$signing_password" \
+    cosign attest-blob --yes --key env://COSIGN_PRIVATE_KEY --type slsaprovenance1 \
     --predicate predicate.json --bundle "$provenance_file" "$package_file" >/dev/null) ||
   fail "cosign could not attest ${package_file}. Nothing was published. Fix the error above, then run bin/release-local again."
 
