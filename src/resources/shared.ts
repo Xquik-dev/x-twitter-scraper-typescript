@@ -433,6 +433,12 @@ export interface CommunityPage {
    * Cursor for the next page of communities. Empty at the end.
    */
   next_cursor: string;
+
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
 }
 
 /**
@@ -595,6 +601,14 @@ export interface Error {
   message?: string;
 
   /**
+   * What to do next. Every JSON error answer has one, except 499 when the caller
+   * already hung up. A temporary error says to wait, then send the same request
+   * again. Retry-After names the wait when sent. Any other error names the change
+   * it needs and says the same request fails the same way.
+   */
+  next_step?: string;
+
+  /**
    * Machine-readable reason. A login failure names its cause, such as
    * temporary_issue. A user_not_found answer names why X shows no profile: not_found
    * or suspended. A tweet_not_found answer names why X shows no post, when X said:
@@ -648,6 +662,11 @@ export declare namespace Error {
     | 'invalid_user_ids'
     | 'invalid_username'
     | 'invalid_json'
+    | 'invalid_language'
+    | 'invalid_league'
+    | 'invalid_game_id'
+    | 'unsupported_league'
+    | 'game_not_found'
     | 'insufficient_credits'
     | 'insufficient_scope'
     | 'job_not_found'
@@ -895,6 +914,12 @@ export interface ImageFilteredTweets extends PaginatedTweets {
    */
   imageFilter: ImageFilterSummary;
 
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
   tweets: Array<ImageFilteredTweets.Tweet>;
 }
 
@@ -1016,6 +1041,12 @@ export interface PaginatedLists {
   lists: Array<XList>;
 
   next_cursor: string;
+
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
 }
 
 /**
@@ -1029,6 +1060,12 @@ export interface PaginatedTweets {
   has_next_page: boolean;
 
   next_cursor: string;
+
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
 
   tweets: Array<SearchTweet>;
 
@@ -1122,6 +1159,12 @@ export interface PaginatedUserIds {
   ids: Array<string>;
 
   next_cursor: string;
+
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
 }
 
 /**
@@ -1133,6 +1176,12 @@ export interface PaginatedUsers {
   has_next_page: boolean;
 
   next_cursor: string;
+
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
 
   users: Array<UserProfile>;
 
@@ -2684,6 +2733,12 @@ export declare namespace SoftIntervention {
  */
 export interface TopicFilteredTweets extends PaginatedTweets {
   /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
+  /**
    * What the topic filter asked & how many posts it kept.
    */
   topicFilter: TopicFilterSummary;
@@ -3032,6 +3087,12 @@ export declare namespace TweetMedia {
  * ended it.
  */
 export interface UserListPage extends PaginatedUsers {
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
   /**
    * Present on the last page of a filtered automatic read that sent no maxScan,
    * once the list scanned 100,000 profiles across its pages. That page is the

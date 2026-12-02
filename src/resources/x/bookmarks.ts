@@ -56,6 +56,12 @@ export interface BookmarkRetrieveFoldersResponse {
    * Cursor for the next folder page
    */
   next_cursor: string;
+
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
 }
 
 export declare namespace BookmarkRetrieveFoldersResponse {

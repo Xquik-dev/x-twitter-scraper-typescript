@@ -850,6 +850,12 @@ export interface TweetRetrieveResponse {
 
 export interface TweetListResponse extends Shared.PaginatedTweets {
   /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
+  /**
    * Each `ids` entry that names no post, with why. Absent when every entry names a
    * post.
    */
@@ -1326,6 +1332,12 @@ export declare namespace TweetGetInsightsResponse {
  * mode also returns nested replies and coverage diagnostics.
  */
 export interface TweetGetRepliesResponse extends Omit<Shared.PaginatedTweets, 'tweets'> {
+  /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
   tweets: Array<TweetGetRepliesResponse.Tweet>;
 
   /**

@@ -1969,6 +1969,12 @@ export interface FootballProps {
  */
 export interface SportsGamePosts extends Shared.PaginatedTweets {
   /**
+   * What to do next. Only a page with more pages has it, and a final page leaves
+   * it out.
+   */
+  next_step?: string;
+
+  /**
    * The X search that finds this game's posts for the order asked. It names the
    * teams, hashtags, accounts & star players, with the game's time window. Send
    * it to client.x.tweets.search for more filters. Null when the game has no
