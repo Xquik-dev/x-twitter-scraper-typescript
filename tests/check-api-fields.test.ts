@@ -229,6 +229,25 @@ const runTeams = (specTeams: object, sdkTeam: string, sdkTeams?: string) =>
 const matchingTeam = '{ id: string; record: { wins?: number } | null }';
 
 describe('scripts/utils/check-api-fields.cjs', () => {
+  it('reports a missing header even if the SDK sends the same name in the query', () => {
+    const spec = makeSpec({
+      query: [
+        { name: 'fields', in: 'query', schema: { type: 'string' } },
+        { name: 'fields', in: 'header', schema: { type: 'string' } },
+        { name: 'X-Example', in: 'header', schema: { type: 'string' } },
+      ],
+    });
+    const resource = tweets.replace(
+      '{ query, ...options }',
+      "{ query, headers: { 'x-example': 'a' }, ...options }",
+    );
+
+    const result = runCheck({ spec, resource });
+
+    expect(result.stderr).toBe(`GET /api/v1/x/tweets/{tweetId} request missing header.fields\n${next}`);
+    expect(result.status).toBe(1);
+  });
+
   it.each<[string, object, string, Array<string>]>([
     [
       'a field the SDK lacks inside map values & array items',

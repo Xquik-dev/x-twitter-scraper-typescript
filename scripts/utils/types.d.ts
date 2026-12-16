@@ -61,10 +61,11 @@ export type Defs = Record<string, Node>;
 export type SpecOperation = {
   query: ObjectNode;
   nonBodyParams: string[];
+  headers: string[];
   body: Node | null;
   response: Node | null;
 };
-export type SdkShape = { query: Node; body: Node | null; response: Node | null };
+export type SdkShape = { query: Node; headers: Set<string>; body: Node | null; response: Node | null };
 export type SdkOperation = SdkShape & { key: string };
 export type SdkShapes = { ops: Record<string, SdkShape>; defs: Defs };
 export type RequestCall = ts.CallExpression & { expression: ts.PropertyAccessExpression };

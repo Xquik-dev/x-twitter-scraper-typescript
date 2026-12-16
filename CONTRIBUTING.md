@@ -169,7 +169,8 @@ An SDK request that the spec lacks passes, such as `GET /api/v1/credits/topup/re
 For each operation the SDK implements, it compares the fields of the request and the response with the API spec.
 It reads the spec the way the coverage check does, so `XQUIK_OPENAPI_SPEC` works the same.
 
-- The request side holds the query parameters and the JSON or form body. Path and header parameters stay out.
+- The check compares query parameters and the JSON or form body. It skips path parameters.
+- It flags missing request headers by name and ignores differences in capitalization.
 - The response side holds the JSON body of each 2xx answer.
 - The check reads the SDK's types with the TypeScript compiler and the settings in `tsconfig.json`.
   It fails on a type error, and on an operation that is neither excluded nor read from a class method that calls `this._client`.

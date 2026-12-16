@@ -322,14 +322,21 @@ export class Tweets extends APIResource {
    *
    * @example
    * ```ts
-   * const paginatedTweets = await client.x.tweets.listTop();
+   * const paginatedTweets = await client.x.tweets.listTop({
+   *   'X-Xquik-Page-Budget-Ms': 9000,
+   * });
    * ```
    */
   listTop(
-    query: TweetListTopParams | null | undefined = {},
+    params: TweetListTopParams | null | undefined = {},
     options?: RequestOptions,
   ): APIPromise<Shared.PaginatedTweets> {
-    return this._client.get('/x/tweets/top', { query, ...options });
+    const { 'X-Xquik-Page-Budget-Ms': pageBudgetMs, ...query } = params ?? {};
+    return this._client.get('/x/tweets/top', {
+      query,
+      ...options,
+      headers: buildHeaders([{ 'X-Xquik-Page-Budget-Ms': pageBudgetMs?.toString() }, options?.headers]),
+    });
   }
 
   /**
@@ -3780,6 +3787,12 @@ export interface TweetGetThreadParams {
 }
 
 export interface TweetListTopParams {
+  /**
+   * How long your client can wait for the page, in milliseconds. The API can return
+   * a partial page with a cursor. A value below 3000 requests an immediate answer.
+   */
+  'X-Xquik-Page-Budget-Ms'?: number;
+
   /**
    * Only tweets from one country, as a 2- or 3-letter ISO 3166 code, such as US or
    * USA. Send country or language, not both.
