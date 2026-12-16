@@ -598,6 +598,14 @@ export interface EventDetail {
    */
   type: Shared.EventType | PostsAPI.PostEventType;
 
+  authorId?: string;
+
+  authorUsername?: string;
+
+  postId?: string;
+
+  postUrl?: string;
+
   /**
    * Keyword monitor ID included on detailed keyword events.
    */

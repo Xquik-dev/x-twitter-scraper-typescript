@@ -616,6 +616,14 @@ export interface Error {
    */
   reason?: string;
 
+  parameter?: string;
+
+  required?: Array<string>;
+
+  requiredPermission?: 'connectsXAccounts';
+
+  skipped?: Array<SkippedTweetEntry>;
+
   /**
    * With insufficient_scope, the scope the API key needs for this route.
    */
@@ -695,6 +703,7 @@ export declare namespace Error {
     | 'subscription_inactive'
     | 'tweet_not_found'
     | 'unauthenticated'
+    | 'unsupported_cursor_parameter'
     | 'unsupported_field'
     | 'user_not_found'
     | 'body_too_large'
@@ -787,6 +796,8 @@ export declare namespace Error {
     | 'x_dm_not_deleted'
     | 'x_dm_not_sent'
     | 'x_duplicate_action'
+    | 'x_account_connect_permission_required'
+    | 'x_account_mismatch'
     | 'x_login_auth_failed'
     | 'x_login_challenge'
     | 'x_login_denied'
@@ -804,6 +815,7 @@ export declare namespace Error {
     | 'x_target_not_found'
     | 'x_transient_error'
     | 'x_user_lookup_failed'
+    | 'x_username_taken'
     | 'x_video_too_large'
     | 'x_write_ambiguous'
     | 'x_write_failed';
@@ -821,6 +833,10 @@ export declare namespace Error {
       | 'invalid_request_error'
       | 'permission_error'
       | 'rate_limit_error';
+
+    next_step?: string;
+
+    reason?: string;
   }
 
   export interface FieldError {
@@ -848,6 +864,46 @@ export declare namespace Error {
   }
 }
 
+export interface XAccountConnectionChallenge {
+  id: string;
+
+  challengeId: string;
+
+  expiresAt: string;
+
+  message: string;
+
+  object: 'x_account_connection_challenge';
+
+  status: 'requires_email_code';
+
+  username: string;
+}
+
+export interface SkippedTweetEntry {
+  /**
+   * The entry as sent.
+   */
+  entry: string;
+
+  /**
+   * Why the entry names no post.
+   */
+  reason: string;
+}
+
+export type KeywordEventType =
+  | 'tweet.new'
+  | 'tweet.reply'
+  | 'tweet.retweet'
+  | 'tweet.quote'
+  | 'tweet.media'
+  | 'tweet.link'
+  | 'tweet.poll'
+  | 'tweet.mention'
+  | 'tweet.hashtag'
+  | 'tweet.longform';
+
 /**
  * Type of monitor event fired when account activity occurs. tweet.deleted fires
  * once X confirms the account deleted a post the monitor saw. Its data is the post
@@ -865,16 +921,7 @@ export declare namespace Error {
  * types only.
  */
 export type EventType =
-  | 'tweet.new'
-  | 'tweet.reply'
-  | 'tweet.retweet'
-  | 'tweet.quote'
-  | 'tweet.media'
-  | 'tweet.link'
-  | 'tweet.poll'
-  | 'tweet.mention'
-  | 'tweet.hashtag'
-  | 'tweet.longform'
+  | KeywordEventType
   | 'profile.avatar.changed'
   | 'profile.banner.changed'
   | 'profile.name.changed'

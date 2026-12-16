@@ -1200,6 +1200,8 @@ export declare namespace XTwitterScraper {
   export type EmbeddedTweet = API.EmbeddedTweet;
   export type Error = API.Error;
   export type EventType = API.EventType;
+  export type KeywordEventType = API.KeywordEventType;
+  export type XAccountConnectionChallenge = API.XAccountConnectionChallenge;
   export type FilterablePaginatedTweets = API.FilterablePaginatedTweets;
   export type ImageFilteredTweets = API.ImageFilteredTweets;
   export type ImageFilterSummary = API.ImageFilterSummary;
