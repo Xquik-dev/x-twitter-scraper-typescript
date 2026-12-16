@@ -863,17 +863,7 @@ export interface TweetListResponse extends Shared.PaginatedTweets {
 }
 
 export declare namespace TweetListResponse {
-  export interface Skipped {
-    /**
-     * The entry as sent.
-     */
-    entry: string;
-
-    /**
-     * Why the entry names no post.
-     */
-    reason: string;
-  }
+  export type Skipped = Shared.SkippedTweetEntry;
 }
 
 /**

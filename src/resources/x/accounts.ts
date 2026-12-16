@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { APIResource } from '../../core/resource';
+import type * as Shared from '../shared';
 import type { APIPromise } from '../../core/api-promise';
 import type { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
@@ -198,23 +199,7 @@ export declare namespace AccountCreateResponse {
     status: 'pending';
   }
 
-  /**
-   * Resumable account connection challenge. Submit the email code to finish the same
-   * connection attempt.
-   */
-  export interface XAccountConnectionChallenge {
-    id: string;
-
-    expiresAt: string;
-
-    message: string;
-
-    object: 'x_account_connection_challenge';
-
-    status: 'requires_email_code';
-
-    username: string;
-  }
+  export type XAccountConnectionChallenge = Shared.XAccountConnectionChallenge;
 }
 
 export interface AccountListResponse {

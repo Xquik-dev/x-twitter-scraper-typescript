@@ -105,7 +105,7 @@ export interface DraftCreateResponse extends DraftDetail {
 }
 
 export interface DraftListResponse {
-  drafts: Array<Draft>;
+  drafts: Array<DraftDetail>;
 
   hasMore: boolean;
 

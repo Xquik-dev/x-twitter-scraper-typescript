@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Keyword monitor requests and responses use the ten post events in `KeywordEventType`. Use `EventType` for account monitors.
+- Listed drafts include `updatedAt`. Detailed post events include the post ID, URL, author ID and username.
+- Account connection challenges expose `challengeId`. A failed attempt can return `retryAfterMs`.
+- Error bodies include parameter and permission details, skipped post entries and four more error codes. Structured errors can carry `reason` and `next_step`.
+
 ## 0.22.0 (2026-11-24)
 
 [Full changelog from v0.21.0 to v0.22.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.21.0...v0.22.0)

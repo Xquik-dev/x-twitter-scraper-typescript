@@ -105,7 +105,7 @@ export interface KeywordMonitor {
   /**
    * Array of event types to subscribe to.
    */
-  eventTypes: Array<Shared.EventType>;
+  eventTypes: Array<Shared.KeywordEventType>;
 
   isActive: boolean;
 
@@ -171,7 +171,7 @@ export interface KeywordCreateParams {
   /**
    * Array of event types to subscribe to.
    */
-  eventTypes: Array<Shared.EventType>;
+  eventTypes: Array<Shared.KeywordEventType>;
 
   /**
    * X search query to monitor. Whitespace is normalized.
@@ -188,7 +188,7 @@ export interface KeywordUpdateParams {
   /**
    * Array of event types to subscribe to.
    */
-  eventTypes?: Array<Shared.EventType>;
+  eventTypes?: Array<Shared.KeywordEventType>;
 
   isActive?: boolean;
 
