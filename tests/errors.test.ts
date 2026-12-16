@@ -105,6 +105,28 @@ describe('API errors', () => {
     >();
   });
 
+  test('a bad request preserves structured guidance and skipped post entries', () => {
+    const body: XTwitterScraper.Error = {
+      error: {
+        code: 'unsupported_cursor_parameter',
+        type: 'invalid_request_error',
+        message: 'Unsupported cursor',
+        reason: 'invalid_parameter',
+        next_step: 'Use cursor',
+      },
+      parameter: 'after',
+      required: ['cursor'],
+      skipped: [{ entry: 'x.com/nasa', reason: 'Profile URL' }],
+    };
+    const error = APIError.generate(400, body, undefined, new Headers());
+
+    expect(error).toBeInstanceOf(BadRequestError);
+    expect(error.error).toEqual(body);
+    expectTypeOf<XTwitterScraper.Error['requiredPermission']>().toEqualTypeOf<
+      'connectsXAccounts' | undefined
+    >();
+  });
+
   test('creates connection and cancellation errors', () => {
     expect.assertions(10);
 

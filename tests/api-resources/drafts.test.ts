@@ -42,6 +42,21 @@ describe('resource drafts', () => {
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 
+  test('listed drafts include the time of the last edit', async () => {
+    const draft = {
+      id: '42',
+      text: 'Updated text',
+      createdAt: '2025-01-15T12:00:00Z',
+      updatedAt: '2025-01-16T09:30:00Z',
+    };
+    const { client: fixture } = fixtureClient({ drafts: [draft], hasMore: false });
+
+    const page = await fixture.drafts.list();
+
+    expectTypeOf(page.drafts).toEqualTypeOf<Array<XTwitterScraper.DraftDetail>>();
+    expect(page.drafts[0]?.updatedAt).toBe('2025-01-16T09:30:00Z');
+  });
+
   test('list', async () => {
     const responsePromise = client.drafts.list();
     const rawResponse = await responsePromise.asResponse();

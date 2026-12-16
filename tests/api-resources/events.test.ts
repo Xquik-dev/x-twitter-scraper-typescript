@@ -79,6 +79,26 @@ describe('resource events', () => {
     ).rejects.toThrow(XTwitterScraper.NotFoundError);
   });
 
+  test('post event details identify the post and its author', async () => {
+    const { client: fixture } = fixtureClient({
+      id: '42',
+      monitorType: 'post',
+      monitorId: '7',
+      type: 'post.deleted',
+      occurredAt: '2025-01-15T12:00:00Z',
+      postId: '123',
+      postUrl: 'https://x.com/NASA/status/123',
+      authorId: '456',
+      authorUsername: 'NASA',
+      data: { text: 'Before deletion' },
+    });
+
+    const event = await fixture.events.retrieve('42');
+
+    expect([event.postId, event.postUrl]).toEqual(['123', 'https://x.com/NASA/status/123']);
+    expect([event.authorId, event.authorUsername]).toEqual(['456', 'NASA']);
+  });
+
   test('retrieve: returns a follower event with the follow time', async () => {
     const follow: XTwitterScraper.MonitorFollow = {
       id: '2244994945',

@@ -34,6 +34,17 @@ describe('resource keywords', () => {
     });
   });
 
+  test('keyword filters accept post events and exclude account events', () => {
+    type Keyword = XTwitterScraper.Monitors.KeywordMonitor['eventTypes'][number];
+    type Post = Exclude<Extract<XTwitterScraper.EventType, `tweet.${string}`>, 'tweet.deleted'>;
+
+    expectTypeOf<Keyword>().toEqualTypeOf<Post>();
+    expectTypeOf<XTwitterScraper.Monitors.KeywordCreateParams['eventTypes']>().toEqualTypeOf<Array<Post>>();
+    expectTypeOf<XTwitterScraper.Monitors.KeywordUpdateParams['eventTypes']>().toEqualTypeOf<
+      Array<Post> | undefined
+    >();
+  });
+
   test('retrieve', async () => {
     const responsePromise = client.monitors.keywords.retrieve('id');
     const rawResponse = await responsePromise.asResponse();
