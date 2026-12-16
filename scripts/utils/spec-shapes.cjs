@@ -186,11 +186,14 @@ class SpecShapes {
     const query = {};
     /** @type {string[]} */
     const nonBodyParams = [];
+    /** @type {string[]} */
+    const headers = [];
     for (const param of params.values()) {
       const name = param['name'];
       if (typeof name !== 'string') continue;
       if (param['in'] === 'query')
         query[name] = prop(this.node(param['schema'] ?? {})[0], Boolean(param['required']));
+      if (param['in'] === 'header') headers.push(name);
       if (param['in'] === 'path' || param['in'] === 'header') nonBodyParams.push(name);
     }
     const requestBody = this.deref(operation['requestBody']);
@@ -215,7 +218,7 @@ class SpecShapes {
         : { t: 'union', variants: nodes }
       );
     };
-    return { query: object(query), nonBodyParams, body: one(bodies), response: one(responses) };
+    return { query: object(query), nonBodyParams, headers, body: one(bodies), response: one(responses) };
   }
 }
 

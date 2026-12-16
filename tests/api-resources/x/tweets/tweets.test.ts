@@ -590,6 +590,27 @@ describe('resource tweets', () => {
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 
+  test.each([0, 9000])('listTop sends a %i ms budget only in the header', async (budget) => {
+    const { client: fixture, requests, sent } = fixtureClient({ tweets: [] });
+
+    await fixture.x.tweets.listTop({ metric: 'likes', 'X-Xquik-Page-Budget-Ms': budget });
+
+    expect(requests).toEqual(['GET https://xquik.test/api/v1/x/tweets/top?metric=likes']);
+    expect(sent[0]?.headers.get('X-Xquik-Page-Budget-Ms')).toBe(String(budget));
+  });
+
+  test('listTop omits an unset budget and respects an explicit header', async () => {
+    const { client: fixture, sent } = fixtureClient({ tweets: [] });
+
+    await fixture.x.tweets.listTop();
+    await fixture.x.tweets.listTop(
+      { 'X-Xquik-Page-Budget-Ms': 9000 },
+      { headers: { 'x-xquik-page-budget-ms': '5000' } },
+    );
+
+    expect(sent.map((request) => request.headers.get('X-Xquik-Page-Budget-Ms'))).toEqual([null, '5000']);
+  });
+
   test('listTop: request options and params are passed correctly', async () => {
     await expect(
       client.x.tweets.listTop(

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Set `'X-Xquik-Page-Budget-Ms': 9000` in `client.x.tweets.listTop` for a 9-second wait. Use `next_cursor` to continue a partial page.
+
 - Keyword monitor requests and responses use the ten post events in `KeywordEventType`. Use `EventType` for account monitors.
 - Listed drafts include `updatedAt`. Detailed post events include the post ID, URL, author ID and username.
 - Account connection challenges expose `challengeId`. A failed attempt can return `retryAfterMs`.

@@ -214,6 +214,11 @@ const compareOperation = (specOp, sdkOp, defs) => {
   const specResponse = specOp.response === null ? null : canon(specOp.response);
   /** @type {import('./types').Difference[]} */
   const out = [];
+  for (const name of specOp.headers) {
+    if (!sdkOp.headers.has(name.toLowerCase())) {
+      out.push({ side: 'request', kind: 'missing', path: `header.${name}` });
+    }
+  }
   compareTree(specQuery, sdkQuery, '', 'request', out);
   if (specBody !== null && sdkBody !== null) compareTree(specBody, sdkBody, '', 'request', out);
   else if (specBody !== null) out.push(...topLevel(specBody, 'missing', 'request'));

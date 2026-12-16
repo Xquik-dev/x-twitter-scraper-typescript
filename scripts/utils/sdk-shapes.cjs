@@ -348,6 +348,16 @@ const sdkShapes = (root, basePath) => {
     let query = object({});
     /** @type {import('./types').Node | null} */
     let body = null;
+    /** @type {Set<string>} */
+    const headers = new Set();
+    /** @type {(node: import('typescript').Node) => void} */
+    const collectHeaders = (node) => {
+      if (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) {
+        headers.add(unquoted(node.name.getText()).toLowerCase());
+        return;
+      }
+      ts.forEachChild(node, collectHeaders);
+    };
     const options = optionsLiteral(optionsArgument);
     if (!isPresent(options) && isPresent(optionsArgument) && optionsArgument.getText() !== 'options') {
       throw new Error(`its options ${optionsArgument.getText()} are not an object literal`);
@@ -355,6 +365,7 @@ const sdkShapes = (root, basePath) => {
     for (const property of options?.properties ?? []) {
       if (ts.isSpreadAssignment(property)) continue;
       const key = property.name.getText();
+      if (key === 'headers' && ts.isPropertyAssignment(property)) collectHeaders(property.initializer);
       if (key !== 'query' && key !== 'body') continue;
       /** @type {ReturnType<typeof fieldsOf>} */
       let fields;
@@ -365,7 +376,7 @@ const sdkShapes = (root, basePath) => {
       else body = fieldsNode(fields);
     }
     const key = comparable(`${call.expression.name.text.toUpperCase()} ${basePath}${route}`);
-    return { key, query, body, response: responseNode(method) };
+    return { key, query, headers, body, response: responseNode(method) };
   };
 
   /** @type {<T extends import('./types').Node | null>(old: T, next: T) => T | import('./types').UnionNode} */
@@ -399,6 +410,7 @@ const sdkShapes = (root, basePath) => {
             isPresent(old) ?
               {
                 query: merged(old.query, entry.query),
+                headers: new Set([...old.headers, ...entry.headers]),
                 body: merged(old.body, entry.body),
                 response: merged(old.response, entry.response),
               }
