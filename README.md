@@ -4,8 +4,9 @@
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 
-This X (Twitter) API TypeScript SDK calls Xquik's REST API & tweet scraper.
-Read tweets, profiles, followers & live events from Node.js or JavaScript.
+This X (Twitter) API TypeScript SDK calls the Xquik API & tweet scraper.
+Use this Twitter scraper TypeScript SDK to search tweets from Node.js or JavaScript.
+Read profiles, followers & live events with the same client.
 Strict types cover every request & response.
 Public reads need no X (Twitter) developer account.
 
@@ -66,7 +67,7 @@ Checked on 2026-12-14. See each number with its date & source on [xquik.com/en/b
 ## Fastest JavaScript X (Twitter) scraper library
 
 Xquik runs each search on its own infrastructure.
-Each page is 1 SDK call, with no browser & no X (Twitter) login.
+Each page is 1 SDK call, with no browser & no X login.
 Read the p99 server read time under [Benchmarks & usage](#benchmarks--usage).
 
 ```ts
