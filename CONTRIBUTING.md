@@ -44,7 +44,7 @@ To rename something, add the new name beside the old one and keep the old one wo
 Each request sends `X-Xquik-SDK: js`, which Xquik reads to count SDK requests.
 Keep the other headers that `getPlatformHeaders` in `src/internal/detect-platform.ts` sets, since changing them changes every request the SDK sends.
 
-Publish each release from a local machine, as [Publish releases](#publish-releases) describes.
+Follow [Publish releases](#publish-releases) to publish with GitHub Actions or a local machine.
 
 ## Add examples
 
@@ -220,7 +220,15 @@ pnpm fix
 
 ## Publish releases
 
-A maintainer publishes each release from a local machine.
+Push a matching `v<version>` tag on `main` to publish the SDK with npm provenance.
+You can also run [Release](.github/workflows/release.yml) on `main` or the tag.
+On npm, trust `Xquik-dev/x-twitter-scraper-typescript` and workflow `release.yml` for `x-twitter-scraper`.
+Leave the environment blank.
+The repository secret `NPM_TOKEN` provides an optional fallback.
+
+### Local releases
+
+To release from a local machine, run this command.
 
 ```sh
 bin/release-local
