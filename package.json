@@ -1,7 +1,7 @@
 {
   "name": "x-twitter-scraper",
   "version": "0.22.0",
-  "description": "X (Twitter) API TypeScript & JavaScript SDK by Xquik. Scrape tweets, profiles & followers from Node.js. Not affiliated with X Corp.",
+  "description": "X (Twitter) API TypeScript & JavaScript SDK & Twitter scraper by Xquik. Scrape tweets, profiles & followers from Node.js. Not affiliated with X Corp.",
   "author": "Xquik <support@xquik.com>",
   "types": "dist/index.d.ts",
   "typesVersions": {
