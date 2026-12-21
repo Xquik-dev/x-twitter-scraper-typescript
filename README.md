@@ -4,11 +4,11 @@
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 
-This X (Twitter) API TypeScript SDK calls the Xquik API & tweet scraper.
-Use this Twitter scraper TypeScript SDK to search tweets from Node.js or JavaScript.
-Read profiles, followers & live events with the same client.
+This X (Twitter) API TypeScript SDK calls the Xquik X (Twitter) REST API.
+Use this Twitter scraper TypeScript SDK for Twitter search and to scrape tweets.
+Read profiles, followers, monitor alerts & webhooks with the same client.
 Strict types cover every request & response.
-Public reads need no X (Twitter) developer account.
+Public reads need no X (Twitter) developer account or connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -24,6 +24,7 @@ The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 
 ## Install the X (Twitter) API TypeScript SDK
 
 The SDK requires Node.js 20 or later.
+Install the X (Twitter) API npm and Twitter scraper npm package for Node.js.
 
 ```sh
 npm install x-twitter-scraper
@@ -31,8 +32,9 @@ npm install x-twitter-scraper
 
 ## Use the X (Twitter) API from JavaScript
 
-Create an API key at [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys).
+Create an Xquik X (Twitter) API key at [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys).
 Set `X_TWITTER_SCRAPER_API_KEY`, then run this tweet search.
+Use the same X (Twitter) API JavaScript and X (Twitter) API Node client.
 
 <!-- prettier-ignore -->
 ```js
@@ -66,7 +68,7 @@ Checked on 2026-12-14. See each number with its date & source on [xquik.com/en/b
 
 ## Fastest JavaScript X (Twitter) scraper library
 
-Xquik runs each search on its own infrastructure.
+Use this Twitter scraper JavaScript library and tweet scraper on Xquik infrastructure.
 Each page is 1 SDK call, with no browser & no X login.
 Read the p99 server read time under [Benchmarks & usage](#benchmarks--usage).
 
@@ -151,6 +153,7 @@ Keep guest keys out of source code, URLs, and logs.
 ## Streaming events
 
 `client.events.stream()` yields each monitor event as it happens.
+Stream X (Twitter) webhook and monitor X (Twitter) account events live.
 
 ```ts
 const stream = await client.events.stream();
@@ -488,17 +491,34 @@ Request another runtime in a GitHub issue.
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads need only an Xquik API key.
-X account actions like posting & bookmarking need a connected X account.
+No. Public reads need only an Xquik API key and no connected X account.
+Writes and private reads need a connected X account.
+Private reads include bookmarks, notifications, home timeline & DM history.
+Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
 ### Is this the official X API?
 
-No. Xquik runs its own REST API. This SDK calls that API, not the official X API.
+No. Xquik runs an independent X (Twitter) API alternative and REST API.
+This SDK calls that API, not the official X API.
 
 ### How does Xquik X (Twitter) API pricing work?
 
 Xquik charges only for delivered, unique, filter-matching results.
-See [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) for current plans & live prices.
+Monthly plans start from $20, with up to 20% volume discounts.
+X (Twitter) API pay-as-you-go top-ups start from a $10 minimum.
+Most reads cost 1 credit, or $0.00015 on top-ups.
+Articles cost 5 credits, and analyzed posts cost 2 credits.
+Active monitors cost 30 credits per active monitor-hour.
+X sign-in costs 10 credits.
+Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or [billing](https://dashboard.xquik.com/en/billing).
+
+### What are the X (Twitter) API rate limits?
+
+Xquik enforces 3 standard X (Twitter) API rate limit windows per user.
+Reads allow 500 requests per second.
+Xquik changes allow 6,000 requests per 60 seconds.
+Connected X (Twitter) actions allow 120 requests per 60 seconds.
+Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-limits) for 429 recovery.
 
 ## More Xquik tools
 
