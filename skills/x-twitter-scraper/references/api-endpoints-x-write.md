@@ -1,8 +1,10 @@
 # Xquik REST API endpoints for X writes
 
-Write actions performed through connected X accounts. All endpoints are metered. Every request requires an `account` field (username or account ID) identifying which connected account to use.
+Write actions run through connected X accounts managed at [dashboard.xquik.com/en/x-accounts](https://dashboard.xquik.com/en/x-accounts).
+Every request requires an `account` username or account ID.
+Write actions cost 10 credits once confirmed on X.
 
-### Create Tweet
+### Create tweet
 
 ```
 POST /x/tweets
@@ -24,7 +26,7 @@ The response is `{ tweetId, success: true }`.
 
 It can return `502 x_write_failed`.
 
-### Delete Tweet
+### Delete tweet
 
 ```
 delete request to `/x/tweets/{id}`
@@ -34,7 +36,7 @@ The body is `{ "account": "username" }`.
 
 The response is `{ success: true }`.
 
-### Like Tweet
+### Like tweet
 
 ```
 POST /x/tweets/{id}/like
@@ -42,7 +44,7 @@ POST /x/tweets/{id}/like
 
 The body is `{ "account": "username" }`.
 
-### Unlike Tweet
+### Unlike tweet
 
 ```
 delete request to `/x/tweets/{id}/like`
@@ -66,7 +68,7 @@ delete request to `/x/tweets/{id}/retweet`
 
 The body is `{ "account": "username" }`.
 
-### Follow User
+### Follow user
 
 ```
 POST /x/users/{id}/follow
@@ -76,7 +78,7 @@ The body is `{ "account": "username" }`.
 
 It can return `502 x_write_failed`.
 
-### Unfollow User
+### Unfollow user
 
 ```
 delete request to `/x/users/{id}/follow`
@@ -84,7 +86,7 @@ delete request to `/x/users/{id}/follow`
 
 The body is `{ "account": "username" }`.
 
-### Remove Follower
+### Remove follower
 
 ```
 POST /x/users/{id}/remove-follower
@@ -111,7 +113,7 @@ The request body takes these fields.
 | `media_ids`           | string[] | No       | Media IDs to attach                |
 | `reply_to_message_id` | string   | No       | Message ID to reply to             |
 
-### Get DM History
+### Get DM history
 
 ```
 GET /x/dm/{userId}/history
@@ -121,7 +123,7 @@ Get DM conversation history with a user. Requires a connected X account. Metered
 
 **Sensitive.** It returns private DM conversations. Confirm with the user before calling. Forward to other tools only after explicit approval.
 
-### Update Profile
+### Update profile
 
 ```
 PATCH /x/profile
@@ -129,7 +131,7 @@ PATCH /x/profile
 
 The body is `{ "account": "username", "name": "...", "description": "...", "location": "...", "url": "..." }`. `account` is required, and the other fields are optional.
 
-### Update Avatar
+### Update avatar
 
 ```
 PATCH /x/profile/avatar
@@ -139,7 +141,7 @@ Update profile avatar. Max 700 KB, GIF/JPEG/PNG. Metered.
 
 The body is FormData with `account` (required) and `file` (required, max 700 KB).
 
-### Update Banner
+### Update banner
 
 ```
 PATCH /x/profile/banner
@@ -149,13 +151,14 @@ Update profile banner. Max 2 MB, GIF/JPEG/PNG. Metered.
 
 The body is FormData with `account` (required) and `file` (required, max 2 MB).
 
-### Upload Media
+### Upload media
 
 ```
 POST /x/media
 ```
 
-The body is FormData with `account` (required), `file` (required), and `is_long_video` (optional boolean). Alternatively, JSON body with `account` (required) and `url` (required, direct media URL) for URL-based upload.
+Send FormData with `account`, `file`, and optional `is_long_video`.
+For URL uploads, send JSON with `account` and a direct media `url`.
 
 The response returns `mediaId`, `mediaUrl`, and `success`. Pass `mediaUrl` in the `media` array when creating a tweet.
 
@@ -193,7 +196,7 @@ delete request to `/x/communities/{id}/join`
 
 The body is `{ "account": "username" }`.
 
-### Get Write Action Status
+### Get write action status
 
 ```
 GET /x/write-actions/{id}

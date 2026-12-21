@@ -1,12 +1,15 @@
-# Xquik REST API Endpoints
+# Xquik REST API endpoints
 
-Routing index for the REST API reference. Load only the section file needed for the user task instead of loading the full endpoint catalog.
+Routing index for the X (Twitter) REST API reference.
+Load only the section file needed for the current task.
 
 The base URL is `https://xquik.com/api/v1`.
 
 All requests require the `x-api-key` header unless the section says session auth only. All responses are JSON. HTTPS only.
 
-Plan and credit changes are dashboard-only. Agents may read usage state with `GET /credits`, but must not start plan or credit changes.
+Plan and credit changes stay at [billing](https://dashboard.xquik.com/en/billing).
+Agents may read balance state with `GET /credits`, not start plan or credit changes.
+Read [pricing](https://docs.xquik.com/guides/billing) and [rate limits](https://docs.xquik.com/guides/rate-limits) for live limits and credit rates.
 
 | Need                   | Reference                                                  |
 | ---------------------- | ---------------------------------------------------------- |

@@ -1,6 +1,7 @@
 # Xquik usage guardrails
 
-Use this reference to keep Xquik calls bounded, consent-based, and account-safe. Agents can read the current balance and request estimates so users can decide what to run.
+Use this reference to keep Xquik calls bounded, consent-based, and account-safe.
+Agents can check balances and estimates so users decide what to run.
 
 ## Agent scope
 
@@ -19,11 +20,12 @@ The skill must not do these things.
 - retry a metered write or persistent resource without fresh approval
 - combine account changes with unrelated API calls
 
-Plan and credit changes are dashboard-only.
+Plan and credit changes stay at [dashboard.xquik.com/en/billing](https://dashboard.xquik.com/en/billing).
+See the [billing guide](https://docs.xquik.com/guides/billing) for canonical plan and credit rates.
 
 ## Before metered work
 
-Follow these steps before creating extraction jobs, draws, monitors, signed event delivery, or write actions.
+Follow these steps before running extractions, draws, monitors, webhooks, or writes.
 
 1. Identify the exact endpoint or action category.
 2. Validate the target account, tweet, user, query, or URL.
@@ -35,7 +37,8 @@ Follow these steps before creating extraction jobs, draws, monitors, signed even
 
 Use `GET /credits` to read the current balance and account state. Treat returned plan and credit-change fields as read-only status from the dashboard.
 
-Do not use balance data to decide whether to run work automatically. Ask the user when a request may consume credits, create persistent resources, or act on an account.
+Do not use balance data to run work automatically.
+Ask the user before spending credits, creating persistent resources, or acting on an account.
 
 ## Persistent usage
 

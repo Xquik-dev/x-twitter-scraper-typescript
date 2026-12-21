@@ -1,6 +1,6 @@
 # Xquik REST API endpoints for support
 
-### Create Ticket
+### Create ticket
 
 ```
 POST /support/tickets
@@ -10,7 +10,7 @@ The body is `{ "subject": "...", "body": "..." }`.
 
 A `201` response is `{ id, subject, status, createdAt }`.
 
-### List Tickets
+### List tickets
 
 ```
 GET /support/tickets
@@ -18,7 +18,7 @@ GET /support/tickets
 
 Returns all tickets for the authenticated user.
 
-### Get Ticket
+### Get ticket
 
 ```
 GET /support/tickets/{id}
@@ -26,7 +26,7 @@ GET /support/tickets/{id}
 
 Returns ticket with messages.
 
-### Update Ticket
+### Update ticket
 
 ```
 PATCH /support/tickets/{id}
@@ -34,7 +34,7 @@ PATCH /support/tickets/{id}
 
 Update ticket status.
 
-### Reply to Ticket
+### Reply to ticket
 
 ```
 POST /support/tickets/{id}/messages

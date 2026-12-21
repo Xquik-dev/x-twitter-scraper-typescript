@@ -1,6 +1,9 @@
 # Xquik REST API endpoints for monitors
 
-### Create Monitor
+Active monitors check every second for 30 credits per active monitor-hour.
+Events and webhook deliveries are included with no monitor count limit.
+
+### Create monitor
 
 ```
 POST /monitors
@@ -31,21 +34,21 @@ Event types are `tweet.new`, `tweet.quote`, `tweet.reply`, `tweet.retweet` and `
 
 Returns `409 monitor_already_exists` if the username is already monitored.
 
-### List Monitors
+### List monitors
 
 ```
 GET /monitors
 ```
 
-Returns all monitors (up to 200, no pagination). Response includes `monitors` array and `total` count.
+Returns configured account monitors with their current operating states.
 
-### Get Monitor
+### Get monitor
 
 ```
 GET /monitors/{id}
 ```
 
-### Update Monitor
+### Update monitor
 
 ```
 PATCH /monitors/{id}
@@ -53,7 +56,7 @@ PATCH /monitors/{id}
 
 The body is `{ "eventTypes": [...], "isActive": true|false }`. Both fields are optional.
 
-### Delete Monitor
+### Delete monitor
 
 ```
 delete request to `/monitors/{id}`
@@ -61,7 +64,7 @@ delete request to `/monitors/{id}`
 
 Stops tracking and deletes all associated data.
 
-### Keyword Monitors
+### Keyword monitors
 
 ```
 GET /monitors/keywords
@@ -71,6 +74,8 @@ PATCH /monitors/keywords/{id}
 delete request to `/monitors/keywords/{id}`
 ```
 
-Create and manage ongoing keyword monitors. Treat these as persistent resources. Confirm the keyword query, event delivery plan, and ongoing usage before creating or enabling one.
+Create and manage ongoing keyword monitors at 30 credits per active monitor-hour.
+Treat keyword monitors as persistent resources.
+Confirm the query, delivery plan, and ongoing usage before creating or enabling one.
 
 ---

@@ -1,6 +1,6 @@
 # Xquik REST API endpoints for events
 
-### List Events
+### List events
 
 ```
 GET /events
@@ -38,7 +38,7 @@ The response has this shape.
 }
 ```
 
-### Get Event
+### Get event
 
 ```
 GET /events/{id}

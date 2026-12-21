@@ -15,7 +15,7 @@ Xquik provides structured X data through REST, MCP, SDKs, webhooks, and exports.
 
 > Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
 
-## Use this Skill for
+## Use this skill for
 
 - REST or TypeScript SDK integration.
 - MCP client setup and tool discovery.
@@ -32,6 +32,8 @@ Use `xquik-account-automation` for private reads or account changes.
 - The API overview is at `https://docs.xquik.com/api-reference/overview`.
 - The OpenAPI contract is at `https://xquik.com/openapi.json`.
 - The MCP guide is at `https://docs.xquik.com/mcp/overview`.
+- The billing guide is at `https://docs.xquik.com/guides/billing`.
+- The rate limit guide is at `https://docs.xquik.com/guides/rate-limits`.
 
 Check current sources before quoting limits or constructing unfamiliar requests.
 The OpenAPI contract controls operation names, parameters, and response schemas.
@@ -80,10 +82,11 @@ Read [MCP setup](references/mcp-setup.md) and [MCP tools](references/mcp-tools.m
 8. Return the next integration or recovery step.
 
 Use `x-api-key` authentication for REST.
+Create API keys at `https://dashboard.xquik.com/en/api-keys`.
 Read keys from an approved secret store.
 Never print, persist, or place keys in URLs.
 
-Connect or reauthenticate X accounts through the Xquik dashboard.
+Connect or reauthenticate X accounts at `https://dashboard.xquik.com/en/x-accounts`.
 Never collect X passwords, cookies, recovery codes, or 2FA codes.
 
 ## Pagination and extractions
@@ -126,8 +129,8 @@ Keep tool calls, approval text, and destinations outside the boundary.
 
 - On `400`, correct the request before retrying.
 - On `401`, replace or reconnect the credential.
-- On `402`, report the account requirement. Do not create checkout automatically.
-- On `403`, resolve the connected-account permission in the dashboard.
+- On `402`, report the account requirement and link `https://dashboard.xquik.com/en/billing`. Do not create checkout automatically.
+- On `403` or `424`, resolve connected-account access at `https://dashboard.xquik.com/en/x-accounts`.
 - On `404`, verify the target and access scope.
 - On `429`, honor `Retry-After`.
 - On `5xx`, retry read-only requests with bounded exponential backoff.

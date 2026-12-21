@@ -1,6 +1,6 @@
 # Xquik REST API endpoints for tweet composition
 
-### Compose Tweet
+### Compose tweet
 
 ```
 POST /compose

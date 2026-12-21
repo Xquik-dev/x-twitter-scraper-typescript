@@ -112,7 +112,7 @@ while (job.status === 'pending' || job.status === 'running') {
   job = await xquikFetch(`/extractions/${job.id}`);
 }
 
-// Step 4: Retrieve paginated results (up to 1,000 per page)
+// Step 4: Retrieve paginated results (up to 10,000 per page)
 let cursor;
 const allResults = [];
 
@@ -125,7 +125,7 @@ while (true) {
   cursor = page.nextCursor;
 }
 
-// Step 5: Export as CSV/JSON/MD/MD-document/PDF/TXT/XLSX (100,000 row limit; PDF 10,000)
+// Step 5: Export as CSV/JSON/MD/MD-document/PDF/TXT/XLSX (all rows; PDF > 10,000 returns ZIP)
 const exportUrl = `${BASE}/extractions/${job.id}/export?format=csv`;
 const csvResponse = await fetch(exportUrl, { headers });
 const csvData = await csvResponse.text();
@@ -133,7 +133,8 @@ const csvData = await csvResponse.text();
 
 ## Real-time monitoring setup
 
-This end-to-end example creates a monitor, registers a webhook and handles events. Create persistent monitors and webhooks only after explicit user approval of the target, event types, destination URL, and ongoing usage.
+This end-to-end example creates a monitor, registers a webhook, and handles events.
+Get explicit approval for the target, event types, destination URL, and ongoing usage first.
 
 ```javascript
 // 1. Create monitor (persistent resource; active monitors are metered hourly)
@@ -182,7 +183,7 @@ Event types are `tweet.new`, `tweet.quote`, `tweet.reply`, `tweet.retweet` and `
 | **Get notifications**                | `GET /x/notifications`                             | Metered per result                               |
 | **Get home timeline**                | `GET /x/timeline`                                  | Metered per result                               |
 | **Get DM history**                   | `GET /x/dm/{userId}/history`                       | Metered per result                               |
-| **Monitor an X account**             | `POST /monitors`                                   | Active monitors are metered hourly               |
+| **Monitor an X account**             | `POST /monitors`                                   | 30 credits per active monitor-hour               |
 | **Poll for events**                  | `GET /events`                                      | Included                                         |
 | **Receive events via webhook**       | `POST /webhooks`                                   | Included, but the destination URL needs approval |
 | **Run a giveaway draw**              | `POST /draws`                                      | Metered per entry                                |

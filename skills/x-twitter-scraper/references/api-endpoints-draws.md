@@ -1,6 +1,6 @@
 # Xquik REST API endpoints for draws
 
-### Create Draw
+### Create draw
 
 ```
 POST /draws
@@ -50,7 +50,7 @@ The response has this shape.
 }
 ```
 
-### List Draws
+### List draws
 
 ```
 GET /draws
@@ -58,7 +58,7 @@ GET /draws
 
 Cursor-paginated. Returns compact draw objects.
 
-### Get Draw
+### Get draw
 
 ```
 GET /draws/{id}
@@ -66,12 +66,15 @@ GET /draws/{id}
 
 Returns full draw details including winners.
 
-### Export Draw
+### Export draw
 
 ```
 GET /draws/{id}/export?format=csv&type=winners
 ```
 
-Formats are `csv`, `json`, `md`, `md-document`, `pdf`, `txt` and `xlsx`. Types are `winners` (default) and `entries`. Entry exports cap at 100,000 rows, and PDF exports cap at 10,000.
+Formats are `csv`, `json`, `md`, `md-document`, `pdf`, `txt` and `xlsx`.
+Types are `winners` (default) and `entries`.
+Every format includes every row.
+A PDF above 10,000 rows comes as a ZIP of PDF parts.
 
 ---
