@@ -221,9 +221,9 @@ pnpm fix
 ## Publish releases
 
 Push a matching `v<version>` tag on `main` to publish the SDK with npm provenance.
-You can also run [Release](.github/workflows/release.yml) on `main` or the tag.
+You can also run [Release](.github/workflows/release.yml) on the tag.
 On npm, trust `Xquik-dev/x-twitter-scraper-typescript` and workflow `release.yml` for `x-twitter-scraper`.
-Leave the environment blank.
+Set the environment to `npm`.
 The repository secret `NPM_TOKEN` provides an optional fallback.
 
 ### Local releases
