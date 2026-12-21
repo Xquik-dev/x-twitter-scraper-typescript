@@ -81,9 +81,6 @@ jobs:
         with:
           node-version: '24.24.0'
           package-manager-cache: false
-          registry-url: https://registry.npmjs.org
       - run: npm install --global npm@12.2.3 --ignore-scripts
       - name: Publish the packed SDK with provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --provenance --access public --ignore-scripts ./x-twitter-scraper-*.tgz

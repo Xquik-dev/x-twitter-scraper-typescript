@@ -224,7 +224,7 @@ Push a matching `v<version>` tag on `main` to publish the SDK with npm provenanc
 You can also run [Release](.github/workflows/release.yml) on the tag.
 On npm, trust `Xquik-dev/x-twitter-scraper-typescript` and workflow `release.yml` for `x-twitter-scraper`.
 Set the environment to `npm`.
-The repository secret `NPM_TOKEN` provides an optional fallback.
+The workflow publishes with npm Trusted Publishing and needs no npm token secret.
 
 ### Local releases
 
