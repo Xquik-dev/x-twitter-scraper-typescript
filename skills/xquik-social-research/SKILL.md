@@ -8,9 +8,9 @@ metadata:
   homepage: https://docs.xquik.com
 ---
 
-# Xquik social research
+# Xquik Social Research
 
-Use Xquik for structured public X research.
+Use Xquik for structured public X (Twitter) research.
 
 ## Scope
 
@@ -26,6 +26,8 @@ Use `xquik-account-automation` for connected-account work.
 ## Sources
 
 - The docs are at `https://docs.xquik.com`.
+- The product index for AI agents is at `https://xquik.com/llms.txt`.
+- The documentation index is at `https://docs.xquik.com/llms.txt`.
 - The OpenAPI contract is at `https://xquik.com/openapi.json`.
 - The MCP guide is at `https://docs.xquik.com/mcp/overview`.
 

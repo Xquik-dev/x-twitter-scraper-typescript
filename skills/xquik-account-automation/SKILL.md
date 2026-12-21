@@ -8,14 +8,14 @@ metadata:
   homepage: https://docs.xquik.com
 ---
 
-# Xquik account automation
+# Xquik Account Automation
 
-Use this Skill for connected-account reads and actions.
+Use this Skill for connected X (Twitter) account reads and actions.
 
 ## Supported work
 
 - Read DMs, bookmarks, notifications, and home timelines.
-- Create, reply to, or delete posts.
+- Create, reply to, or delete tweets.
 - Like, unlike, repost, unrepost, follow, or unfollow.
 - Send direct messages.
 - Upload media and update profiles.
@@ -27,6 +27,8 @@ Use `xquik-social-research` for public read-only research.
 ## Sources
 
 - The docs are at `https://docs.xquik.com`.
+- The product index for AI agents is at `https://xquik.com/llms.txt`.
+- The documentation index is at `https://docs.xquik.com/llms.txt`.
 - The OpenAPI contract is at `https://xquik.com/openapi.json`.
 - The MCP guide is at `https://docs.xquik.com/mcp/overview`.
 

@@ -1,7 +1,7 @@
 {
   "name": "x-twitter-scraper",
   "version": "0.22.0",
-  "description": "X (Twitter) API TypeScript & JavaScript SDK by Xquik. Use this Twitter API & X API SDK to scrape tweets from Node.js. A Twitter scraper for tweets, profiles & followers. Not affiliated with X Corp.",
+  "description": "X (Twitter) API TypeScript & JavaScript SDK by Xquik. Use this X (Twitter) data API & Twitter scraper in Node.js from $0.00015 per result for tweets, profiles & followers. Not affiliated with X Corp.",
   "author": "Xquik <support@xquik.com>",
   "types": "dist/index.d.ts",
   "typesVersions": {
@@ -31,6 +31,7 @@
     "twitter-api-alternative",
     "x-api-alternative",
     "twitter-data-api",
+    "x-data-api",
     "twitter-sdk",
     "twitter-api-typescript",
     "twitter-api-javascript",
@@ -43,7 +44,11 @@
     "twitter-search",
     "follower-export",
     "webhooks",
-    "x-automation"
+    "twitter-automation",
+    "pay-per-use",
+    "guest-wallets",
+    "mpp",
+    "mcp"
   ],
   "pi": {
     "skills": [
