@@ -1,17 +1,19 @@
 # X (Twitter) API TypeScript SDK & Scraper by Xquik
 
-[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
-[Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This TypeScript SDK calls the Xquik API.
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
-Use this Twitter scraper TypeScript SDK by Xquik to search tweets from Node.js.
-Types cover every request & response.
+[Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
+
+This X (Twitter) API TypeScript SDK calls the Xquik API & tweet scraper.
+Use this Twitter scraper TypeScript SDK to search tweets from Node.js or JavaScript.
+Read profiles, followers & live events with the same client.
+Strict types cover every request & response.
 Public reads need no X (Twitter) developer account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
-Xquik charges only for delivered, unique, filter-matching results and never pads rows.
-Xquik is independent and not affiliated with X Corp.
+Xquik charges only for delivered, unique, filter-matching results & never pads rows.
+Xquik is independent & not affiliated with X Corp.
 
 <!-- trust:win:start -->
 
@@ -29,7 +31,8 @@ npm install x-twitter-scraper
 
 ## Use the X (Twitter) API from JavaScript
 
-Set `X_TWITTER_SCRAPER_API_KEY`, then run this search.
+Create an API key at [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys).
+Set `X_TWITTER_SCRAPER_API_KEY`, then run this tweet search.
 
 <!-- prettier-ignore -->
 ```js
@@ -88,23 +91,23 @@ Pi loads 3 packaged Skills.
 
 Import the typed SDK from the same npm package.
 
-## Common Twitter & X tasks
+## Common Twitter & X tasks with the X (Twitter) API
 
-| Task                               | REST route                                    | Usage                                     |
-| ---------------------------------- | --------------------------------------------- | ----------------------------------------- |
-| Search tweets without the X API    | `GET /x/tweets/search`                        | Use keyword or advanced operator queries. |
-| Read an X profile timeline         | `GET /x/users/{id}/tweets`                    | Pass the cursor to read the next page.    |
-| Scrape Twitter followers           | `GET /x/users/{id}/followers`                 | Use an extraction for complete datasets.  |
-| Scrape following accounts          | `GET /x/users/{id}/following`                 | Use an extraction for complete datasets.  |
-| Read a home timeline               | `GET /x/timeline`                             | Connect an X account first.               |
-| Read past trends of a place        | `GET /x/trends/history`                       | Pick a range & a step between lists.      |
-| Read a Community Notes contributor | `GET /x/community-notes/contributors/{alias}` | List their notes & deleted notes.         |
-| Read Community analytics           | `GET /x/communities/{id}/analytics`           | Read activity counts & daily changes.     |
-| Export large X datasets            | `POST /extractions`                           | Poll status, then download results.       |
-| Download or upload media           | `/x/media/*`                                  | Use typed file helpers.                   |
-| Monitor an account                 | `POST /monitors`                              | Deliver events through HMAC webhooks.     |
-| Run a giveaway draw                | `POST /draws`                                 | Confirm the tweet and entry rules.        |
-| Post or reply                      | `POST /x/tweets`                              | Confirm the account and payload.          |
+| Task                                 | REST route                                    | Usage                                     |
+| ------------------------------------ | --------------------------------------------- | ----------------------------------------- |
+| Search tweets without the X API      | `GET /x/tweets/search`                        | Use keyword or advanced operator queries. |
+| Read an X profile timeline           | `GET /x/users/{id}/tweets`                    | Pass the cursor to read the next page.    |
+| Scrape Twitter followers             | `GET /x/users/{id}/followers`                 | Use an extraction for complete datasets.  |
+| Scrape following accounts            | `GET /x/users/{id}/following`                 | Use an extraction for complete datasets.  |
+| Read a home timeline                 | `GET /x/timeline`                             | Connect an X account first.               |
+| Read past trends of a place          | `GET /x/trends/history`                       | Pick a range & a step between lists.      |
+| Read a Community Notes contributor   | `GET /x/community-notes/contributors/{alias}` | List their notes & deleted notes.         |
+| Read Community analytics             | `GET /x/communities/{id}/analytics`           | Read activity counts & daily changes.     |
+| Export large X datasets              | `POST /extractions`                           | Poll status, then download results.       |
+| Download or upload X (Twitter) media | `/x/media/*`                                  | Use typed file helpers.                   |
+| Monitor X (Twitter) accounts         | `POST /monitors`                              | Deliver events through HMAC webhooks.     |
+| Run Twitter giveaway draws           | `POST /draws`                                 | Confirm the tweet & entry rules.          |
+| Post or reply                        | `POST /x/tweets`                              | Confirm the account & payload.            |
 
 ## AI agent workflows with MCP
 
@@ -311,7 +314,7 @@ const client = new XTwitterScraper({
 });
 ```
 
-These are the log levels, from most to least verbose.
+Log levels run from most to least verbose.
 
 - `'debug'` shows debug messages, info, warnings, and errors.
 - `'info'` shows info messages, warnings, and errors.
@@ -358,7 +361,7 @@ const page = await client.get('/x/tweets/search', { query: { q: 'from:NASA', lim
 console.log(page);
 ```
 
-### Undocumented request params
+### Undocumented request parameters
 
 Add `// @ts-expect-error` to an undocumented parameter.
 The SDK sends extra values without runtime type validation.
@@ -386,7 +389,7 @@ The SDK does not validate or remove extra API response properties.
 
 The SDK uses the global `fetch` function by default.
 
-Polyfill the global to use another `fetch` implementation.
+Polyfill `globalThis.fetch` to use another `fetch` implementation.
 
 ```ts
 import { fetch } from 'undici';
@@ -486,11 +489,16 @@ Request another runtime in a GitHub issue.
 ### Do I need an X (Twitter) developer account?
 
 No. Public reads need only an Xquik API key.
-Private reads & X account actions need a connected X account.
+X account actions like posting & bookmarking need a connected X account.
 
 ### Is this the official X API?
 
 No. Xquik runs its own REST API. This SDK calls that API, not the official X API.
+
+### How does Xquik X (Twitter) API pricing work?
+
+Xquik charges only for delivered, unique, filter-matching results.
+See [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) for current plans & live prices.
 
 ## More Xquik tools
 
