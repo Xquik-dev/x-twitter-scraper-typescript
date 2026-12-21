@@ -1,18 +1,19 @@
 # Xquik extraction tools
 
-23 bulk data extraction tools. Each requires a specific target parameter.
+24 bulk data extraction tools. Each requires a specific target parameter.
 
 The endpoint is `POST /extractions`.
 
-Always estimate first. Send `POST /extractions/estimate` with the same body to preview `creditsRequired`, `creditsAvailable`, and whether the job is allowed.
+Always estimate first.
+Send `POST /extractions/estimate` with the same body to check `creditsRequired`, `creditsAvailable`, and `allowed`.
 
 ## Contents
 
-- [Tool Types](#tool-types)
+- [Tool types](#tool-types)
 - [Response](#response)
-- [Retrieving Results](#retrieving-results)
-- [Exporting Results](#exporting-results)
-- [Estimating Usage](#estimating-usage)
+- [Retrieve results](#retrieve-results)
+- [Export results](#export-results)
+- [Estimate usage](#estimate-usage)
 
 ## Tool types
 
@@ -45,6 +46,7 @@ Here is an example.
 | `verified_follower_explorer` | Extract verified followers of an account |
 | `mention_extractor`          | Extract tweets mentioning an account     |
 | `post_extractor`             | Extract posts from an account            |
+| `user_affiliates`            | Extract affiliated accounts of a user    |
 
 Here is an example.
 
@@ -125,10 +127,10 @@ Here is an example.
 
 ### Search-based (require `searchQuery`)
 
-| Tool Type                | Description                                                         |
-| ------------------------ | ------------------------------------------------------------------- |
-| `people_search`          | Search for users by keyword                                         |
-| `tweet_search_extractor` | Search and extract tweets by keyword or hashtag (bulk, up to 1,000) |
+| Tool Type                | Description                                                              |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `people_search`          | Search for users by keyword                                              |
+| `tweet_search_extractor` | Search and extract tweets by keyword or hashtag (default 10,000 results) |
 
 Here is an example for people search.
 
@@ -153,24 +155,24 @@ Here is an example for tweet search.
 
 The `tweet_search_extractor` tool type supports 16 additional filter fields. Xquik converts them to X search operators and combines them with `searchQuery`.
 
-| Field           | Type    | Description                              |
-| --------------- | ------- | ---------------------------------------- |
-| `fromUser`      | string  | Author username                          |
-| `toUser`        | string  | Directed to user                         |
-| `mentioning`    | string  | Mentions user                            |
-| `language`      | string  | Language code (e.g., `en`)               |
-| `sinceDate`     | string  | Start date (YYYY-MM-DD)                  |
-| `untilDate`     | string  | End date (YYYY-MM-DD)                    |
-| `mediaType`     | string  | `images`, `videos`, `gifs`, or `media`   |
-| `minFaves`      | number  | Minimum likes                            |
-| `minRetweets`   | number  | Minimum retweets                         |
-| `minReplies`    | number  | Minimum replies                          |
-| `verifiedOnly`  | boolean | Verified authors only                    |
-| `replies`       | string  | `include`, `exclude`, or `only`          |
-| `retweets`      | string  | `include`, `exclude`, or `only`          |
-| `exactPhrase`   | string  | Exact match text                         |
-| `excludeWords`  | string  | Comma-separated words to exclude         |
-| `advancedQuery` | string  | Raw X search operators appended to query |
+| Field           | Type    | Description                                             |
+| --------------- | ------- | ------------------------------------------------------- |
+| `fromUser`      | string  | Author username                                         |
+| `toUser`        | string  | Directed to user                                        |
+| `mentioning`    | string  | Mentions user                                           |
+| `language`      | string  | Language code (e.g., `en`)                              |
+| `sinceDate`     | string  | Start date (YYYY-MM-DD)                                 |
+| `untilDate`     | string  | End date (YYYY-MM-DD)                                   |
+| `mediaType`     | string  | `images`, `videos`, `gifs`, `media`, `links`, or `none` |
+| `minFaves`      | number  | Minimum likes                                           |
+| `minRetweets`   | number  | Minimum retweets                                        |
+| `minReplies`    | number  | Minimum replies                                         |
+| `verifiedOnly`  | boolean | Verified authors only                                   |
+| `replies`       | string  | `include`, `exclude`, or `only`                         |
+| `retweets`      | string  | `include`, `exclude`, or `only`                         |
+| `exactPhrase`   | string  | Exact match text                                        |
+| `excludeWords`  | string  | Comma-separated words to exclude                        |
+| `advancedQuery` | string  | Raw X search operators appended to query                |
 
 Here is an example with filters.
 
@@ -186,7 +188,9 @@ Here is an example with filters.
 }
 ```
 
-`resultsLimit` is optional. It sets the maximum results to extract and stops early instead of fetching all. Pass it on both `POST /extractions/estimate` and `POST /extractions` when you only need a specific count.
+`resultsLimit` is optional. It caps extracted results and defaults to 10,000.
+Xquik bills emitted results, not this upper bound.
+Pass `resultsLimit` on both `POST /extractions/estimate` and `POST /extractions` to bound work.
 
 ## Response
 
@@ -207,7 +211,7 @@ Statuses are `pending`, `running`, `completed` and `failed`.
 GET /extractions/{id}
 ```
 
-Returns paginated results, up to 1,000 per page. Each result includes these fields.
+Returns paginated results, up to 10,000 per page. Each result includes these fields.
 
 - `xUserId`, `xUsername`, `xDisplayName`
 - `xFollowersCount`, `xVerified`, `xProfileImageUrl`
@@ -219,7 +223,9 @@ Returns paginated results, up to 1,000 per page. Each result includes these fiel
 GET /extractions/{id}/export?format=csv
 ```
 
-Formats are `csv`, `json`, `md`, `md-document`, `pdf`, `txt` and `xlsx`. The row limit is 100,000, or 10,000 for PDF.
+Formats are `csv`, `json`, `md`, `md-document`, `pdf`, `txt` and `xlsx`.
+Every format includes every row.
+A PDF above 10,000 rows comes as a ZIP of PDF parts.
 
 Exports include enrichment columns not present in the API response.
 
@@ -243,4 +249,4 @@ It takes the same body as create. The response has this shape.
 
 If `allowed` is `false`, the extraction requires more credits than are currently available.
 
-For common mistakes and tool selection rules, see [mcp-tools.md](mcp-tools.md#common-mistakes).
+For tool selection and approval rules, see [mcp-tools.md](mcp-tools.md#selection-workflow).

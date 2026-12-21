@@ -67,7 +67,8 @@ These mitigations are required.
 - Run coverage, CodeQL, audits, and reproducibility checks.
 - Publish only through `bin/release-local` after every local check passes.
 
-Each GitHub release after 0.22.0 carries `<archive>.intoto.jsonl`, an SLSA provenance statement signed with the key in `cosign.pub`.
+Each GitHub release after 0.22.0 carries `<archive>.intoto.jsonl`, an SLSA provenance statement.
+It is signed with the key in `cosign.pub`.
 Check a downloaded archive with this command.
 
 ```sh

@@ -1,6 +1,6 @@
 # Xquik REST API endpoints for the tweet style cache
 
-### Analyze & Cache Style
+### Analyze and cache style
 
 `POST /styles`
 
@@ -33,7 +33,7 @@ A `201` response has this shape.
 
 ---
 
-### List Cached Styles
+### List cached styles
 
 `GET /styles`
 
@@ -56,11 +56,12 @@ A `200` response has this shape.
 
 ---
 
-### Save Custom Style
+### Save custom style
 
 `PUT /styles/{id}`
 
-Save a custom style profile from tweet texts. The body `label` controls the saved style label and replaces any existing style with that label.
+Save a custom style profile from tweet texts.
+The body `label` sets the style label and replaces any existing match.
 
 The request body takes these fields.
 
@@ -69,13 +70,13 @@ The request body takes these fields.
 | `label`  | string   | Yes      | Style label name (1-30 characters)                            |
 | `tweets` | object[] | Yes      | Array of tweet objects (1-100). Each must have a `text` field |
 
-A `200` response returns the style object with label, `tweetCount`, `isOwnAccount: false`, `fetchedAt`, and a `tweets` array.
+A `200` response returns `label`, `tweetCount`, `isOwnAccount: false`, `fetchedAt`, and `tweets`.
 
 It can return `400 invalid_input`.
 
 ---
 
-### Get Cached Style
+### Get cached style
 
 `GET /styles/{id}`
 
@@ -87,7 +88,7 @@ It can return `404 style_not_found`.
 
 ---
 
-### Delete Cached Style
+### Delete cached style
 
 delete request to `/styles/{id}`
 
@@ -97,7 +98,7 @@ It can return `404 style_not_found`.
 
 ---
 
-### Compare Styles
+### Compare styles
 
 `GET /styles/compare?username1=A&username2=B`
 
@@ -123,7 +124,7 @@ It can return `400 missing_params` or `404 style_not_found`.
 
 ---
 
-### Analyze Performance
+### Analyze performance
 
 `GET /styles/{id}/performance`
 

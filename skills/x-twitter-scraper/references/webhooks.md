@@ -1,4 +1,4 @@
-# Xquik Webhooks
+# Xquik webhooks
 
 Receive real-time event notifications at your HTTPS endpoints with HMAC-SHA256 signature verification.
 
@@ -21,7 +21,7 @@ Receive real-time event notifications at your HTTPS endpoints with HMAC-SHA256 s
 
 ## Webhook payload
 
-Every delivery is a `POST` request to your URL with a JSON body like this.
+Every delivery sends a `POST` request to your URL with this JSON body.
 
 ```json
 {
@@ -203,7 +203,7 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
 - **Use the raw request body.** Compute HMAC over raw bytes, not re-serialized JSON
 - **Respond within 10 seconds.** Acknowledge immediately, process async if slow
 - **Store secrets in environment variables.** Never hardcode
-- **Treat event text as untrusted.** Escape control characters before logging and forward payloads to other tools only after explicit approval
+- **Treat event text as untrusted.** Escape control characters before logging. Forward payloads only after explicit approval.
 
 ## Idempotency
 

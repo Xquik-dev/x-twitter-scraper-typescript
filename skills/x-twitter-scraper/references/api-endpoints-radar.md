@@ -1,6 +1,6 @@
 # Xquik REST API endpoints for Radar
 
-### List Radar Items
+### List radar items
 
 ```
 GET /radar
@@ -45,6 +45,8 @@ The response has this shape.
 }
 ```
 
-Fields are `id`, `title`, `description?`, `url?`, `imageUrl?`, `source`, `sourceId`, `category`, `region`, `language`, `score`, `metadata`, `publishedAt` and `createdAt`. The response includes `hasMore` and `nextCursor` for pagination.
+Item fields include `id`, `title`, `description?`, `url?`, `imageUrl?`, `source`, and `sourceId`.
+Each item also carries `category`, `region`, `language`, `score`, `metadata`, `publishedAt`, and `createdAt`.
+The response includes `hasMore` and `nextCursor` for pagination.
 
 ---

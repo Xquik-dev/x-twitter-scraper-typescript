@@ -1,4 +1,4 @@
-# OpenSSF Best Practices evidence
+# OpenSSF badge evidence
 
 This register records public evidence for the TypeScript SDK project.
 
@@ -18,12 +18,12 @@ The shared Xquik documentation site supports this released project.
 - Vitest enforces 90% statement and 80% branch coverage.
 - The current suite passes both enforced coverage thresholds.
 - REUSE maps every tracked file to Apache-2.0 or MIT.
-- `bin/check-local` runs CodeQL `security-extended` queries and fails on any result or any file CodeQL cannot parse.
+- `bin/check-local` runs CodeQL `security-extended` queries. It fails on any result or unread file.
 - `bin/check-local` and `bin/release-local` refuse any `pnpm audit` advisory.
 - Package archives build reproducibly through `pnpm run check:reproducible`.
 - `bin/release-local` releases only a clean `main` that matches `origin/main`.
 - `bin/release-local` refuses a version whose release tag already exists.
-- `bin/release-local` attaches a signed SLSA provenance file, `<archive>.intoto.jsonl`, to each GitHub release and publishes the release only after `cosign.pub` verifies it.
+- `bin/release-local` attaches signed `<archive>.intoto.jsonl` SLSA provenance. It publishes only after `cosign.pub` verifies the file.
 - [SECURITY.md](SECURITY.md) documents the security boundary and threat model.
 - [CONTRIBUTING.md](CONTRIBUTING.md) documents tests, review, and DCO requirements.
 

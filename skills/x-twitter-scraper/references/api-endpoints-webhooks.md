@@ -1,6 +1,6 @@
 # Xquik REST API endpoints for webhooks
 
-### Create Webhook
+### Create webhook
 
 ```
 POST /webhooks
@@ -17,7 +17,7 @@ The request body has this shape.
 
 **Response** includes a `secret` field (shown only once). Store it for signature verification.
 
-### List Webhooks
+### List webhooks
 
 ```
 GET /webhooks
@@ -25,7 +25,7 @@ GET /webhooks
 
 Returns all webhooks (up to 200). Secret is never exposed in list responses.
 
-### Update Webhook
+### Update webhook
 
 ```
 PATCH /webhooks/{id}
@@ -33,7 +33,7 @@ PATCH /webhooks/{id}
 
 The body is `{ "url": "...", "eventTypes": [...], "isActive": true|false }`. All fields are optional.
 
-### Delete Webhook
+### Delete webhook
 
 ```
 delete request to `/webhooks/{id}`
@@ -41,7 +41,7 @@ delete request to `/webhooks/{id}`
 
 Permanently removes the webhook. All future deliveries are stopped.
 
-### Test Webhook
+### Test webhook
 
 ```
 POST /webhooks/{id}/test
@@ -65,7 +65,7 @@ The delivery includes the `X-Xquik-Signature` header, identical to production de
 
 Returns `400 webhook_inactive` if the webhook is disabled. Reactivate via `PATCH /webhooks/{id}` before testing.
 
-### List Deliveries
+### List deliveries
 
 ```
 GET /webhooks/{id}/deliveries
