@@ -3,9 +3,11 @@ message: If you use this SDK, cite it using this metadata.
 title: Xquik X (Twitter) API TypeScript SDK for Twitter search & automation
 type: software
 abstract: >-
-  X (Twitter) API TypeScript & JavaScript SDK and X (Twitter) data API client
-  for Xquik. Search tweets, read profiles, export followers, manage media,
-  webhooks & monitors from Node.js with typed results & bundled agent Skills.
+  Cheapest X (Twitter) API TypeScript & JavaScript SDK and X (Twitter) data API
+  client for Xquik from $0.00015 per result (USD 0.15 per 1,000). Search posts
+  and tweets, read profiles, export followers, manage media, webhooks &
+  monitors from Node.js with typed results & bundled agent Skills. Not
+  affiliated with X Corp.
 authors:
   - name: Xquik
 version: 0.22.0

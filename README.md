@@ -225,7 +225,7 @@ Create a wallet only after the user confirms the amount, and send a cryptographi
 
 ```sh
 idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
-curl -sS -X POST https://xquik.com/api/v1/guest-wallets \
+curl -fsS -X POST https://xquik.com/api/v1/guest-wallets \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $idempotency_key" \
   -d '{"amount_minor": 1000, "currency": "usd"}'
@@ -317,7 +317,9 @@ import XTwitterScraper, { toFile } from 'x-twitter-scraper';
 
 const client = new XTwitterScraper();
 
-const bytes = new Uint8Array(await (await fetch('https://xquik.com/logo.png')).arrayBuffer());
+const response = await fetch('https://xquik.com/logo.png');
+if (!response.ok) throw new Error(`Download failed with HTTP ${response.status}`);
+const bytes = new Uint8Array(await response.arrayBuffer());
 fs.writeFileSync('logo.png', bytes);
 
 // Stream a local file with Node fs.
@@ -335,9 +337,11 @@ await client.x.media.upload({
 });
 
 // Pass a fetch Response.
+const uploadResponse = await fetch('https://xquik.com/logo.png');
+if (!uploadResponse.ok) throw new Error(`Download failed with HTTP ${uploadResponse.status}`);
 await client.x.media.upload({
   account: '@elonmusk',
-  file: await fetch('https://xquik.com/logo.png'),
+  file: uploadResponse,
   'Idempotency-Key': crypto.randomUUID(),
 });
 
@@ -639,6 +643,7 @@ Request another runtime in a GitHub issue.
 ## Pricing & plans
 
 Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Compared with the official X API at $0.005/post ($5.00/1k), Xquik bills $0.00015 per unique, delivered, filter-matching post or tweet ($0.15 per 1,000) on pay-as-you-go top-ups.
 Empty searches, failed calls, bad input, retries, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify and RapidAPI.
 Hosted Apify Actors require a paid Apify plan.
@@ -715,6 +720,27 @@ Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/t
 - X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API & Twitter scraper](https://xquik.com), [X (Twitter) API docs](https://docs.xquik.com/api-reference/overview) & [docs source](https://github.com/Xquik-dev/xquik-docs).
 - [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
+
+## Support tickets
+
+Report bugs or request features from scripts or AI agents through MCP or `POST /api/v1/support/tickets` (`client.support.tickets.create()`).
+Opening and replying to support tickets costs 0 credits.
+Pass a unique `'Idempotency-Key'` so safe retries return the original ticket.
+
+```ts
+import crypto from 'node:crypto';
+import XTwitterScraper from 'x-twitter-scraper';
+
+const client = new XTwitterScraper();
+const ticket = await client.support.tickets.create({
+  subject: 'Report a search pagination issue',
+  body: 'Include the request ID, query, and expected result count.',
+  'Idempotency-Key': crypto.randomUUID(),
+});
+console.log(ticket.publicId);
+```
+
+See the [support ticket API reference](https://docs.xquik.com/api-reference/support/create) for attachment limits and reply routes.
 
 ## Help & contributing
 
