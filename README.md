@@ -166,7 +166,7 @@ Import the typed SDK from the same npm package.
 Use the typed REST SDK in application code, and connect AI agents to the remote X (Twitter) MCP server at `https://xquik.com/mcp` over Streamable HTTP.
 Code Mode loads 4 tools (`docs`, `search`, `execute`, and `whoami`) to keep agent context small.
 
-Add this configuration to `.mcp.json` for Claude Code, Cursor, Windsurf, or Codex.
+For Claude Code, add this configuration to `.mcp.json`.
 
 ```json
 {
@@ -179,8 +179,15 @@ Add this configuration to `.mcp.json` for Claude Code, Cursor, Windsurf, or Code
 }
 ```
 
-Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, or authenticate with `XQUIK_API_KEY`.
-Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for setup details and `https://docs.xquik.com/mcp` for public docs search.
+For Codex CLI, export `XQUIK_API_KEY` and register the remote server.
+
+```sh
+export XQUIK_API_KEY="xq_your_api_key_here"
+codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
+```
+
+Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup.
+Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
 AI agents can also file bugs or feature requests through MCP or `client.support.tickets.create()` (`POST /api/v1/support/tickets`).
 
 ## Request & response types
@@ -211,7 +218,7 @@ Editors show each method, parameter, and field description from its docstring.
 
 ### Prepaid guest wallets (no account required)
 
-Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund USD 10 to USD 250 with no Xquik signup.
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) provide accountless access from USD 10 to USD 250 with no Xquik signup.
 They cover eligible public reads including `GET /x/tweets/search`, user timelines, followers, following, replies, threads, profiles, communities, lists, and trends.
 Each unique, delivered, filter-matching result costs USD 0.00015.
 Create a wallet only after the user confirms the amount, and send a cryptographically random UUID v4 `Idempotency-Key`.
@@ -239,6 +246,7 @@ const created = await bootstrapClient.guestWallets.create({
 
 // Store created.api_key and the Idempotency-Key securely. Give only created.checkout_url to the user.
 const guestClient = new XTwitterScraper({
+  apiKey: null,
   bearerToken: process.env['XQUIK_GUEST_API_KEY'],
 });
 
