@@ -91,7 +91,7 @@ Pi loads 3 packaged Skills.
 
 Import the typed SDK from the same npm package.
 
-## Common X (Twitter) API tasks
+## Common Twitter & X tasks with the X (Twitter) API
 
 | Task                                 | REST route                                    | Usage                                     |
 | ------------------------------------ | --------------------------------------------- | ----------------------------------------- |
@@ -489,7 +489,7 @@ Request another runtime in a GitHub issue.
 ### Do I need an X (Twitter) developer account?
 
 No. Public reads need only an Xquik API key.
-Private reads & X (Twitter) account actions need a connected account.
+X account actions like posting & bookmarking need a connected X account.
 
 ### Is this the official X API?
 
