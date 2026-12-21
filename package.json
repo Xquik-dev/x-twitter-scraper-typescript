@@ -1,7 +1,7 @@
 {
   "name": "x-twitter-scraper",
   "version": "0.22.0",
-  "description": "X (Twitter) API TypeScript & JavaScript SDK by Xquik. Use this X (Twitter) data API & Twitter scraper in Node.js from $0.00015 per result for tweets, profiles & followers. Not affiliated with X Corp.",
+  "description": "Cheapest X (Twitter) API TypeScript & JavaScript SDK by Xquik. Scrape tweets, profiles & followers in Node.js and Bun from $0.00015 per result. X (Twitter) data API & TwitterAPI.io alternative. Not affiliated with X Corp.",
   "author": "Xquik <support@xquik.com>",
   "types": "dist/index.d.ts",
   "typesVersions": {
@@ -28,11 +28,16 @@
     "twitter-scraper",
     "tweet-scraper",
     "scrape-twitter",
+    "scrape-tweets",
     "twitter-api-alternative",
     "x-api-alternative",
+    "twitterapi-io-alternative",
+    "twitterapi-io",
     "twitter-data-api",
     "x-data-api",
     "twitter-sdk",
+    "x-api-sdk",
+    "twitter-api-v2",
     "twitter-api-typescript",
     "twitter-api-javascript",
     "twitter-api-node",
@@ -44,11 +49,18 @@
     "twitter-search",
     "follower-export",
     "webhooks",
+    "twitter-webhook",
     "twitter-automation",
+    "x-api-pricing",
     "pay-per-use",
     "guest-wallets",
     "mpp",
-    "mcp"
+    "http-402",
+    "mcp",
+    "twitter-mcp",
+    "x-mcp",
+    "bun",
+    "deno"
   ],
   "pi": {
     "skills": [
