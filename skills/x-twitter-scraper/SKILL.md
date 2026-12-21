@@ -9,9 +9,9 @@ metadata:
   homepage: https://docs.xquik.com
 ---
 
-# Xquik developer integration
+# Xquik Developer Integration
 
-Xquik provides structured X data through REST, MCP, SDKs, webhooks, and exports.
+Xquik provides structured X (Twitter) data through REST, MCP, SDKs, webhooks, and exports.
 
 > Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
 
@@ -29,10 +29,14 @@ Use `xquik-account-automation` for private reads or account changes.
 ## Sources of truth
 
 - The docs are at `https://docs.xquik.com`.
+- The product index for AI agents is at `https://xquik.com/llms.txt`.
+- The documentation index is at `https://docs.xquik.com/llms.txt`.
 - The API overview is at `https://docs.xquik.com/api-reference/overview`.
 - The OpenAPI contract is at `https://xquik.com/openapi.json`.
 - The MCP guide is at `https://docs.xquik.com/mcp/overview`.
 - The billing guide is at `https://docs.xquik.com/guides/billing`.
+- The guest wallets guide is at `https://docs.xquik.com/guides/guest-wallets`.
+- The MPP quickstart is at `https://docs.xquik.com/mpp/quickstart`.
 - The rate limit guide is at `https://docs.xquik.com/guides/rate-limits`.
 
 Check current sources before quoting limits or constructing unfamiliar requests.
@@ -82,6 +86,7 @@ Read [MCP setup](references/mcp-setup.md) and [MCP tools](references/mcp-tools.m
 8. Return the next integration or recovery step.
 
 Use `x-api-key` authentication for REST.
+Sign up at `https://dashboard.xquik.com/en/signup`.
 Create API keys at `https://dashboard.xquik.com/en/api-keys`.
 Read keys from an approved secret store.
 Never print, persist, or place keys in URLs.

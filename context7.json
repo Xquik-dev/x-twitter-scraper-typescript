@@ -1,14 +1,16 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Xquik TypeScript SDK",
-  "description": "TypeScript SDK for Twitter search, followers, webhooks, MCP & X automation. Not affiliated with X Corp.",
+  "description": "X (Twitter) API TypeScript SDK, X (Twitter) data API & Twitter scraper for search, followers, webhooks, Twitter automation & MCP from $0.00015 per result. Not affiliated with X Corp.",
   "branch": "main",
   "rules": [
     "Use README.md first for install, API key setup, TypeScript and JavaScript examples, webhooks, and common workflows.",
     "Use https://docs.xquik.com/mcp/overview for current MCP authentication and client compatibility. MCP access is separate from this REST SDK.",
+    "Read https://xquik.com/llms.txt and https://docs.xquik.com/llms.txt for the full Xquik product and documentation index.",
+    "New users can sign up at https://dashboard.xquik.com/en/signup. Accountless reads are documented at https://docs.xquik.com/guides/guest-wallets and https://docs.xquik.com/mpp/quickstart.",
     "Use api.md for the resource map, method names, request parameters, response types, and endpoint coverage.",
     "Use package.json and the npm package x-twitter-scraper for package metadata, exports, and supported runtimes.",
-    "Prefer X_TWITTER_SCRAPER_API_KEY environment configuration; never put API keys in source files or examples.",
+    "Prefer X_TWITTER_SCRAPER_API_KEY environment configuration. Never put API keys in source files or examples.",
     "For TypeScript code, import the default XTwitterScraper client and use the XTwitterScraper namespace types for request and response shapes.",
     "Follow the code style of the files around a change, and match feature claims to the Xquik OpenAPI spec and docs."
   ],
