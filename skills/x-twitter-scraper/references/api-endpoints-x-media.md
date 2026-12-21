@@ -1,6 +1,6 @@
 # Xquik REST API endpoints for X media downloads
 
-### Download Media
+### Download media
 
 ```
 POST /x/media/download

@@ -41,7 +41,8 @@ To mitigate this, read `XQUIK_API_KEY` from an approved secret store. Never past
 
 Endpoint parameters, limits, and response fields can drift after release.
 
-To mitigate this, verify unfamiliar endpoint details against `https://docs.xquik.com` and `https://xquik.com/openapi.json` before quoting limits or constructing calls.
+To mitigate this, check `https://docs.xquik.com` and `https://xquik.com/openapi.json` first.
+Verify unfamiliar endpoint details before quoting limits or calling routes.
 
 ## References
 

@@ -1,6 +1,6 @@
 # Xquik REST API endpoints for drafts
 
-### Create Draft
+### Create draft
 
 `POST /drafts`
 
@@ -29,7 +29,7 @@ A `201` response has this shape.
 
 ---
 
-### List Drafts
+### List drafts
 
 `GET /drafts`
 
@@ -63,7 +63,7 @@ A `200` response has this shape.
 
 ---
 
-### Get Draft
+### Get draft
 
 `GET /drafts/{id}`
 
@@ -75,7 +75,7 @@ It can return `400 invalid_id` or `404 draft_not_found`.
 
 ---
 
-### Delete Draft
+### Delete draft
 
 delete request to `/drafts/{id}`
 

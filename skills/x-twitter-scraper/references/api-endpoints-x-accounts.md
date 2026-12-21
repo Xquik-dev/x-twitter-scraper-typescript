@@ -1,10 +1,12 @@
 # Xquik REST API endpoints for connected X accounts
 
-Manage connected X accounts for confirmation-gated write actions.
+Manage connected X accounts for confirmation-gated write actions and private reads.
 
-**Connecting or re-authenticating an X account is done by the user in the Xquik dashboard**, not via this skill. The skill never handles X login material. The agent should direct the user to the dashboard account page when a new account needs to be connected or an existing session needs to be refreshed.
+**Users connect or reauthenticate X accounts at [dashboard.xquik.com/en/x-accounts](https://dashboard.xquik.com/en/x-accounts).**
+This skill never handles X login material.
+Direct the user to [dashboard.xquik.com/en/x-accounts](https://dashboard.xquik.com/en/x-accounts) to connect or refresh an account.
 
-The OpenAPI surface includes these dashboard-owned account connection routes.
+The OpenAPI spec includes these dashboard-owned account connection routes.
 
 ```
 POST /x/accounts
@@ -13,9 +15,10 @@ POST /x/accounts/{id}/reauth
 POST /x/accounts/bulk-retry
 ```
 
-Do not call these from this skill. They are listed here only so the skill docs match the public API surface and keep the dashboard-only boundary explicit.
+Do not call these routes from this skill.
+They appear here so the docs match the OpenAPI spec and dashboard boundary.
 
-### List X Accounts
+### List X accounts
 
 ```
 GET /x/accounts
@@ -23,7 +26,7 @@ GET /x/accounts
 
 Returns all connected X accounts. The response is `{ accounts: [{ id, username, displayName, isActive, createdAt }] }`.
 
-### Get X Account
+### Get X account
 
 ```
 GET /x/accounts/{id}
@@ -31,7 +34,7 @@ GET /x/accounts/{id}
 
 Returns `{ id, username, displayName, isActive, createdAt }`.
 
-### Disconnect X Account
+### Disconnect X account
 
 ```
 delete request to `/x/accounts/{id}`
