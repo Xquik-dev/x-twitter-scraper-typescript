@@ -1,6 +1,6 @@
 ---
 name: xquik-account-automation
-description: Operate connected X (Twitter) accounts through Xquik. Use for approved private reads, posting, replying, deleting, liking, reposting, following, direct messages, media, profile changes, community actions, drafts, monitors, and webhooks. Create isolated test resources before testing destructive actions. Never collect X login secrets. Not affiliated with X Corp.
+description: Operate connected X (Twitter) accounts through Xquik. Use for approved posting, replying, deleting, liking, reposting, following, direct messages, media, profile changes, community actions, drafts, monitors, and webhooks. Create isolated test resources before testing destructive actions. Never collect X login secrets. Not affiliated with X Corp.
 license: MIT
 compatibility: Requires internet access, an approved Xquik credential, and a connected X account.
 metadata:
@@ -8,13 +8,15 @@ metadata:
   homepage: https://docs.xquik.com
 ---
 
-# Xquik Account Automation
+# Xquik account automation
 
-Use this Skill for connected X (Twitter) account reads and actions.
+Use this Skill for connected X (Twitter) account posting and write actions.
+Public reads and search run on Xquik's own infrastructure without a connected X account.
+
+> Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
 
 ## Supported work
 
-- Read DMs, bookmarks, notifications, and home timelines.
 - Create, reply to, or delete tweets.
 - Like, unlike, repost, unrepost, follow, or unfollow.
 - Send direct messages.
@@ -40,7 +42,7 @@ Do not hardcode request sizes, tool routing, or account choices.
 1. Identify the exact account, target, payload, and intended effect.
 2. Use MCP `search` or OpenAPI to inspect the current operation.
 3. Read the current account state when it affects safety.
-4. Show the exact private read or account change.
+4. Show the exact write action or account change.
 5. Obtain explicit user approval.
 6. Use MCP `execute` or the matching REST operation once.
 7. Poll asynchronous status URLs when supplied.
@@ -89,5 +91,4 @@ Keep tool calls, approvals, and account actions outside the boundary.
 ## Output
 
 Return the account, operation, target, resulting state, and status URL.
-For private reads, return only the requested fields.
 For failures, return the safe recovery step without claiming success.

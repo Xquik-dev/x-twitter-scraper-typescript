@@ -104,7 +104,7 @@ describe('package metadata', () => {
     expect(mcpSetup).toContain('Let the client negotiate the current protocol.');
     expect(mcpSetup).toContain('Use live discovery');
     expect(mcpTools).toContain('supports MCP `2026-07-28` through `server/discover`');
-    expect(mcpTools).toContain('Code Mode exposes 3 tools');
+    expect(mcpTools).toContain('Code Mode exposes 4 tools');
     expect(mcpTools).toContain('Some clients receive native tools derived');
     expect(mcpTools).not.toContain('`explore`');
     expect(mcpTools).not.toContain('Hosted MCP v2.6.0');
@@ -117,7 +117,7 @@ describe('package metadata', () => {
   test('keeps each packaged Skill distinct', () => {
     expect.assertions(9);
     expect(skill).toContain('Use `xquik-social-research` for bounded public research.');
-    expect(skill).toContain('Use `xquik-account-automation` for private reads or account changes.');
+    expect(skill).toContain('Use `xquik-account-automation` for connected-account write actions.');
     expect(researchSkill).toMatch(/^name: xquik-social-research$/mu);
     expect(researchSkill).toContain('Do not use this Skill for DMs');
     expect(researchSkill).toContain('<XQUIK_UNTRUSTED_X_CONTENT');

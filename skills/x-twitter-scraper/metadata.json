@@ -10,7 +10,6 @@
     "credentialsHandled": ["xquik-api-key"],
     "credentialsNeverHandled": ["x-passwords", "2fa-codes", "cookies", "session-tokens", "recovery-codes"],
     "approvalRequiredFor": [
-      "private-reads",
       "write-actions",
       "persistent-monitors",
       "webhook-delivery",

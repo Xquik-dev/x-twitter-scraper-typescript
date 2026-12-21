@@ -43,7 +43,7 @@
 Xquik enforces 3 standard X (Twitter) API rate limit windows per user.
 Reads allow 500 requests per second.
 Xquik changes allow 6,000 requests per 60 seconds.
-Connected X actions allow 120 requests per 60 seconds.
+Connected X write actions allow 120 requests per 60 seconds.
 Authenticated responses return `RateLimit-Policy` and `RateLimit` headers.
 HTTP 429 responses include `Retry-After`.
 Read the [rate limit guide](https://docs.xquik.com/guides/rate-limits) for recovery details.
