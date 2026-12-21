@@ -32,8 +32,8 @@ npm install x-twitter-scraper
 
 ## Use the X (Twitter) API from JavaScript
 
-Create an Xquik X (Twitter) API key at [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys).
-Set `X_TWITTER_SCRAPER_API_KEY`, then run this tweet search.
+Create an API key at [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys).
+Set `X_TWITTER_SCRAPER_API_KEY` to that Xquik X (Twitter) API key, then run this tweet search.
 Use the same X (Twitter) API JavaScript and X (Twitter) API Node client.
 
 <!-- prettier-ignore -->
@@ -499,7 +499,7 @@ Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/e
 ### Is this the official X API?
 
 No. Xquik runs an independent X (Twitter) API alternative and REST API.
-This SDK calls that API, not the official X API.
+This SDK calls that API & tweet scraper, not the official X API.
 
 ### How does Xquik X (Twitter) API pricing work?
 
