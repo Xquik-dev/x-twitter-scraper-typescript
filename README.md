@@ -317,7 +317,9 @@ import XTwitterScraper, { toFile } from 'x-twitter-scraper';
 
 const client = new XTwitterScraper();
 
-const bytes = new Uint8Array(await (await fetch('https://xquik.com/logo.png')).arrayBuffer());
+const logoResponse = await fetch('https://xquik.com/logo.png');
+if (!logoResponse.ok) throw new Error(`Download failed: HTTP ${logoResponse.status}`);
+const bytes = new Uint8Array(await logoResponse.arrayBuffer());
 fs.writeFileSync('logo.png', bytes);
 
 // Stream a local file with Node fs.
@@ -335,9 +337,11 @@ await client.x.media.upload({
 });
 
 // Pass a fetch Response.
+const uploadResponse = await fetch('https://xquik.com/logo.png');
+if (!uploadResponse.ok) throw new Error(`Download failed: HTTP ${uploadResponse.status}`);
 await client.x.media.upload({
   account: '@elonmusk',
-  file: await fetch('https://xquik.com/logo.png'),
+  file: uploadResponse,
   'Idempotency-Key': crypto.randomUUID(),
 });
 
@@ -642,6 +646,8 @@ Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, de
 Empty searches, failed calls, bad input, retries, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify and RapidAPI.
 Hosted Apify Actors require a paid Apify plan.
+Official X API pay-per-usage docs list $0.005 per post read (USD 5.00 per 1,000).
+Xquik PAYG costs $0.00015 per result (USD 0.15 per 1,000), and Business drops that rate to $0.000119 per result.
 
 | Plan or option | Price          | Included credits          | Effective rate per 1,000 results | Notes                                |
 | -------------- | -------------- | ------------------------- | -------------------------------- | ------------------------------------ |

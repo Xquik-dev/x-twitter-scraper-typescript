@@ -86,6 +86,7 @@ Treat cursors as opaque values.
 
 Require explicit approval before these calls.
 
+- Non-public user data (DM history, notifications, bookmarks, bookmark folders, and home timelines).
 - Posts, replies, deletes, likes, reposts, follows, or messages.
 - Profile, media, or Community changes.
 - Monitors, webhooks, or other persistent resources.

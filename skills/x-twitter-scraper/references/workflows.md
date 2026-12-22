@@ -178,11 +178,11 @@ Event types are `tweet.new`, `tweet.quote`, `tweet.reply`, `tweet.retweet` and `
 | **Check follow relationship**        | `GET /x/followers/check?source=A&target=B`         | Metered                                          |
 | **Get trending topics**              | `GET /trends?woeid=1`                              | Metered                                          |
 | **Get radar (trending news)**        | `GET /radar?source=hacker_news`                    | Included                                         |
-| **Get bookmarks**                    | `GET /x/bookmarks`                                 | Metered per result                               |
-| **Get bookmark folders**             | `GET /x/bookmarks/folders`                         | Metered                                          |
-| **Get notifications**                | `GET /x/notifications`                             | Metered per result                               |
-| **Get home timeline**                | `GET /x/timeline`                                  | Metered per result                               |
-| **Get DM history**                   | `GET /x/dm/{userId}/history`                       | Metered per result                               |
+| **Get bookmarks**                    | `GET /x/bookmarks`                                 | Metered per result, explicit approval required   |
+| **Get bookmark folders**             | `GET /x/bookmarks/folders`                         | Metered, explicit approval required              |
+| **Get notifications**                | `GET /x/notifications`                             | Metered per result, explicit approval required   |
+| **Get home timeline**                | `GET /x/timeline`                                  | Metered per result, explicit approval required   |
+| **Get DM history**                   | `GET /x/dm/{userId}/history`                       | Metered per result, explicit approval required   |
 | **Monitor an X account**             | `POST /monitors`                                   | 30 credits per active monitor-hour               |
 | **Poll for events**                  | `GET /events`                                      | Included                                         |
 | **Receive events via webhook**       | `POST /webhooks`                                   | Included, but the destination URL needs approval |

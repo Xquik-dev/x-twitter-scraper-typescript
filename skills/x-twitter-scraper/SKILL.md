@@ -84,7 +84,7 @@ Read [MCP setup](references/mcp-setup.md) and [MCP tools](references/mcp-tools.m
 2. Inspect the current OpenAPI operation.
 3. Validate targets, identifiers, bounds, cursors, and destinations.
 4. Estimate large or persistent work through its supported estimate operation.
-5. Require approval for connected-account write actions and persistent resources.
+5. Require approval for non-public user data (DMs, notifications, bookmarks, and home timelines), connected-account write actions, and persistent resources.
 6. Call the narrowest operation.
 7. Preserve IDs, cursors, partial results, and structured diagnostics.
 8. Return the next integration or recovery step.
