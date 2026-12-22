@@ -136,6 +136,8 @@ import {
   type WebhookListDeliveriesResponse,
   type WebhookListParams,
   type WebhookListResponse,
+  type WebhookReplayParams,
+  type WebhookReplayResponse,
   type WebhookResumeResponse,
   type WebhookTestResponse,
   type WebhookUpdateParams,
@@ -1120,6 +1122,7 @@ export declare namespace XTwitterScraper {
     type WebhookCreateTelegramLinkResponse as WebhookCreateTelegramLinkResponse,
     type WebhookDeactivateResponse as WebhookDeactivateResponse,
     type WebhookListDeliveriesResponse as WebhookListDeliveriesResponse,
+    type WebhookReplayResponse as WebhookReplayResponse,
     type WebhookResumeResponse as WebhookResumeResponse,
     type WebhookTestResponse as WebhookTestResponse,
     type WebhookCreateParams as WebhookCreateParams,
@@ -1127,6 +1130,7 @@ export declare namespace XTwitterScraper {
     type WebhookListParams as WebhookListParams,
     type WebhookCreateTelegramLinkParams as WebhookCreateTelegramLinkParams,
     type WebhookListDeliveriesParams as WebhookListDeliveriesParams,
+    type WebhookReplayParams as WebhookReplayParams,
   };
 
   export {

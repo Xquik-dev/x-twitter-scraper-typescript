@@ -232,8 +232,9 @@ export interface Community {
   join_policy?: string;
 
   /**
-   * The members X previews beside the member count. A keyword or topic result gives
-   * each member's ID & picture only.
+   * The members X previews beside the member count. Community details & a keyword
+   * result give each member's ID, username & picture. A topic result gives the ID &
+   * picture only.
    */
   membersFacepile?: Array<UserProfile | Community.CommunityMemberPreview>;
 
@@ -362,7 +363,8 @@ export declare namespace Community {
   }
 
   /**
-   * A member X previews by ID & profile picture only.
+   * A member X previews by ID, username & profile picture. The username is absent
+   * when X sends none.
    */
   export interface CommunityMemberPreview {
     /**
@@ -379,6 +381,11 @@ export declare namespace Community {
      * The member's profile picture at full size
      */
     profilePictureOriginal?: string;
+
+    /**
+     * X username of the member
+     */
+    username?: string;
   }
 
   /**

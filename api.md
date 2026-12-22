@@ -254,6 +254,7 @@ Types
 - <code><a href="./src/resources/webhooks.ts">WebhookCreateTelegramLinkResponse</a></code>
 - <code><a href="./src/resources/webhooks.ts">WebhookDeactivateResponse</a></code>
 - <code><a href="./src/resources/webhooks.ts">WebhookListDeliveriesResponse</a></code>
+- <code><a href="./src/resources/webhooks.ts">WebhookReplayResponse</a></code>
 - <code><a href="./src/resources/webhooks.ts">WebhookResumeResponse</a></code>
 - <code><a href="./src/resources/webhooks.ts">WebhookTestResponse</a></code>
 
@@ -265,6 +266,7 @@ Methods
 - <code title="post /webhooks/telegram">client.webhooks.<a href="./src/resources/webhooks.ts">createTelegramLink</a>({ ...params }) -> WebhookCreateTelegramLinkResponse</code>
 - <code title="delete /webhooks/{id}">client.webhooks.<a href="./src/resources/webhooks.ts">deactivate</a>(id) -> WebhookDeactivateResponse</code>
 - <code title="get /webhooks/{id}/deliveries">client.webhooks.<a href="./src/resources/webhooks.ts">listDeliveries</a>(id, { ...params }) -> WebhookListDeliveriesResponse</code>
+- <code title="post /webhooks/{id}/replay">client.webhooks.<a href="./src/resources/webhooks.ts">replay</a>(id, { ...params }) -> WebhookReplayResponse</code>
 - <code title="post /webhooks/{id}/resume">client.webhooks.<a href="./src/resources/webhooks.ts">resume</a>(id) -> WebhookResumeResponse</code>
 - <code title="post /webhooks/{id}/test">client.webhooks.<a href="./src/resources/webhooks.ts">test</a>(id) -> WebhookTestResponse</code>
 

@@ -123,6 +123,7 @@ export {
   type WebhookCreateTelegramLinkResponse,
   type WebhookDeactivateResponse,
   type WebhookListDeliveriesResponse,
+  type WebhookReplayResponse,
   type WebhookResumeResponse,
   type WebhookTestResponse,
   type WebhookCreateParams,
@@ -130,6 +131,7 @@ export {
   type WebhookListParams,
   type WebhookCreateTelegramLinkParams,
   type WebhookListDeliveriesParams,
+  type WebhookReplayParams,
 } from './webhooks';
 export {
   X,
