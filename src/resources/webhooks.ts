@@ -110,6 +110,31 @@ export class Webhooks extends APIResource {
   }
 
   /**
+   * Replay events for an active signed HTTPS webhook. Choose a window within the
+   * last 30 days. Xquik matches the original `occurredAt` time, including `from` and
+   * excluding `to`. Choose `exhausted` for deliveries that ended without success.
+   * Choose `delivered` for accepted deliveries or `all` for both. Omit `eventTypes`
+   * to include every type. Pending deliveries and scheduled retries stay unchanged.
+   * Replays use the same delivery ID and restart its attempt count. Xquik sends them
+   * oldest first at the usual rate. The signed body includes `replay: true` and the
+   * original `occurredAt`, even on retries. Check this marker before repeating an
+   * action. Replay does not extend the event's 30 days.
+   *
+   * @example
+   * ```ts
+   * const response = await client.webhooks.replay('id', {
+   *   from: '2026-12-10T09:00:00Z',
+   *   status: 'exhausted',
+   *   to: '2026-12-10T10:00:00Z',
+   *   eventTypes: ['tweet.new'],
+   * });
+   * ```
+   */
+  replay(id: string, body: WebhookReplayParams, options?: RequestOptions): APIPromise<WebhookReplayResponse> {
+    return this._client.post(path`/webhooks/${id}/replay`, { body, ...options });
+  }
+
+  /**
    * Tests the endpoint before resuming a manually paused webhook.
    *
    * @example
@@ -248,6 +273,13 @@ export interface WebhookListDeliveriesResponse {
   nextCursor?: string;
 }
 
+/**
+ * Number of deliveries queued for replay
+ */
+export interface WebhookReplayResponse {
+  queued: number;
+}
+
 export interface WebhookResumeResponse {
   statusCode: number;
 
@@ -327,6 +359,22 @@ export interface WebhookListDeliveriesParams {
   limit?: number;
 }
 
+/**
+ * Original event times, delivery status and optional event types to replay.
+ */
+export interface WebhookReplayParams {
+  from: string;
+
+  status: 'exhausted' | 'delivered' | 'all';
+
+  to: string;
+
+  /**
+   * Event types to deliver, from account, keyword & post monitors.
+   */
+  eventTypes?: Array<Shared.EventType | PostsAPI.PostEventType>;
+}
+
 export declare namespace Webhooks {
   export {
     type Delivery as Delivery,
@@ -336,6 +384,7 @@ export declare namespace Webhooks {
     type WebhookCreateTelegramLinkResponse as WebhookCreateTelegramLinkResponse,
     type WebhookDeactivateResponse as WebhookDeactivateResponse,
     type WebhookListDeliveriesResponse as WebhookListDeliveriesResponse,
+    type WebhookReplayResponse as WebhookReplayResponse,
     type WebhookResumeResponse as WebhookResumeResponse,
     type WebhookTestResponse as WebhookTestResponse,
     type WebhookCreateParams as WebhookCreateParams,
@@ -343,5 +392,6 @@ export declare namespace Webhooks {
     type WebhookListParams as WebhookListParams,
     type WebhookCreateTelegramLinkParams as WebhookCreateTelegramLinkParams,
     type WebhookListDeliveriesParams as WebhookListDeliveriesParams,
+    type WebhookReplayParams as WebhookReplayParams,
   };
 }

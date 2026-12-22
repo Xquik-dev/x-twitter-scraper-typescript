@@ -112,6 +112,30 @@ describe('resource webhooks', () => {
     ).rejects.toThrow(XTwitterScraper.NotFoundError);
   });
 
+  test('replay: only required params', async () => {
+    const responsePromise = client.webhooks.replay('id', {
+      from: '2026-12-10T09:00:00Z',
+      status: 'exhausted',
+      to: '2026-12-10T10:00:00Z',
+    });
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('replay: required and optional params', async () => {
+    await client.webhooks.replay('id', {
+      from: '2026-12-10T09:00:00Z',
+      status: 'exhausted',
+      to: '2026-12-10T10:00:00Z',
+      eventTypes: ['tweet.new'],
+    });
+  });
+
   test('resume', async () => {
     const responsePromise = client.webhooks.resume('id');
     const rawResponse = await responsePromise.asResponse();

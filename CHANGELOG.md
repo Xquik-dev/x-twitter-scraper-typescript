@@ -9,6 +9,11 @@
 - Account connection challenges expose `challengeId`. A failed attempt can return `retryAfterMs`.
 - Error bodies include parameter and permission details, skipped post entries and four more error codes. Structured errors can carry `reason` and `next_step`.
 - HTTP and stream logs now keep only named metadata. Header values stay only for standard headers such as `content-type` and `x-request-id`. Other header values, query values, and redirect paths appear as `***`. The logger omits bodies, custom fetch options, error messages, and raw stream messages.
+- `client.webhooks.replay` replays deliveries for an active signed HTTPS webhook within a 30-day `from` and `to` window. Pass `status` as `'exhausted'`, `'delivered'`, or `'all'`, with optional `eventTypes`, in `WebhookReplayParams`. The method returns `WebhookReplayResponse` with the `queued` count.
+- `client.compose.create` adds the `generate`, `reply`, `quote`, `humanize`, `thread`, and `hooks` steps. `ComposeCreateParams` adds `generate`, `candidateCount`, `count`, `targetText`, and `tweetId`. `ComposeCreateResponse` adds `ComposeWritingResult` and `ComposeGenerationResult` with verified drafts, detector scores, `voiceGate` results, and `creditsCharged`.
+- `client.x.tweets.list` adds optional `failed_ids` and `unprocessed_ids` to `TweetListResponse`. `failed_ids` lists posts that failed to load, and `unprocessed_ids` lists posts skipped when credits ran out. Neither costs credits.
+- `Community.CommunityMemberPreview` adds optional `username` on community member previews when X returns it.
+- **Breaking type change.** `ComposeCreateResponse` now has 5 result variants, and `ComposeWritingResult` has no `nextStep`. Callers that read `response.nextStep` without narrowing the result type stop compiling. Narrow the response first, for example with `'nextStep' in response` or `'step' in response`. Exhaustive checks on `ComposeCreateParams['step']` must also handle `generate`, `reply`, `quote`, `humanize`, `thread`, and `hooks`.
 
 ## 0.22.0 (2026-11-24)
 

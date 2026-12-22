@@ -857,6 +857,12 @@ export interface TweetRetrieveResponse {
 
 export interface TweetListResponse extends Shared.PaginatedTweets {
   /**
+   * Requested post IDs that failed to load, in request order. They cost nothing.
+   * Retry them. Absent when every post loaded.
+   */
+  failed_ids?: Array<string>;
+
+  /**
    * What to do next. Only a page with more pages has it, and a final page leaves
    * it out.
    */
@@ -867,6 +873,13 @@ export interface TweetListResponse extends Shared.PaginatedTweets {
    * post.
    */
   skipped?: Array<TweetListResponse.Skipped>;
+
+  /**
+   * Requested post IDs skipped because your credits ran out, in request order. They
+   * cost nothing. Retry them after adding credits. Absent when your credits covered
+   * every post.
+   */
+  unprocessed_ids?: Array<string>;
 }
 
 export declare namespace TweetListResponse {

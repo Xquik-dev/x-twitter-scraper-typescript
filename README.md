@@ -164,6 +164,7 @@ Import the typed SDK from the same npm package.
 | Export large X datasets              | `POST /extractions`                           | Poll status, then download CSV, JSON, or XLSX files.         |
 | Download or upload X (Twitter) media | `/x/media/*`                                  | Pass `'Idempotency-Key'` on uploads for a connected account. |
 | Monitor X (Twitter) accounts         | `POST /monitors`                              | Deliver events through HMAC webhooks or SSE streams.         |
+| Replay X (Twitter) webhook events    | `POST /webhooks/{id}/replay`                  | Call `client.webhooks.replay()` for a 30-day event window.   |
 | Run Twitter giveaway draws           | `POST /draws`                                 | Confirm the tweet & entry rules.                             |
 | Post or reply                        | `POST /x/tweets`                              | Requires a connected X account and `'Idempotency-Key'`.      |
 | Send a direct message                | `POST /x/dm/{userId}`                         | Requires a connected X account and `'Idempotency-Key'`.      |
@@ -306,6 +307,7 @@ for await (const event of stream) {
 
 Pass `{ 'Last-Event-ID': '42' }` to resume after event 42.
 Break out of the loop or call `stream.controller.abort()` to close the stream.
+To replay past deliveries for an active signed HTTPS webhook from the last 30 days, call `client.webhooks.replay(id, { from, to, status })`.
 
 ## File uploads
 

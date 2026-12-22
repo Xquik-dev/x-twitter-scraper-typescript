@@ -11,8 +11,17 @@ import type { RequestOptions } from '../internal/request-options';
  */
 export class Compose extends APIResource {
   /**
-   * Uses xai-org/x-algorithm facts to compose and refine text. Score checks text. It
-   * never predicts reach or engagement.
+   * Uses xai-org/x-algorithm facts to compose and refine text. The score step checks
+   * text. It never predicts reach or engagement. Use reply or quote with targetText
+   * or a saved tweetId. Compose checks your gallery & monitor events first and never
+   * fetches from X. Use humanize to rewrite a draft. Use thread for 2 to 7 posts or
+   * hooks for 3 to 5 openings. Set generate to true on compose or refine to request
+   * drafts. Otherwise they return free guidance. Each post must pass the voice
+   * check. It must also score at least 55 of 100 on all 3 detectors & combined.
+   * Compose, generate & refine drop failing drafts and return the rest. Reply,
+   * quote, humanize, thread and hooks return every post or none. A request costs 1
+   * credit if you receive any drafts. If no draft passes or the service fails,
+   * drafts is empty & free.
    *
    * @example
    * ```ts
@@ -30,12 +39,18 @@ export class Compose extends APIResource {
 }
 
 /**
- * Rules, questions, and research guidance for drafting a post.
+ * Generation returns generated, drafts and creditsCharged. Each draft has text,
+ * rank, humanScore and a passing voiceGate verdict with no violations. Combined
+ * humanScore & all 3 model scores must reach 55 of 100. The request costs 1 credit
+ * if you receive any drafts. If the detector fails or no draft qualifies,
+ * generated is false. Drafts stays empty and you pay nothing.
  */
 export type ComposeCreateResponse =
   | ComposeCreateResponse.ComposePrepareResult
   | ComposeCreateResponse.ComposeRefineResult
-  | ComposeCreateResponse.ComposeScoreResult;
+  | ComposeCreateResponse.ComposeScoreResult
+  | ComposeCreateResponse.ComposeWritingResult
+  | ComposeCreateResponse.ComposeGenerationResult;
 
 export declare namespace ComposeCreateResponse {
   /**
@@ -252,22 +267,128 @@ export declare namespace ComposeCreateResponse {
       suggestion?: string;
     }
   }
+
+  /**
+   * Drafts and credit cost for the requested writing step.
+   */
+  export interface ComposeWritingResult {
+    creditsCharged: number;
+
+    /**
+     * Verified posts in reading order. An empty list costs nothing.
+     */
+    drafts: Array<ComposeVerifiedDraft>;
+
+    generated: boolean;
+
+    step: 'reply' | 'quote' | 'humanize' | 'thread' | 'hooks';
+
+    /**
+     * Scores before the rewrite, for the humanize step.
+     */
+    before?: ComposeOriginalScores;
+
+    fallbackReason?:
+      | 'unconfigured'
+      | 'inference_unavailable'
+      | 'detector_unavailable'
+      | 'voice_gate_unavailable'
+      | 'all_candidates_rejected';
+  }
+
+  /**
+   * Verified compose, generate or refine drafts with ranking details. Drafts that
+   * fail a check are left out. The request costs 1 credit if you receive any drafts.
+   * If every draft fails, drafts is empty and you pay nothing.
+   */
+  export interface ComposeGenerationResult {
+    creditsCharged: number;
+
+    drafts: Array<ComposeVerifiedDraft>;
+
+    generated: boolean;
+
+    nextStep: string;
+
+    fallbackReason?: string;
+  }
+
+  /**
+   * A draft that passed the voice check and all three detectors.
+   */
+  export interface ComposeVerifiedDraft {
+    /**
+     * Each detector gives a score out of 100.
+     */
+    detectorScores: ComposeDetectorScores;
+
+    /**
+     * Combined score for the verified draft, from 55 to 100.
+     */
+    humanScore: number;
+
+    text: string;
+
+    voiceGate: ComposeVerifiedDraft.VoiceGate;
+  }
+
+  export namespace ComposeVerifiedDraft {
+    export interface VoiceGate {
+      passed: true;
+
+      score: number;
+    }
+  }
+
+  /**
+   * Scores before the rewrite, for the humanize step.
+   */
+  export interface ComposeOriginalScores {
+    /**
+     * Each detector gives a score out of 100.
+     */
+    detectorScores: ComposeDetectorScores;
+
+    /**
+     * Combined detector score out of 100.
+     */
+    humanScore: number;
+  }
+
+  /**
+   * Each detector gives a score out of 100.
+   */
+  export interface ComposeDetectorScores {
+    deberta: number;
+
+    modernbert: number;
+
+    roberta: number;
+  }
 }
 
 /**
- * Inputs for preparing source-backed post guidance.
+ * Plan a post or generate drafts from a topic.
  */
 export type ComposeCreateParams =
   | ComposeCreateParams.ComposePrepareRequest
   | ComposeCreateParams.ComposeRefineRequest
-  | ComposeCreateParams.ComposeScoreRequest;
+  | ComposeCreateParams.ComposeScoreRequest
+  | ComposeCreateParams.ComposeTargetTextRequest
+  | ComposeCreateParams.ComposeTargetIdRequest
+  | ComposeCreateParams.ComposeHumanizeRequest
+  | ComposeCreateParams.ComposeThreadRequest
+  | ComposeCreateParams.ComposeHooksRequest;
 
 export declare namespace ComposeCreateParams {
   /**
-   * Inputs for preparing source-backed post guidance.
+   * Plan a post or generate drafts from a topic.
    */
   export interface ComposePrepareRequest {
-    step: 'compose';
+    /**
+     * Use compose for guidance or generate to always request drafts.
+     */
+    step: 'compose' | 'generate';
 
     /**
      * Subject for the post.
@@ -275,7 +396,19 @@ export declare namespace ComposeCreateParams {
     topic: string;
 
     /**
-     * User goal used for one follow-up question.
+     * Maximum number of drafts to return. You may receive fewer, since drafts that
+     * fail a check are left out.
+     */
+    candidateCount?: number;
+
+    /**
+     * Set to true with compose to request drafts. The generate step always requests
+     * drafts. Costs 1 credit if any draft passes, or 0 if all fail.
+     */
+    generate?: boolean;
+
+    /**
+     * User goal used for 1 follow-up question.
      */
     goal?: 'engagement' | 'followers' | 'authority' | 'conversation';
 
@@ -319,6 +452,18 @@ export declare namespace ComposeCreateParams {
     callToAction?: string;
 
     /**
+     * Maximum number of drafts to return when you generate a revision. You receive
+     * only the drafts that pass every check.
+     */
+    candidateCount?: number;
+
+    /**
+     * Set to true to generate drafts from the revised plan. Leave it false for free
+     * guidance.
+     */
+    generate?: boolean;
+
+    /**
      * Planned media type.
      */
     mediaType?: 'photo' | 'video' | 'none';
@@ -348,6 +493,157 @@ export declare namespace ComposeCreateParams {
     hasMedia?: boolean;
 
     [k: string]: unknown;
+  }
+
+  /**
+   * Draft a reply or quote from the text of a post.
+   */
+  export interface ComposeTargetTextRequest {
+    step: 'reply' | 'quote';
+
+    /**
+     * Text of the post to answer or quote. Omit tweetId.
+     */
+    targetText: string;
+
+    /**
+     * Add facts or a language note like "Write in Spanish". By default, the reply or
+     * quote uses the post's language.
+     */
+    additionalContext?: string;
+
+    /**
+     * Writing style saved to your account.
+     */
+    styleUsername?: string;
+
+    /**
+     * Requested tone.
+     */
+    tone?: string;
+  }
+
+  /**
+   * Reply to or quote a post from your gallery or monitor events.
+   */
+  export interface ComposeTargetIdRequest {
+    step: 'reply' | 'quote';
+
+    /**
+     * ID of a post in your gallery or monitor events. Omit targetText. For other
+     * posts, send only the text in targetText.
+     */
+    tweetId: string;
+
+    /**
+     * Add context or a language note like "Write in Spanish". By default, the reply or
+     * quote uses the saved post's language.
+     */
+    additionalContext?: string;
+
+    /**
+     * Username whose saved style guides your response.
+     */
+    styleUsername?: string;
+
+    /**
+     * How the reply or quote should sound.
+     */
+    tone?: string;
+  }
+
+  /**
+   * Rewrite a draft and compare its scores before and after.
+   */
+  export interface ComposeHumanizeRequest {
+    /**
+     * Draft to rewrite without changing its facts.
+     */
+    draft: string;
+
+    step: 'humanize';
+
+    /**
+     * List details to keep or add a note like "Write in Spanish". By default, the
+     * rewrite keeps the original draft's language.
+     */
+    additionalContext?: string;
+
+    /**
+     * Username whose saved style guides the rewrite.
+     */
+    styleUsername?: string;
+
+    /**
+     * Tone to use for the revised draft.
+     */
+    tone?: string;
+  }
+
+  /**
+   * Turn a topic into a sequence of connected posts.
+   */
+  export interface ComposeThreadRequest {
+    step: 'thread';
+
+    /**
+     * Subject and facts for an ordered thread.
+     */
+    topic: string;
+
+    /**
+     * Add facts or a language note like "Write in Spanish". By default, every post
+     * uses the topic's language.
+     */
+    additionalContext?: string;
+
+    /**
+     * Number of posts in the thread. The default is 3.
+     */
+    count?: number;
+
+    /**
+     * Username whose saved style applies to the whole thread.
+     */
+    styleUsername?: string;
+
+    /**
+     * Tone to maintain across the posts.
+     */
+    tone?: string;
+  }
+
+  /**
+   * Write several opening lines for the same topic.
+   */
+  export interface ComposeHooksRequest {
+    step: 'hooks';
+
+    /**
+     * Topic, trend or post for distinct openings.
+     */
+    topic: string;
+
+    /**
+     * Add angles or a language note like "Write in Spanish". By default, every opening
+     * uses the topic's language.
+     */
+    additionalContext?: string;
+
+    /**
+     * Number of distinct openings. The default is 3.
+     */
+    count?: number;
+
+    /**
+     * Username whose saved style guides each opening.
+     */
+    styleUsername?: string;
+
+    /**
+     * Tone for the opening lines.
+     */
+    tone?: string;
   }
 }
 
