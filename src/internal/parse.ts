@@ -24,8 +24,6 @@ export async function defaultParseResponse(
   const { response, requestLogID, retryOfRequestLogID, startTime } = props;
   const body = await (async (): Promise<unknown> => {
     if (props.options.stream === true) {
-      loggerFor(client).debug('response', response.status, response.url, response.headers, response.body);
-
       return Stream.fromSSEResponse(response, props.controller, client);
     }
 
@@ -56,9 +54,7 @@ export async function defaultParseResponse(
     `[${requestLogID}] response parsed`,
     formatRequestDetails({
       retryOfRequestLogID,
-      url: response.url,
-      status: response.status,
-      body,
+      response,
       durationMs: Date.now() - startTime,
     }),
   );

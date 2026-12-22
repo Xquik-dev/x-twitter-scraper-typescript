@@ -8,6 +8,7 @@
 - Listed drafts include `updatedAt`. Detailed post events include the post ID, URL, author ID and username.
 - Account connection challenges expose `challengeId`. A failed attempt can return `retryAfterMs`.
 - Error bodies include parameter and permission details, skipped post entries and four more error codes. Structured errors can carry `reason` and `next_step`.
+- HTTP and stream logs now keep only named metadata. Header values stay only for standard headers such as `content-type` and `x-request-id`. Other header values, query values, and redirect paths appear as `***`. The logger omits bodies, custom fetch options, error messages, and raw stream messages.
 
 ## 0.22.0 (2026-11-24)
 

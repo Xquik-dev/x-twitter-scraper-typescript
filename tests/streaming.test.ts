@@ -159,7 +159,7 @@ describe('Stream', () => {
       client,
     );
     await expect(collect(stream)).rejects.toThrow(SyntaxError);
-    expect(errors).toHaveLength(2);
+    expect(errors).toEqual([['Could not parse a stream message of 10 characters as JSON']]);
   });
 
   test('cannot be iterated twice', async () => {

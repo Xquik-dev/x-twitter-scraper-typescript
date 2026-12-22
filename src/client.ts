@@ -185,6 +185,7 @@ import {
   type LogLevel,
   type Logger,
   formatRequestDetails,
+  formatURL,
   loggerFor,
   parseLogLevel,
 } from './internal/utils/log';
@@ -562,10 +563,7 @@ export class XTwitterScraper {
       `[${requestLogID}] sending request`,
       formatRequestDetails({
         retryOfRequestLogID,
-        method: options.method,
-        url,
-        options,
-        headers: req.headers,
+        request: { method: options.method, url, headers: req.headers, options },
       }),
     );
 
@@ -596,7 +594,7 @@ export class XTwitterScraper {
             retryOfRequestLogID,
             url,
             durationMs: headersTime - startTime,
-            message: response.message,
+            error: response,
           }),
         );
         return await this.retryRequest(options, retriesRemaining, retryOfRequestLogID ?? requestLogID);
@@ -610,7 +608,7 @@ export class XTwitterScraper {
           retryOfRequestLogID,
           url,
           durationMs: headersTime - startTime,
-          message: response.message,
+          error: response,
         }),
       );
       if (isTimeout) {
@@ -619,7 +617,7 @@ export class XTwitterScraper {
       throw new Errors.APIConnectionError({ cause: response });
     }
 
-    const responseInfo = `[${requestLogID}${retryLogStr}] ${String(req.method)} ${url} ${
+    const responseInfo = `[${requestLogID}${retryLogStr}] ${String(req.method)} ${formatURL(url)} ${
       response.ok ? 'succeeded' : 'failed'
     } with status ${String(response.status)} in ${String(headersTime - startTime)}ms`;
 
@@ -634,9 +632,7 @@ export class XTwitterScraper {
           `[${requestLogID}] response error (${retryMessage})`,
           formatRequestDetails({
             retryOfRequestLogID,
-            url: response.url,
-            status: response.status,
-            headers: response.headers,
+            response,
             durationMs: headersTime - startTime,
           }),
         );
@@ -660,10 +656,7 @@ export class XTwitterScraper {
         `[${requestLogID}] response error (${retryMessage})`,
         formatRequestDetails({
           retryOfRequestLogID,
-          url: response.url,
-          status: response.status,
-          headers: response.headers,
-          message: errMessage,
+          response,
           durationMs: Date.now() - startTime,
         }),
       );
@@ -677,9 +670,7 @@ export class XTwitterScraper {
       `[${requestLogID}] response start`,
       formatRequestDetails({
         retryOfRequestLogID,
-        url: response.url,
-        status: response.status,
-        headers: response.headers,
+        response,
         durationMs: headersTime - startTime,
       }),
     );
