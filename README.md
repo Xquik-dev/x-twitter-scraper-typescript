@@ -485,9 +485,9 @@ Log levels run from most to least verbose.
 - `'error'` shows only errors.
 - `'off'` disables all logging.
 
-The `'debug'` level logs every HTTP request and response with headers and bodies.
-It redacts some authentication headers.
-Request and response bodies may still show sensitive data.
+The `'debug'` level logs HTTP request and response metadata with method, status, duration, URL path, and query parameter names.
+Header values stay only for standard headers such as `content-type` and `x-request-id`. Other header values, query values, and redirect paths appear as `***`.
+Log output omits request bodies, response bodies, custom fetch options, error messages, and raw stream messages at every level.
 
 ### Custom logger
 
