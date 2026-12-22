@@ -18,6 +18,7 @@ export type { Logger, LogLevel } from './internal/utils/log';
 import { castToError, isAbortError } from './internal/errors';
 import type { APIResponseProps } from './internal/parse';
 import { getPlatformHeaders } from './internal/detect-platform';
+import { fetchWithRedirects } from './internal/redirects';
 import * as Shims from './internal/shims';
 import * as Opts from './internal/request-options';
 import { stringifyQuery } from './internal/utils/query';
@@ -709,7 +710,7 @@ export class XTwitterScraper {
     }
 
     try {
-      return await this.fetch.call(undefined, url, fetchOptions);
+      return await fetchWithRedirects(this.fetch, url, fetchOptions, !isReadableBody);
     } finally {
       clearTimeout(timeout);
     }
