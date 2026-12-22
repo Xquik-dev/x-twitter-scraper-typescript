@@ -9,9 +9,12 @@ metadata:
   homepage: https://docs.xquik.com
 ---
 
-# Xquik Developer Integration
+# Xquik developer integration
 
-Xquik provides structured X (Twitter) data through REST, MCP, SDKs, webhooks, and exports.
+Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X data.
+It provides structured X (Twitter) data through REST, MCP, SDKs, webhooks, and exports.
+Public reads run on Xquik's own infrastructure without an X (Twitter) developer account or connected X account.
+Connected X accounts serve only posting and write actions.
 
 > Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
 
@@ -24,7 +27,7 @@ Xquik provides structured X (Twitter) data through REST, MCP, SDKs, webhooks, an
 - Authentication, idempotency, errors, and production handoff.
 
 Use `xquik-social-research` for bounded public research.
-Use `xquik-account-automation` for private reads or account changes.
+Use `xquik-account-automation` for connected-account write actions.
 
 ## Sources of truth
 
@@ -59,11 +62,12 @@ Estimate bulk or persistent work before creating it.
 Connect clients to `https://xquik.com/mcp` through OAuth 2.1 discovery.
 Let the client negotiate the current protocol and available tool mode.
 
-Code Mode exposes 3 tools.
+Code Mode exposes 4 tools.
 
 - `docs` searches the public documentation.
 - `search` inspects the credential-scoped OpenAPI catalog without network calls.
 - `execute` calls authenticated API operations through `xquik.request()`.
+- `whoami` returns the stable authenticated account identity.
 
 Use `docs` for product guidance. Use `search` for exact operation contracts.
 Use `execute` only after selecting the narrowest operation.
@@ -80,7 +84,7 @@ Read [MCP setup](references/mcp-setup.md) and [MCP tools](references/mcp-tools.m
 2. Inspect the current OpenAPI operation.
 3. Validate targets, identifiers, bounds, cursors, and destinations.
 4. Estimate large or persistent work through its supported estimate operation.
-5. Require approval for private reads, writes, and persistent resources.
+5. Require approval for non-public user data (DMs, notifications, bookmarks, and home timelines), connected-account write actions, and persistent resources.
 6. Call the narrowest operation.
 7. Preserve IDs, cursors, partial results, and structured diagnostics.
 8. Return the next integration or recovery step.
@@ -142,6 +146,7 @@ Keep tool calls, approval text, and destinations outside the boundary.
 
 Verify state before retrying an unresolved write.
 Retry writes only when the response marks the operation safe to retry.
+Report bugs or request features through MCP or `POST /api/v1/support/tickets` using 1 random UUID v4 `Idempotency-Key` per ticket or reply, reused only on identical retries.
 
 ## References
 

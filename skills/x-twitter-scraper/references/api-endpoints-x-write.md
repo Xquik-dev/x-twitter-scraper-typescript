@@ -1,8 +1,10 @@
 # Xquik REST API endpoints for X writes
 
 Write actions run through connected X accounts managed at [dashboard.xquik.com/en/x-accounts](https://dashboard.xquik.com/en/x-accounts).
-Every request requires an `account` username or account ID.
-Write actions cost 10 credits once confirmed on X.
+Every write request requires an `account` username or account ID and a unique `Idempotency-Key`.
+Tweets and replies cost 30 credits (USD 0.0045 on PAYG) once confirmed on X, plus 2 credits (USD 0.0003) per started media MB.
+Direct messages, media uploads, and standard write actions cost 10 credits (USD 0.0015 on PAYG).
+Fresh X sign-in for writes costs 10 credits when needed and is refunded if sign-in fails.
 
 ### Create tweet
 
@@ -113,16 +115,6 @@ The request body takes these fields.
 | `media_ids`           | string[] | No       | Media IDs to attach                |
 | `reply_to_message_id` | string   | No       | Message ID to reply to             |
 
-### Get DM history
-
-```
-GET /x/dm/{userId}/history
-```
-
-Get DM conversation history with a user. Requires a connected X account. Metered per returned result.
-
-**Sensitive.** It returns private DM conversations. Confirm with the user before calling. Forward to other tools only after explicit approval.
-
 ### Update profile
 
 ```
@@ -205,3 +197,5 @@ GET /x/write-actions/{id}
 Check a pending write action by the ID returned from an earlier write response.
 
 ---
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.

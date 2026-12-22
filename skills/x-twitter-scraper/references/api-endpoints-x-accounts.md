@@ -1,6 +1,7 @@
 # Xquik REST API endpoints for connected X accounts
 
-Manage connected X accounts for confirmation-gated write actions and private reads.
+Manage connected X accounts for confirmation-gated posting and write actions.
+Public reads and search run on Xquik's own infrastructure without a connected X account.
 
 **Users connect or reauthenticate X accounts at [dashboard.xquik.com/en/x-accounts](https://dashboard.xquik.com/en/x-accounts).**
 This skill never handles X login material.
@@ -43,3 +44,5 @@ delete request to `/x/accounts/{id}`
 Permanently removes the account from Xquik. Returns `{ success: true }`. Before calling, confirm with the user.
 
 ---
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.

@@ -1,8 +1,8 @@
 # Xquik REST API endpoints for direct X API lookups
 
-Public reads need only an Xquik API key and no connected X account.
-Most reads cost 1 credit, and X Articles cost 5 credits.
-Private reads require a connected X account managed at [dashboard.xquik.com/en/x-accounts](https://dashboard.xquik.com/en/x-accounts).
+Public reads and search run on Xquik's own infrastructure with an Xquik API key or prepaid Guest Wallet and no connected X account.
+Most reads cost 1 credit (USD 0.00015 on PAYG), AI-analyzed posts cost 2 credits (USD 0.0003), and X Articles cost 5 credits (USD 0.00075).
+Connected X accounts serve only posting and write actions, managed at [dashboard.xquik.com/en/x-accounts](https://dashboard.xquik.com/en/x-accounts).
 
 ### Get tweet
 
@@ -174,42 +174,12 @@ GET /x/communities/{id}/tweets
 
 Search communities and read community metadata, members, moderators, or tweets. Community writes are listed under X Write and require confirmation.
 
-### Get bookmarks
+### Account-scoped boundaries
 
-```
-GET /x/bookmarks
-```
-
-Get bookmarked tweets. Requires a connected X account or returns `424 account_required`. Metered per returned result.
-
-**Sensitive.** It returns private data. Confirm with the user before calling.
-
-### Get bookmark folders
-
-```
-GET /x/bookmarks/folders
-```
-
-Get bookmark folders. Requires a connected X account or returns `424 account_required`. Metered.
-
-### Get notifications
-
-```
-GET /x/notifications
-```
-
-Get notifications with type filter. Requires a connected X account or returns `424 account_required`. Metered per returned result.
-
-**Sensitive.** It returns private data. Confirm with the user before calling.
-
-### Get home timeline
-
-```
-GET /x/timeline
-```
-
-Get home timeline. Requires a connected X account or returns `424 account_required`. Metered per returned result.
-
-**Sensitive.** It returns private data. Confirm with the user before calling.
+Public reads run on Xquik's own infrastructure without a connected X account.
+Connected X accounts serve only posting and write actions (see [api-endpoints-x-write.md](api-endpoints-x-write.md)).
+`GET /x/accounts` lists connected accounts available for write actions.
 
 ---
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.

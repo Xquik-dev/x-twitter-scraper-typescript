@@ -188,7 +188,7 @@ codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API
 
 Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup.
 Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
-AI agents can also file bugs or feature requests through MCP or `client.support.tickets.create()` (`POST /api/v1/support/tickets`).
+AI agents can also file bugs or feature requests through MCP or `client.support.tickets.create()` (`POST /api/v1/support/tickets`), documented under [Create a support ticket](#create-a-support-ticket).
 
 ## Request & response types
 
@@ -225,7 +225,7 @@ Create a wallet only after the user confirms the amount, and send a cryptographi
 
 ```sh
 idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
-curl -sS -X POST https://xquik.com/api/v1/guest-wallets \
+curl -fsS -X POST https://xquik.com/api/v1/guest-wallets \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $idempotency_key" \
   -d '{"amount_minor": 1000, "currency": "usd"}'
@@ -317,7 +317,9 @@ import XTwitterScraper, { toFile } from 'x-twitter-scraper';
 
 const client = new XTwitterScraper();
 
-const bytes = new Uint8Array(await (await fetch('https://xquik.com/logo.png')).arrayBuffer());
+const logoResponse = await fetch('https://xquik.com/logo.png');
+if (!logoResponse.ok) throw new Error(`Download failed: HTTP ${logoResponse.status}`);
+const bytes = new Uint8Array(await logoResponse.arrayBuffer());
 fs.writeFileSync('logo.png', bytes);
 
 // Stream a local file with Node fs.
@@ -335,9 +337,11 @@ await client.x.media.upload({
 });
 
 // Pass a fetch Response.
+const uploadResponse = await fetch('https://xquik.com/logo.png');
+if (!uploadResponse.ok) throw new Error(`Download failed: HTTP ${uploadResponse.status}`);
 await client.x.media.upload({
   account: '@elonmusk',
-  file: await fetch('https://xquik.com/logo.png'),
+  file: uploadResponse,
   'Idempotency-Key': crypto.randomUUID(),
 });
 
@@ -642,23 +646,25 @@ Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, de
 Empty searches, failed calls, bad input, retries, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify and RapidAPI.
 Hosted Apify Actors require a paid Apify plan.
+Official X API pay-per-usage docs list $0.005 per post read (USD 5.00 per 1,000).
+Xquik PAYG costs $0.00015 per result (USD 0.15 per 1,000), and Business drops that rate to $0.000119 per result.
 
-| Plan or option | Price          | Included credits | Effective rate per 1,000 results | Notes                                |
-| -------------- | -------------- | ---------------- | -------------------------------- | ------------------------------------ |
-| Pay-as-you-go  | USD 10 minimum | 66,666 credits   | USD 0.15 (USD 0.00015 each)      | Credits never expire.                |
-| Starter        | USD 20 / month | 140,000 credits  | USD 0.143                        | Unused monthly credits carry over.   |
-| Pro            | USD 99 / month | 770,000 credits  | USD 0.129                        | Unused monthly credits carry over.   |
-| Business       | USD 199 / mo   | 1.67M credits    | USD 0.119 (USD 0.000119 each)    | Up to 20% volume discount, rollover. |
+| Plan or option | Price          | Included credits          | Effective rate per 1,000 results | Notes                                |
+| -------------- | -------------- | ------------------------- | -------------------------------- | ------------------------------------ |
+| Pay-as-you-go  | USD 10 minimum | 66,666 credits            | USD 0.15 (USD 0.00015 each)      | Credits never expire.                |
+| Starter        | USD 20 / month | 140,000 credits           | USD 0.143 (USD 0.000143 each)    | Unused monthly credits carry over.   |
+| Pro            | USD 99 / month | 770,000 credits           | USD 0.129 (USD 0.000129 each)    | Unused monthly credits carry over.   |
+| Business       | USD 199 / mo   | 1,670,000 credits (1.67M) | USD 0.119 (USD 0.000119 each)    | Up to 20% volume discount, rollover. |
 
 Per-operation credit rates deduct from the same shared credit pool.
 
 - **Public reads & lookups.** 1 credit per unique, delivered, filter-matching result or single lookup (USD 0.00015 on PAYG).
-- **AI-analyzed posts.** 2 credits per analyzed post.
-- **X Articles.** 5 credits per call.
-- **DMs & standard writes.** 10 credits per call (direct messages, likes, reposts, follows, media uploads, and related writes).
+- **AI-analyzed posts.** 2 credits per analyzed post (USD 0.0003 on PAYG).
+- **X Articles.** 5 credits per call (USD 0.00075 on PAYG).
+- **DMs & standard writes.** 10 credits per call (USD 0.0015 on PAYG for direct messages, likes, reposts, follows, media uploads, and related writes).
 - **X sign-in for writes.** 10 credits only when a write needs a fresh session, refunded if sign-in fails.
-- **Tweets & replies.** 30 credits per text-only call (attached media adds 2 credits per started MB).
-- **Active monitors.** 30 credits per active monitor-hour (account or keyword monitors).
+- **Tweets & replies.** 30 credits per text-only call (USD 0.0045 on PAYG). Attached media adds 2 credits (USD 0.0003) per started MB.
+- **Active monitors.** 30 credits per active monitor-hour (USD 0.0045 on PAYG), with webhooks included. Account and keyword monitors check every second, and tweet monitors check every 2 to 4 seconds.
 - **Empty, failed, or filtered calls.** 0 credits.
 
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
@@ -693,7 +699,7 @@ Compare full rates in [X (Twitter) API pricing](https://docs.xquik.com/guides/bi
 Xquik enforces 3 standard X (Twitter) API rate limit windows per user.
 Reads allow 500 requests per second.
 Xquik changes allow 6,000 requests per 60 seconds.
-Connected X (Twitter) actions allow 120 requests per 60 seconds.
+Connected X (Twitter) write actions allow 120 requests per 60 seconds.
 Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-limits) for 429 recovery.
 
 ### Can I migrate from TwitterAPI.io?
@@ -701,6 +707,49 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 Yes. TwitterAPI.io shut down on 2026-12-19 and returns HTTP `410` (`service_discontinued`).
 Switch to `client.x.tweets.search({ q, limit })` for search and `client.x.users.retrieveTweets()` or `client.x.users.retrieveFollowers()` with `pageSize` for timelines and followers.
 Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for every route mapping.
+
+## Create a support ticket
+
+Report bugs, unexpected results, missing fields, slow requests, or feature requests through MCP or `POST /api/v1/support/tickets` with a full-access Xquik API key.
+Send a short `subject` of 1 to 500 characters and a detailed `body` of 1 to 10,000 characters.
+Include the endpoint, MCP tool, or Actor, sanitized inputs, HTTP status, error code, and the `x-request-id` response header.
+Remove API keys, credentials, cookies, and private data first.
+
+Generate 1 random UUID v4 `Idempotency-Key` per ticket or reply, and reuse it only when retrying identical text and attachments.
+Never log the key or put it in the ticket body. MCP sets this header automatically.
+Save `publicId` to check replies with `GET /api/v1/support/tickets/{id}` and follow up with `POST /api/v1/support/tickets/{id}/messages`.
+
+```ts
+import crypto from 'node:crypto';
+import XTwitterScraper from 'x-twitter-scraper';
+
+const client = new XTwitterScraper();
+
+const ticketKey = crypto.randomUUID();
+const ticket = await client.support.tickets.create({
+  subject: 'Unexpected search pagination end',
+  body: 'GET /api/v1/x/tweets/search stopped early on page 2. x-request-id: req_example.',
+  'Idempotency-Key': ticketKey,
+});
+
+// Generate a new UUID for each reply and reuse it only on identical retries.
+const replyKey = crypto.randomUUID();
+await client.support.tickets.reply(ticket.publicId, {
+  body: 'Adding the sanitized query parameters and timestamp.',
+  'Idempotency-Key': replyKey,
+});
+```
+
+You can also submit a ticket directly over REST with `curl -fsS`.
+
+```sh
+ticket_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
+curl -fsS -X POST https://xquik.com/api/v1/support/tickets \
+  -H "x-api-key: ${X_TWITTER_SCRAPER_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: ${ticket_key}" \
+  -d '{"subject":"Unexpected search pagination end","body":"GET /api/v1/x/tweets/search stopped early on page 2. x-request-id: req_example."}'
+```
 
 ## More Xquik tools
 

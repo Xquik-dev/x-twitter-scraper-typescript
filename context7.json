@@ -1,13 +1,15 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Xquik TypeScript SDK",
-  "description": "X (Twitter) API TypeScript SDK, X (Twitter) data API & Twitter scraper for search, followers, webhooks, Twitter automation & MCP from $0.00015 per result. Not affiliated with X Corp.",
+  "description": "Cheapest X (Twitter) API TypeScript SDK, X (Twitter) data API & Twitter scraper for search, followers, webhooks, Twitter automation & MCP from USD 0.00015 per result. Not affiliated with X Corp.",
   "branch": "main",
   "rules": [
     "Use README.md first for install, API key setup, TypeScript and JavaScript examples, webhooks, and common workflows.",
-    "Use https://docs.xquik.com/mcp/overview for current MCP authentication and client compatibility. MCP access is separate from this REST SDK.",
+    "Use https://docs.xquik.com/mcp/overview for current MCP authentication and client compatibility (Code Mode tools: docs, search, execute, whoami). MCP access is separate from this REST SDK.",
+    "Public reads and search run on Xquik's own infrastructure without a connected X account. Connected X accounts serve only posting and write actions.",
     "Read https://xquik.com/llms.txt and https://docs.xquik.com/llms.txt for the full Xquik product and documentation index.",
-    "New users can sign up at https://dashboard.xquik.com/en/signup. Accountless reads are documented at https://docs.xquik.com/guides/guest-wallets and https://docs.xquik.com/mpp/quickstart.",
+    "New users can sign up at https://dashboard.xquik.com/en/signup. Prepaid Guest Wallets (UUID v4 Idempotency-Key) cover eligible public reads including search at https://docs.xquik.com/guides/guest-wallets. Direct MPP HTTP 402 covers only the 21 fixed-price x-payment-info GET routes at https://docs.xquik.com/mpp/quickstart, not search or timelines.",
+    "Report bugs or feature requests via POST /api/v1/support/tickets (client.support.tickets.create and client.support.tickets.reply) using one random UUID v4 Idempotency-Key per ticket or reply, reused only on identical retries.",
     "Use api.md for the resource map, method names, request parameters, response types, and endpoint coverage.",
     "Use package.json and the npm package x-twitter-scraper for package metadata, exports, and supported runtimes.",
     "Prefer X_TWITTER_SCRAPER_API_KEY environment configuration. Never put API keys in source files or examples.",
