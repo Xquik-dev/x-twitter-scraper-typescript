@@ -73,4 +73,23 @@ GET /webhooks/{id}/deliveries
 
 View delivery attempts and statuses for a webhook. Statuses are `pending`, `delivered`, `failed` and `exhausted`.
 
+### Replay deliveries
+
+```
+POST /webhooks/{id}/replay
+```
+
+Replay past deliveries for an active signed HTTPS webhook within a 30-day window (`client.webhooks.replay`).
+
+The request body takes these fields.
+
+| Field        | Type     | Required | Description                                                       |
+| ------------ | -------- | -------- | ----------------------------------------------------------------- |
+| `from`       | string   | Yes      | Inclusive ISO 8601 start timestamp matching original `occurredAt` |
+| `to`         | string   | Yes      | Exclusive ISO 8601 end timestamp matching original `occurredAt`   |
+| `status`     | string   | Yes      | `exhausted`, `delivered`, or `all`                                |
+| `eventTypes` | string[] | No       | Optional account, keyword, or post monitor event types to replay  |
+
+Returns `{ "queued": <number> }`. Replayed deliveries keep the original delivery ID, restart attempt counts, send oldest first, and include `replay: true` with the original `occurredAt` in the signed payload.
+
 ---
