@@ -1,23 +1,68 @@
 # Changelog
 
-## Unreleased
+## 0.23.0 (2026-12-22)
 
-- Set `'X-Xquik-Page-Budget-Ms': 9000` in `client.x.tweets.listTop` for a 9-second wait. Use `next_cursor` to continue a partial page.
+[Full changelog from v0.22.0 to v0.23.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.22.0...v0.23.0)
 
-- Keyword monitor requests and responses use the ten post events in `KeywordEventType`. Use `EventType` for account monitors.
-- Listed drafts include `updatedAt`. Detailed post events include the post ID, URL, author ID and username.
-- Account connection challenges expose `challengeId`. A failed attempt can return `retryAfterMs`.
-- Error bodies include parameter and permission details, skipped post entries and four more error codes. Structured errors can carry `reason` and `next_step`.
-- HTTP and stream logs now keep only named metadata. Header values stay only for standard headers such as `content-type` and `x-request-id`. Other header values, query values, and redirect paths appear as `***`. The logger omits bodies, custom fetch options, error messages, and raw stream messages.
-- `client.webhooks.replay` replays deliveries for an active signed HTTPS webhook within a 30-day `from` and `to` window. Pass `status` as `'exhausted'`, `'delivered'`, or `'all'`, with optional `eventTypes`, in `WebhookReplayParams`. The method returns `WebhookReplayResponse` with the `queued` count.
-- `client.compose.create` adds the `generate`, `reply`, `quote`, `humanize`, `thread`, and `hooks` steps. `ComposeCreateParams` adds `generate`, `candidateCount`, `count`, `targetText`, and `tweetId`. `ComposeCreateResponse` adds `ComposeWritingResult` and `ComposeGenerationResult` with verified drafts, detector scores, `voiceGate` results, and `creditsCharged`.
-- `client.x.tweets.list` adds optional `failed_ids` and `unprocessed_ids` to `TweetListResponse`. `failed_ids` lists posts that failed to load, and `unprocessed_ids` lists posts skipped when credits ran out. Neither costs credits.
-- `Community.CommunityMemberPreview` adds optional `username` on community member previews when X returns it.
-- **Breaking type change.** `ComposeCreateResponse` now has 5 result variants, and `ComposeWritingResult` has no `nextStep`. Callers that read `response.nextStep` without narrowing the result type stop compiling. Narrow the response first, for example with `'nextStep' in response` or `'step' in response`. Exhaustive checks on `ComposeCreateParams['step']` must also handle `generate`, `reply`, `quote`, `humanize`, `thread`, and `hooks`.
+This release includes a CommonJS runtime breaking change for `require('x-twitter-scraper')`, strips credentials across cross-origin HTTP redirects in `fetchWithRedirects`, adds webhook delivery replay, expands compose generation and writing steps, restricts HTTP and stream logs to named metadata, and aligns types with strict TypeScript and the live OpenAPI specification.
+
+### Breaking runtime changes
+
+- `require('x-twitter-scraper')` now returns the package's exports object, matching its types. Calling `require('x-twitter-scraper')()` throws a `TypeError` (`is not a function`), and `new (require('x-twitter-scraper'))()` throws a `TypeError` (`is not a constructor`). Use `const { XTwitterScraper } = require('x-twitter-scraper')`, `require('x-twitter-scraper').default`, or ESM `import XTwitterScraper from 'x-twitter-scraper'`, then call `new XTwitterScraper(options)`.
+
+### Breaking type changes
+
+- TypeScript 5.7 or later is required when `skipLibCheck` is `false`. Root-loaded declaration files now use `Uint8Array<ArrayBuffer>` (TypeScript 5.7+), `AsyncIterable<Item, unknown, undefined>` (TypeScript 5.6+), and `export type *` (TypeScript 5.0+).
+- `ComposeCreateResponse` now has 5 union variants: `ComposePrepareResult`, `ComposeRefineResult`, `ComposeScoreResult`, `ComposeWritingResult`, and `ComposeGenerationResult`. `ComposeWritingResult` has no `nextStep`. Callers that read `response.nextStep` without narrowing the result type stop compiling. Narrow the response first, for example with `'nextStep' in response` or `'step' in response`.
+- Exhaustive checks on `ComposeCreateParams['step']` must handle the 6 added steps: `generate`, `reply`, `quote`, `humanize`, `thread`, and `hooks`.
+- `KeywordMonitor.eventTypes`, `KeywordCreateParams.eventTypes`, and `KeywordUpdateParams.eventTypes` now use the 10 post events in `KeywordEventType` instead of `EventType`. Keep `EventType` for account monitors.
+- `DraftListResponse.drafts` now uses `DraftDetail`, which adds required `updatedAt`, and `XAccountConnectionChallenge` adds required `challengeId`. Code that builds either object by hand must set those fields.
+- `Error.Code` adds 9 codes: `invalid_language`, `invalid_league`, `invalid_game_id`, `unsupported_league`, `game_not_found`, `unsupported_cursor_parameter`, `x_account_connect_permission_required`, `x_account_mismatch`, and `x_username_taken`. Exhaustive checks on `Error.Code` need cases for them.
+- `APIPromise`'s `then` and `catch` pass the rejection reason as `unknown`, not `any`. Narrow it before reading its fields, for example with `err instanceof XTwitterScraper.APIError`.
+- `Stream`'s async iterator types its return value as `unknown` and the value `next` takes as `undefined`, where both were `any`. `for await` loops compile as before.
+- `fetchOptions` takes the options your runtime's global `fetch` accepts. Its type no longer changes with how your packages are installed, and it no longer accepts `node-fetch`'s `agent`.
+- If TypeScript loads the DOM lib in a Node project, `fetchOptions` rejects undici's `dispatcher`. TypeScript loads the DOM lib when `lib` is unset. Set a proxy there with undici's `setGlobalDispatcher`.
+- `EmbeddedTweet`, `TweetDetail`, and `Event.MonitorPost` extend `SearchTweet`, and `EventDetail.MonitorPost` aliases `Event.MonitorPost`. Every type and field reads as before. Sub-types such as `TweetDetail.Article` alias the `SearchTweet` sub-types, so declaration merges go on the `SearchTweet` sub-type.
 
 ### Security
 
-- The client now removes `x-api-key`, `authorization`, `cookie`, `proxy-authorization`, and `idempotency-key` when an HTTP 301, 302, 303, 307, or 308 redirect changes the origin. Those headers stay removed on every later hop, including redirects back to the original origin. The client follows up to 20 `http:` or `https:` redirects and leaves explicit `fetchOptions.redirect` settings of `'manual'` and `'error'` to `fetch`. In browsers, `redirect: 'manual'` returns an opaque redirect response, so the client throws an `APIError` instead of following redirects.
+- `fetchWithRedirects` now strips `x-api-key`, `Idempotency-Key`, `Authorization`, `Cookie`, and `Proxy-Authorization` when an HTTP 301, 302, 303, 307, or 308 redirect changes the origin, and keeps those headers removed on every later hop, including redirects back to the original origin. The client follows up to 20 `http:` or `https:` redirects, rejects non-HTTP protocols, refuses to resend streamed request bodies, and leaves explicit `fetchOptions.redirect` values of `'manual'` and `'error'` to `fetch`. In browsers, `redirect: 'manual'` returns an opaque redirect response, so the client throws an `APIError` instead of following redirects.
+
+### Features
+
+- `client.webhooks.replay` replays deliveries for an active signed HTTPS webhook within a 30-day `from` and `to` window. Pass `status` as `'exhausted'`, `'delivered'`, or `'all'`, with optional `eventTypes`, in `WebhookReplayParams`. The method returns `WebhookReplayResponse` with the `queued` count.
+- `client.compose.create` adds the `generate`, `reply`, `quote`, `humanize`, `thread`, and `hooks` steps. `ComposeCreateParams` adds `generate`, `candidateCount`, `count`, `targetText`, and `tweetId`. `ComposeCreateResponse` adds `ComposeWritingResult` and `ComposeGenerationResult` with verified drafts, `detectorScores`, `voiceGate` results, and `creditsCharged`.
+- `client.x.tweets.list` adds optional `failed_ids` and `unprocessed_ids` to `TweetListResponse`. `failed_ids` lists posts that failed to load, and `unprocessed_ids` lists posts skipped when credits ran out. Neither costs credits.
+- `Community.CommunityMemberPreview` adds optional `username` on community member previews when X returns it.
+- `client.x.tweets.listTop` accepts `'X-Xquik-Page-Budget-Ms'`, such as `9000` for a 9-second wait. Use `next_cursor` to continue a partial page.
+- Paginated responses, analysis responses, and errors add optional `next_step`. Error bodies also add parameter and permission details, skipped post entries, and `reason` and `next_step` on structured errors.
+- `UserProfile` adds optional `workExperience` as `Array<UserProfile.WorkExperience>`.
+- Detailed post events in `EventDetail` add `postId`, `postUrl`, `authorId`, and `authorUsername`. Failed account connection attempts add optional `retryAfterMs`.
+
+### Changes
+
+- `Stream.toReadableStream()` returns `ReadableStream<Uint8Array>`. `Stream.fromReadableStream()` takes a stream of `Uint8Array`, `ArrayBuffer`, or string chunks.
+- When an error response's JSON body is `null`, `APIError.error` is `undefined`, matching an empty body.
+- A streamed request body or file upload with a chunk that is not a `Uint8Array` fails with a `TypeError` that names the chunk's type.
+- Request bodies and `toFile` copy a view over a `SharedArrayBuffer` into a plain `ArrayBuffer` before sending it.
+- On an edge runtime with no `process` global, building a request threw a `TypeError`. The SDK now sends `X-Stainless-Runtime-Version: unknown` there.
+- `withOptions` throws an `XTwitterScraperError` when a subclass constructor returns an instance of another class.
+- `APIError.error` is typed `string | number | boolean | object | undefined`, not `Object | undefined`. Code and subclasses that type it as `Object` still compile.
+- When the SDK wraps a thrown value that is not an `Error` and cannot be written as JSON, the message names its type, such as `[object Object]`. It no longer calls the value's own `toString`.
+
+### Bug fixes
+
+- HTTP and stream logs now keep only named metadata. Header values stay only for standard headers such as `content-type` and `x-request-id`. Other header values, query values, and redirect paths appear as `***`. The logger omits request bodies, response bodies, custom fetch options, error messages, and raw stream messages.
+- `defaultHeaders` given as a `Headers` object or as header pairs were dropped when `X_TWITTER_SCRAPER_CUSTOM_HEADERS` was set. The client now sends both.
+- A negative `maxRetries` retried a failed request without end. The client now treats it as `0`.
+- A `symbol` value in a multipart form threw a `TypeError` while the SDK built its error message. It now fails with the SDK's own message, which names the value.
+- A subpath that ends in `.js` or `.mjs`, such as `x-twitter-scraper/client.js`, loads the ES module build for `import` and the CommonJS build for `require`. Each subpath now gives the same classes as the package root in both module systems.
+
+### Chores
+
+- The `tsconfig.json` shipped in `src/` now matches the strict settings the SDK builds with. Editors that open the SDK source through declaration maps no longer flag the old `moduleResolution: node` setting, which TypeScript 6 deprecated.
+- `bin/release-local` signs an SLSA provenance statement as `<archive>.intoto.jsonl` with `cosign attest-blob`, verifies it with `cosign.pub`, limits the signing key to `cosign attest-blob`, and uploads the package archive and verified provenance to a draft GitHub release before publishing that GitHub release.
+- `.github/workflows/release.yml` publishes tagged `v*` releases to npm with provenance through npm OIDC trusted publishing, with no static `NPM_TOKEN`.
 
 ## 0.22.0 (2026-11-24)
 
@@ -83,38 +128,6 @@ This release adds X connect links, which you can create, read, revoke and list, 
 - A user insights sample adds `read`, the posts the read covered with reposts & the pinned post included. `posts` counts only those the averages used. Code that builds a sample by hand must set `read`.
 - `Error.code` gains `media_not_uploaded`. A `switch` that handles every code needs a case for it.
 - `bin/check-local` hands its run to the command `git config checklocal.runner` names, with the checkout path and its arguments, unless `CHECK_LOCAL_HERE=1`. `bin/release-local` runs its checks the same way.
-- `EmbeddedTweet`, `TweetDetail` and `Event.MonitorPost` extend `SearchTweet`, and `EventDetail.MonitorPost` names `Event.MonitorPost`. Every type and field reads as before. Sub-types such as `TweetDetail.Article` name the `SearchTweet` ones, so a declaration merge goes on the `SearchTweet` sub-type.
-
-### BREAKING CHANGES
-
-- `require('x-twitter-scraper')` returns the package's exports, as its types always said. It's no longer a function, so calling it or using it with `new` fails. Use `new XTwitterScraper(options)` with `XTwitterScraper` from `require('x-twitter-scraper')`.
-
-### Changes
-
-- `fetchOptions` takes the options your runtime's global `fetch` accepts. Its type no longer changes with how your packages are installed.
-- If TypeScript loads the DOM lib in a Node project, `fetchOptions` rejects undici's `dispatcher`. TypeScript loads it when `lib` is unset. Set a proxy there with undici's `setGlobalDispatcher`.
-- `fetchOptions` no longer takes node-fetch's `agent`.
-- `APIPromise`'s `then` and `catch` pass the rejection reason as `unknown`, not `any`. Narrow it before you read its fields, for example with `err instanceof XTwitterScraper.APIError`.
-- `Stream.toReadableStream()` returns a `ReadableStream<Uint8Array>`. `Stream.fromReadableStream()` takes a stream of `Uint8Array`, `ArrayBuffer` or string chunks.
-- When an error response's JSON body is `null`, `APIError.error` is `undefined`, the same as for an empty body.
-- A streamed request body or file upload with a chunk that isn't a `Uint8Array` fails with a `TypeError` that names the chunk's type.
-- Request bodies and `toFile` copy a view over a `SharedArrayBuffer` into a plain `ArrayBuffer` before they send it.
-- On an edge runtime with no `process` global, building a request threw a `TypeError`. The SDK now sends `X-Stainless-Runtime-Version: unknown` there.
-- `withOptions` throws an `XTwitterScraperError` when a subclass constructor returns an instance of another class.
-- `APIError.error` is typed `string | number | boolean | object | undefined`, not `Object | undefined`. Code and subclasses that type it as `Object` still compile.
-- When the SDK wraps a thrown value that isn't an `Error` and can't be written as JSON, the message names its type, such as `[object Object]`. It no longer calls the value's own `toString`.
-- `Stream`'s async iterator types its return value as `unknown` and the value `next` takes as `undefined`, where both were `any`. `for await` loops compile as before.
-
-### Bug Fixes
-
-- `defaultHeaders` given as a `Headers` object or as header pairs were dropped when `X_TWITTER_SCRAPER_CUSTOM_HEADERS` was set. The client now sends both.
-- A negative `maxRetries` retried a failed request without end. The client now treats it as 0.
-- A `symbol` value in a multipart form threw a `TypeError` while the SDK built its error message. It now fails with the SDK's own message, which names the value.
-- A subpath that ends in `.js` or `.mjs`, such as `x-twitter-scraper/client.js`, loads the ES module build for `import` and the CommonJS build for `require`. Each subpath now gives the same classes as the package root in both module systems.
-
-### Chores
-
-- The `tsconfig.json` shipped in `src/` now matches the strict settings the SDK builds with. Editors that open the SDK source through declaration maps no longer flag the old `moduleResolution: node` setting, which TypeScript 6 deprecated.
 
 ## 0.20.0 (2026-11-04)
 
