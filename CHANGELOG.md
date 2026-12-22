@@ -15,6 +15,10 @@
 - `Community.CommunityMemberPreview` adds optional `username` on community member previews when X returns it.
 - **Breaking type change.** `ComposeCreateResponse` now has 5 result variants, and `ComposeWritingResult` has no `nextStep`. Callers that read `response.nextStep` without narrowing the result type stop compiling. Narrow the response first, for example with `'nextStep' in response` or `'step' in response`. Exhaustive checks on `ComposeCreateParams['step']` must also handle `generate`, `reply`, `quote`, `humanize`, `thread`, and `hooks`.
 
+### Security
+
+- The client now removes `x-api-key`, `authorization`, `cookie`, `proxy-authorization`, and `idempotency-key` when an HTTP 301, 302, 303, 307, or 308 redirect changes the origin. Those headers stay removed on every later hop, including redirects back to the original origin. The client follows up to 20 `http:` or `https:` redirects and leaves explicit `fetchOptions.redirect` settings of `'manual'` and `'error'` to `fetch`. In browsers, `redirect: 'manual'` returns an opaque redirect response, so the client throws an `APIError` instead of following redirects.
+
 ## 0.22.0 (2026-11-24)
 
 [Full changelog from v0.21.0 to v0.22.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.21.0...v0.22.0)
