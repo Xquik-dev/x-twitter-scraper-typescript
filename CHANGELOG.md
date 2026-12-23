@@ -2,13 +2,12 @@
 
 ## 0.23.0 (2026-12-23)
 
-[Full changelog from v0.22.0 to v0.23.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.22.0...v0.23.0)
-
 This release updates HTTP redirect handling and metadata logging, preserves CommonJS default and named exports for `require('x-twitter-scraper')`, adds webhook delivery replay, expands compose generation and writing steps, and aligns types with strict TypeScript and the live OpenAPI specification.
 
 ### Breaking changes
 
 - Clients configured with a custom `baseURL` starting with `http://xquik.com` or `https://www.xquik.com` must use `https://xquik.com/api/v1`. Requests sent to those addresses throw `AuthenticationError` (HTTP 401). The default base URL is not affected.
+- `APIPromise`'s `then` and `catch` pass the rejection reason as `unknown`, not `any`. Narrow it before reading its fields, for example with `err instanceof XTwitterScraper.APIError`.
 
 ### Breaking type changes
 
@@ -18,7 +17,6 @@ This release updates HTTP redirect handling and metadata logging, preserves Comm
 - `KeywordMonitor.eventTypes`, `KeywordCreateParams.eventTypes`, and `KeywordUpdateParams.eventTypes` now use the 10 post events in `KeywordEventType` instead of `EventType`. Keep `EventType` for account monitors.
 - `DraftListResponse.drafts` now uses `DraftDetail`, which adds required `updatedAt`, and `XAccountConnectionChallenge` adds required `challengeId`. Code that builds either object by hand must set those fields.
 - `Error.Code` adds 9 codes: `invalid_language`, `invalid_league`, `invalid_game_id`, `unsupported_league`, `game_not_found`, `unsupported_cursor_parameter`, `x_account_connect_permission_required`, `x_account_mismatch`, and `x_username_taken`. Exhaustive checks on `Error.Code` need cases for them.
-- `APIPromise`'s `then` and `catch` pass the rejection reason as `unknown`, not `any`. Narrow it before reading its fields, for example with `err instanceof XTwitterScraper.APIError`.
 - `Stream`'s async iterator types its return value as `unknown` and the value `next` takes as `undefined`, where both were `any`. `for await` loops compile as before.
 - `fetchOptions` takes the options your runtime's global `fetch` accepts. Its type no longer changes with how your packages are installed, and it no longer accepts `node-fetch`'s `agent`.
 - If TypeScript loads the DOM lib in a Node project, `fetchOptions` rejects undici's `dispatcher`. TypeScript loads the DOM lib when `lib` is unset. Set a proxy there with undici's `setGlobalDispatcher`.
