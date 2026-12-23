@@ -192,7 +192,7 @@ import {
   loggerFor,
   parseLogLevel,
 } from './internal/utils/log';
-import { isEmptyObj } from './internal/utils/values';
+import { credential, isEmptyObj } from './internal/utils/values';
 
 const DEFAULT_BASE_URL = 'https://xquik.com/api/v1';
 
@@ -350,8 +350,8 @@ export class XTwitterScraper {
 
     this._options = options;
 
-    this.apiKey = apiKey;
-    this.bearerToken = bearerToken;
+    this.apiKey = credential('apiKey', apiKey);
+    this.bearerToken = credential('bearerToken', bearerToken);
   }
 
   /**

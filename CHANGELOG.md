@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Leading and trailing whitespace and line breaks on an API key or bearer token are ignored, so keys read from files work. A line break or another character rejected by HTTP headers inside the value throws `XTwitterScraperError` when constructing the client, before any request is sent.
+
 ## 0.23.0 (2026-12-23)
 
 This release updates HTTP redirect handling and metadata logging, preserves CommonJS default and named exports for `require('x-twitter-scraper')`, adds webhook delivery replay, expands compose generation and writing steps, and aligns types with strict TypeScript and the live OpenAPI specification.
