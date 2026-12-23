@@ -4,11 +4,7 @@
 
 [Full changelog from v0.22.0 to v0.23.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.22.0...v0.23.0)
 
-This release includes a CommonJS runtime breaking change for `require('x-twitter-scraper')`, updates HTTP redirect handling and metadata logging, adds webhook delivery replay, expands compose generation and writing steps, and aligns types with strict TypeScript and the live OpenAPI specification.
-
-### Breaking runtime changes
-
-- `require('x-twitter-scraper')` now returns the package's exports object, matching its types. Calling `require('x-twitter-scraper')()` throws a `TypeError` (`is not a function`), and `new (require('x-twitter-scraper'))()` throws a `TypeError` (`is not a constructor`). Use `const { XTwitterScraper } = require('x-twitter-scraper')`, `require('x-twitter-scraper').default`, or ESM `import XTwitterScraper from 'x-twitter-scraper'`, then call `new XTwitterScraper(options)`.
+This release updates HTTP redirect handling and metadata logging, preserves CommonJS default and named exports for `require('x-twitter-scraper')`, adds webhook delivery replay, expands compose generation and writing steps, and aligns types with strict TypeScript and the live OpenAPI specification.
 
 ### Breaking type changes
 
@@ -37,6 +33,7 @@ This release includes a CommonJS runtime breaking change for `require('x-twitter
 
 ### Changes
 
+- CommonJS callers can call `require('x-twitter-scraper')` directly or with `new`, and destructure every named export such as `const { XTwitterScraper } = require('x-twitter-scraper')`.
 - The client now handles up to 20 redirects to `http:` and `https:` addresses without resending streamed request bodies. Redirects to a different address omit the headers tied to the configured address, `fetchOptions.redirect` with `'manual'` or `'error'` works as before, and redirects in browser environments end with an `APIError`.
 - HTTP and stream logs emit structured metadata, showing values for standard headers such as `content-type` and `x-request-id` while masking other header values, query values, and redirect paths as `***`. Request bodies, response bodies, custom fetch options, error messages, and raw stream messages are omitted.
 - `Stream.toReadableStream()` returns `ReadableStream<Uint8Array>`. `Stream.fromReadableStream()` takes a stream of `Uint8Array`, `ArrayBuffer`, or string chunks.
