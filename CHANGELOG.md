@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.23.1 (2026-12-24)
+
+This patch release updates request-body handling on redirects to another scheme, host, or port and checks API keys when the client is built. An API key or bearer token that contains a line break or another character HTTP headers reject inside it throws `XTwitterScraperError` when the client is built rather than on the first request, while leading and trailing white space and line breaks are ignored.
 
 - Leading and trailing whitespace and line breaks on an API key or bearer token are ignored, so keys read from files work. A line break or another character rejected by HTTP headers inside the value throws `XTwitterScraperError` when constructing the client, before any request is sent.
 - On a redirect to another scheme, host, or port, PUT, PATCH, and DELETE requests with a body throw `APIConnectionError` on HTTP 301, 302, 307, and 308, and POST requests with a body throw `APIConnectionError` on HTTP 307 and 308, without sending the redirected request. HTTP 303 turns any request into a bodyless GET, HTTP 301 and 302 do so for POST, and redirects to the same address or requests without a body are followed as before.
