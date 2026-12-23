@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Leading and trailing whitespace and line breaks on an API key or bearer token are ignored, so keys read from files work. A line break or another character rejected by HTTP headers inside the value throws `XTwitterScraperError` when constructing the client, before any request is sent.
 - On a redirect to another scheme, host, or port, PUT, PATCH, and DELETE requests with a body throw `APIConnectionError` on HTTP 301, 302, 307, and 308, and POST requests with a body throw `APIConnectionError` on HTTP 307 and 308, without sending the redirected request. HTTP 303 turns any request into a bodyless GET, HTTP 301 and 302 do so for POST, and redirects to the same address or requests without a body are followed as before.
 
 ## 0.23.0 (2026-12-23)

@@ -28,6 +28,25 @@ describe('instantiate client', () => {
     process.env = env;
   });
 
+  test.each(['apiKey', 'bearerToken'])('refuse a line break in %s without quoting the value', (name) => {
+    const build = (): XTwitterScraper => new XTwitterScraper({ [name]: 'synthetic\nmarker' });
+
+    expect(build).toThrow(XTwitterScraper.XTwitterScraperError);
+    expect(build).toThrow(name);
+    expect(build).not.toThrow('synthetic');
+  });
+
+  test.each([
+    ['apiKey', 'x-api-key', 'synthetic-key'],
+    ['bearerToken', 'authorization', 'Bearer synthetic-key'],
+  ])('send %s without the line breaks around it', async (name, header, sent) => {
+    const client = new XTwitterScraper({ [name]: '\nsynthetic-key\n', baseURL: 'http://localhost:5000/' });
+
+    const { req } = await client.buildRequest({ path: '/foo', method: 'get' });
+
+    expect(req.headers.get(header)).toBe(sent);
+  });
+
   describe('defaultHeaders', () => {
     const client = new XTwitterScraper({
       baseURL: 'http://localhost:5000/',
