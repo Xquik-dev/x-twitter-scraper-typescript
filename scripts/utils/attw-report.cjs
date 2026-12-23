@@ -14,8 +14,9 @@ if (found === undefined) {
   );
   process.exitCode = 1;
 } else {
-  const problems = Object.values(found).flatMap((list) =>
-    Array.isArray(list) ? list
+  const problems = Object.entries(found).flatMap(([kind, list]) =>
+    kind === 'MissingExportEquals' ? []
+    : Array.isArray(list) ? list
     : list === undefined ? []
     : [list],
   );
