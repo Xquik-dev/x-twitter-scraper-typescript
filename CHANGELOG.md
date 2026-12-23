@@ -1,14 +1,13 @@
 # Changelog
 
-## 0.23.0 (2026-12-22)
+## 0.23.0 (2026-12-23)
 
-[Full changelog from v0.22.0 to v0.23.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.22.0...v0.23.0)
+This release updates HTTP redirect handling and metadata logging, preserves CommonJS default and named exports for `require('x-twitter-scraper')`, adds webhook delivery replay, expands compose generation and writing steps, and aligns types with strict TypeScript and the live OpenAPI specification.
 
-This release includes a CommonJS runtime breaking change for `require('x-twitter-scraper')`, strips credentials across cross-origin HTTP redirects in `fetchWithRedirects`, adds webhook delivery replay, expands compose generation and writing steps, restricts HTTP and stream logs to named metadata, and aligns types with strict TypeScript and the live OpenAPI specification.
+### Breaking changes
 
-### Breaking runtime changes
-
-- `require('x-twitter-scraper')` now returns the package's exports object, matching its types. Calling `require('x-twitter-scraper')()` throws a `TypeError` (`is not a function`), and `new (require('x-twitter-scraper'))()` throws a `TypeError` (`is not a constructor`). Use `const { XTwitterScraper } = require('x-twitter-scraper')`, `require('x-twitter-scraper').default`, or ESM `import XTwitterScraper from 'x-twitter-scraper'`, then call `new XTwitterScraper(options)`.
+- Clients configured with a custom `baseURL` starting with `http://xquik.com` or `https://www.xquik.com` must use `https://xquik.com/api/v1`. Requests sent to those addresses throw `AuthenticationError` (HTTP 401). The default base URL is not affected.
+- `APIPromise`'s `then` and `catch` pass the rejection reason as `unknown`, not `any`. Narrow it before reading its fields, for example with `err instanceof XTwitterScraper.APIError`.
 
 ### Breaking type changes
 
@@ -18,15 +17,10 @@ This release includes a CommonJS runtime breaking change for `require('x-twitter
 - `KeywordMonitor.eventTypes`, `KeywordCreateParams.eventTypes`, and `KeywordUpdateParams.eventTypes` now use the 10 post events in `KeywordEventType` instead of `EventType`. Keep `EventType` for account monitors.
 - `DraftListResponse.drafts` now uses `DraftDetail`, which adds required `updatedAt`, and `XAccountConnectionChallenge` adds required `challengeId`. Code that builds either object by hand must set those fields.
 - `Error.Code` adds 9 codes: `invalid_language`, `invalid_league`, `invalid_game_id`, `unsupported_league`, `game_not_found`, `unsupported_cursor_parameter`, `x_account_connect_permission_required`, `x_account_mismatch`, and `x_username_taken`. Exhaustive checks on `Error.Code` need cases for them.
-- `APIPromise`'s `then` and `catch` pass the rejection reason as `unknown`, not `any`. Narrow it before reading its fields, for example with `err instanceof XTwitterScraper.APIError`.
 - `Stream`'s async iterator types its return value as `unknown` and the value `next` takes as `undefined`, where both were `any`. `for await` loops compile as before.
 - `fetchOptions` takes the options your runtime's global `fetch` accepts. Its type no longer changes with how your packages are installed, and it no longer accepts `node-fetch`'s `agent`.
 - If TypeScript loads the DOM lib in a Node project, `fetchOptions` rejects undici's `dispatcher`. TypeScript loads the DOM lib when `lib` is unset. Set a proxy there with undici's `setGlobalDispatcher`.
 - `EmbeddedTweet`, `TweetDetail`, and `Event.MonitorPost` extend `SearchTweet`, and `EventDetail.MonitorPost` aliases `Event.MonitorPost`. Every type and field reads as before. Sub-types such as `TweetDetail.Article` alias the `SearchTweet` sub-types, so declaration merges go on the `SearchTweet` sub-type.
-
-### Security
-
-- `fetchWithRedirects` now strips `x-api-key`, `Idempotency-Key`, `Authorization`, `Cookie`, and `Proxy-Authorization` when an HTTP 301, 302, 303, 307, or 308 redirect changes the origin, and keeps those headers removed on every later hop, including redirects back to the original origin. The client follows up to 20 `http:` or `https:` redirects, rejects non-HTTP protocols, refuses to resend streamed request bodies, and leaves explicit `fetchOptions.redirect` values of `'manual'` and `'error'` to `fetch`. In browsers, `redirect: 'manual'` returns an opaque redirect response, so the client throws an `APIError` instead of following redirects.
 
 ### Features
 
@@ -41,6 +35,9 @@ This release includes a CommonJS runtime breaking change for `require('x-twitter
 
 ### Changes
 
+- CommonJS callers can call `require('x-twitter-scraper')` directly or with `new`, and destructure every named export such as `const { XTwitterScraper } = require('x-twitter-scraper')`.
+- The client now handles up to 20 redirects to `http:` and `https:` addresses without resending streamed request bodies. Redirects to a different address omit the headers tied to the configured address, `fetchOptions.redirect` with `'manual'` or `'error'` works as before, and redirects in browser environments end with an `APIError`.
+- HTTP and stream logs emit structured metadata, showing values for standard headers such as `content-type` and `x-request-id` while masking other header values, query values, and redirect paths as `***`. Request bodies, response bodies, custom fetch options, error messages, and raw stream messages are omitted.
 - `Stream.toReadableStream()` returns `ReadableStream<Uint8Array>`. `Stream.fromReadableStream()` takes a stream of `Uint8Array`, `ArrayBuffer`, or string chunks.
 - When an error response's JSON body is `null`, `APIError.error` is `undefined`, matching an empty body.
 - A streamed request body or file upload with a chunk that is not a `Uint8Array` fails with a `TypeError` that names the chunk's type.
@@ -52,7 +49,6 @@ This release includes a CommonJS runtime breaking change for `require('x-twitter
 
 ### Bug fixes
 
-- HTTP and stream logs now keep only named metadata. Header values stay only for standard headers such as `content-type` and `x-request-id`. Other header values, query values, and redirect paths appear as `***`. The logger omits request bodies, response bodies, custom fetch options, error messages, and raw stream messages.
 - `defaultHeaders` given as a `Headers` object or as header pairs were dropped when `X_TWITTER_SCRAPER_CUSTOM_HEADERS` was set. The client now sends both.
 - A negative `maxRetries` retried a failed request without end. The client now treats it as `0`.
 - A `symbol` value in a multipart form threw a `TypeError` while the SDK built its error message. It now fails with the SDK's own message, which names the value.
@@ -62,7 +58,7 @@ This release includes a CommonJS runtime breaking change for `require('x-twitter
 
 - The `tsconfig.json` shipped in `src/` now matches the strict settings the SDK builds with. Editors that open the SDK source through declaration maps no longer flag the old `moduleResolution: node` setting, which TypeScript 6 deprecated.
 - `bin/release-local` signs an SLSA provenance statement as `<archive>.intoto.jsonl` with `cosign attest-blob`, verifies it with `cosign.pub`, limits the signing key to `cosign attest-blob`, and uploads the package archive and verified provenance to a draft GitHub release before publishing that GitHub release.
-- `.github/workflows/release.yml` publishes tagged `v*` releases to npm with provenance through npm OIDC trusted publishing, with no static `NPM_TOKEN`.
+- `.github/workflows/publish-npm.yml` publishes tagged `v*` releases to npm with provenance through npm OIDC trusted publishing, with no static `NPM_TOKEN`.
 
 ## 0.22.0 (2026-11-24)
 

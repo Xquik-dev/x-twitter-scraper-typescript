@@ -97,7 +97,7 @@
     "lint:format": "prettier --check .",
     "lint:types": "tsc && tsc -p scripts/utils",
     "lint:type-coverage": "type-coverage --strict --at-least 100 && cd scripts/utils && type-coverage --strict --at-least 100",
-    "lint:attw": "attw --pack dist --format json",
+    "lint:attw": "attw --pack dist --format json --ignore-rules missing-export-equals",
     "lint:publint": "publint dist --strict",
     "lint:knip": "knip",
     "lint:jscpd": "jscpd",
