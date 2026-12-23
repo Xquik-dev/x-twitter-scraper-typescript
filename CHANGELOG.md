@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- On a redirect to another scheme, host, or port, PUT, PATCH, and DELETE requests with a body throw `APIConnectionError` on HTTP 301, 302, 307, and 308, and POST requests with a body throw `APIConnectionError` on HTTP 307 and 308, without sending the redirected request. HTTP 303 turns any request into a bodyless GET, HTTP 301 and 302 do so for POST, and redirects to the same address or requests without a body are followed as before.
+
 ## 0.23.0 (2026-12-23)
 
 This release updates HTTP redirect handling and metadata logging, preserves CommonJS default and named exports for `require('x-twitter-scraper')`, adds webhook delivery replay, expands compose generation and writing steps, and aligns types with strict TypeScript and the live OpenAPI specification.

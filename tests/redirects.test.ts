@@ -132,6 +132,18 @@ describe('redirects', () => {
     else expect(hops[1]?.headers).toHaveProperty('content-type', 'application/json');
   });
 
+  test.each([307, 308])('refuse to resend a body to another origin after %i', async (status) => {
+    const hops: Array<Hop> = [];
+    const target = await startOrigin(hops, {});
+    const origin = await startOrigin(hops, { '/start': [status, `${target}/end`] });
+
+    await expect(clientFor(origin).post('/start', { body: { text: 'hello' } })).rejects.toThrow(
+      XTwitterScraper.APIConnectionError,
+    );
+
+    expect(hops.map((hop) => hop.path)).toEqual(['/start']);
+  });
+
   test('keep the method and body of a PUT after 302', async () => {
     const hops: Array<Hop> = [];
     const origin = await startOrigin(hops, { '/start': [302, '/end'] });
