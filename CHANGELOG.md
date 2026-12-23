@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.22.1 (2026-12-24)
+
+This maintenance release for the 0.22 line updates HTTP redirect handling. It is published on npm under a dedicated tag, so a plain install continues to select 0.23.0.
+
+### Changes
+
+- Clients configured with a custom `baseURL` starting with `http://xquik.com` or `https://www.xquik.com` must use `https://xquik.com/api/v1`. Requests sent to those addresses throw `AuthenticationError` (HTTP 401). The default base URL is not affected.
+- When following a redirect to another scheme, host, or port, the client sends the redirected request without the headers tied to the configured address. Redirects to the same address keep working as before.
+- On a redirect to another scheme, host, or port, PUT, PATCH, and DELETE requests with a body throw `APIConnectionError` on HTTP 301, 302, 307, and 308, and POST requests with a body throw `APIConnectionError` on HTTP 307 and 308, without sending the redirected request. HTTP 303 turns any request into a bodyless GET, HTTP 301 and 302 do so for POST, and redirects to the same address or requests without a body are followed as before.
+
 ## 0.22.0 (2026-11-24)
 
 [Full changelog from v0.21.0 to v0.22.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.21.0...v0.22.0)
