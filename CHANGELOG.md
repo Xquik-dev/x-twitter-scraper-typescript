@@ -60,7 +60,7 @@ This release updates HTTP redirect handling and metadata logging, preserves Comm
 
 - The `tsconfig.json` shipped in `src/` now matches the strict settings the SDK builds with. Editors that open the SDK source through declaration maps no longer flag the old `moduleResolution: node` setting, which TypeScript 6 deprecated.
 - `bin/release-local` signs an SLSA provenance statement as `<archive>.intoto.jsonl` with `cosign attest-blob`, verifies it with `cosign.pub`, limits the signing key to `cosign attest-blob`, and uploads the package archive and verified provenance to a draft GitHub release before publishing that GitHub release.
-- `.github/workflows/release.yml` publishes tagged `v*` releases to npm with provenance through npm OIDC trusted publishing, with no static `NPM_TOKEN`.
+- `.github/workflows/publish-npm.yml` publishes tagged `v*` releases to npm with provenance through npm OIDC trusted publishing, with no static `NPM_TOKEN`.
 
 ## 0.22.0 (2026-11-24)
 
