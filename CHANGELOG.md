@@ -6,6 +6,10 @@
 
 This release updates HTTP redirect handling and metadata logging, preserves CommonJS default and named exports for `require('x-twitter-scraper')`, adds webhook delivery replay, expands compose generation and writing steps, and aligns types with strict TypeScript and the live OpenAPI specification.
 
+### Breaking changes
+
+- Clients configured with a custom `baseURL` starting with `http://xquik.com` or `https://www.xquik.com` must use `https://xquik.com/api/v1`. Requests sent to those addresses throw `AuthenticationError` (HTTP 401). The default base URL is not affected.
+
 ### Breaking type changes
 
 - TypeScript 5.7 or later is required when `skipLibCheck` is `false`. Root-loaded declaration files now use `Uint8Array<ArrayBuffer>` (TypeScript 5.7+), `AsyncIterable<Item, unknown, undefined>` (TypeScript 5.6+), and `export type *` (TypeScript 5.0+).
