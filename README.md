@@ -674,7 +674,7 @@ Per-operation credit rates deduct from the same shared credit pool.
 - **DMs & standard writes.** 10 credits per call (USD 0.0015 on PAYG for direct messages, likes, reposts, follows, media uploads, and related writes).
 - **X sign-in for writes.** 10 credits only when a write needs a fresh session, refunded if sign-in fails.
 - **Posts, tweets & replies.** 30 credits per text-only call (USD 0.0045 on PAYG). Attached media adds 2 credits (USD 0.0003) per started MB.
-- **Active monitors.** 30 credits per active monitor-hour (USD 0.0045 on PAYG), with webhooks included. Account and keyword monitors check every second, and tweet monitors check every 2 to 4 seconds.
+- **Active monitors.** 30 credits per active monitor-hour (USD 0.0045 on PAYG), with webhooks included.
 - **Empty, failed, or filtered calls.** 0 credits (USD 0).
 
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
