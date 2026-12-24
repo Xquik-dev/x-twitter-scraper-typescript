@@ -19,6 +19,17 @@ export const isPresent = <T>(value: T): value is NonNullable<T> => value !== nul
 export const isNonEmptyString = (value: string | null | undefined): value is string =>
   isPresent(value) && value !== '';
 
+/** Trims a credential and checks that an HTTP header can hold it. */
+export const credential = (name: string, value: string | null): string | null => {
+  const trimmed = value?.trim() ?? null;
+  if (trimmed !== null && /[^\t -~\u0080-\u00ff]/.test(trimmed)) {
+    throw new XTwitterScraperError(
+      `\`${name}\` contains a line break or another character that HTTP headers reject.`,
+    );
+  }
+  return trimmed;
+};
+
 export function maybeObj(x: unknown): object {
   if (typeof x !== 'object') {
     return {};

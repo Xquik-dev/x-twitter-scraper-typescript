@@ -57,6 +57,9 @@ export async function fetchWithRedirects(
       throw new TypeError('Cannot resend a streamed request body after a redirect.');
     }
     if (target.origin !== new URL(url).origin) {
+      if (request.body !== undefined && request.body !== null) {
+        throw new TypeError('Cannot resend a request body to another origin after a redirect.');
+      }
       for (const name of ORIGIN_HEADERS) headers.delete(name);
     }
     request.headers = headers;
