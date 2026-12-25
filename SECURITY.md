@@ -24,7 +24,7 @@ Critical vulnerabilities receive immediate priority.
 
 Maintainers coordinate disclosure timing with the reporter.
 
-Public advisories will credit reporters unless they request anonymity.
+Confirmed reports are credited on the [security acknowledgments](https://xquik.com/en/security-acknowledgments) page unless the reporter requests anonymity.
 
 ## Security boundary
 
@@ -81,8 +81,6 @@ cosign verify-blob-attestation --key cosign.pub --type slsaprovenance1 \
 Keep exploit details inside GitHub's private vulnerability process.
 
 Add regression tests for every corrected vulnerability.
-
-Identify affected and fixed versions in advisories.
 
 Publish a fixed release before public technical disclosure.
 
