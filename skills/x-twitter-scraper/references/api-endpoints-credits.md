@@ -16,10 +16,10 @@ Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, de
 Empty searches, failed calls, retries, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
 
-- Pay-as-you-go top-ups start from USD 10 (66,666 credits) at USD 0.00015 per result (USD 0.15 per 1,000), and credits never expire.
-- Starter costs USD 20 a month for 140,000 credits (USD 0.000143 per result, or USD 0.143 per 1,000).
-- Pro costs USD 99 a month for 770,000 credits (USD 0.000129 per result, or USD 0.129 per 1,000).
-- Business costs USD 199 a month for 1,670,000 credits (USD 0.000119 per result, or USD 0.119 per 1,000, up to 20% off PAYG). Unused monthly credits carry over.
+- Pay-as-you-go top-ups start from USD 10 (66,666 credits) at USD 0.00015 per result, and credits never expire.
+- Starter costs USD 20 a month for 140,000 credits (USD 0.000143 per result).
+- Pro costs USD 99 a month for 770,000 credits (USD 0.000129 per result).
+- Business costs USD 199 a month for 1,670,000 credits (USD 0.00012 per result, up to 20% off PAYG). Unused monthly credits carry over.
 - Standard public reads cost 1 credit (USD 0.00015 on PAYG), AI-analyzed posts cost 2 credits (USD 0.0003), and X Articles cost 5 credits (USD 0.00075).
 - Tweets and replies cost 30 credits (USD 0.0045 on PAYG), plus 2 credits (USD 0.0003) per started media MB.
 - Direct messages, media uploads, and standard write actions cost 10 credits (USD 0.0015 on PAYG). Fresh X sign-in for writes costs 10 credits when needed and is refunded if sign-in fails.

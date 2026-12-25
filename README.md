@@ -11,7 +11,7 @@ Read profiles, followers, Twitter trends, monitor alerts & X (Twitter) webhooks 
 Strict TypeScript types cover every request & response.
 
 Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
-Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result (USD 0.15 per 1,000), and Business plans drop that rate to USD 0.000119 (USD 0.119 per 1,000).
+Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012.
 Empty searches, failed calls, retries, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or marketplaces.
 Public reads and search run on Xquik's own infrastructure with no X (Twitter) developer account, no cookies, and no connected X account.
@@ -24,7 +24,7 @@ Xquik is independent & not affiliated with X Corp.
 
 <!-- trust:win:start -->
 
-The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 1,000. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.173 per 1,000. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
+The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.00015 per tweet. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.000173 per tweet. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
 
 <!-- trust:win:end -->
 
@@ -655,15 +655,15 @@ Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, de
 Empty searches, failed calls, bad input, retries, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify and RapidAPI.
 Hosted Apify Actors require a paid Apify plan.
-Official X API pay-per-usage docs list $0.005 per post read (USD 5.00 per 1,000).
-Xquik PAYG costs $0.00015 per result (USD 0.15 per 1,000), and Business drops that rate to $0.000119 per result.
+Official X API pay-per-usage docs list $0.005 per post read.
+Xquik PAYG costs $0.00015 per result, and Business drops that rate to $0.00012 per result.
 
-| Plan or option | Price          | Included credits          | Effective rate per 1,000 results | Notes                                |
-| -------------- | -------------- | ------------------------- | -------------------------------- | ------------------------------------ |
-| Pay-as-you-go  | USD 10 minimum | 66,666 credits            | USD 0.15 (USD 0.00015 each)      | Credits never expire.                |
-| Starter        | USD 20 / month | 140,000 credits           | USD 0.143 (USD 0.000143 each)    | Saves 4% vs PAYG, unused roll over.  |
-| Pro            | USD 99 / month | 770,000 credits           | USD 0.129 (USD 0.000129 each)    | Saves 14% vs PAYG, unused roll over. |
-| Business       | USD 199 / mo   | 1,670,000 credits (1.67M) | USD 0.119 (USD 0.000119 each)    | Saves 20% vs PAYG, unused roll over. |
+| Plan or option | Price          | Included credits          | Effective rate per result | Notes                                |
+| -------------- | -------------- | ------------------------- | ------------------------- | ------------------------------------ |
+| Pay-as-you-go  | USD 10 minimum | 66,666 credits            | USD 0.00015               | Credits never expire.                |
+| Starter        | USD 20 / month | 140,000 credits           | USD 0.000143              | Saves 4% vs PAYG, unused roll over.  |
+| Pro            | USD 99 / month | 770,000 credits           | USD 0.000129              | Saves 14% vs PAYG, unused roll over. |
+| Business       | USD 199 / mo   | 1,670,000 credits (1.67M) | USD 0.00012               | Saves 20% vs PAYG, unused roll over. |
 
 Per-operation credit rates deduct from the same shared credit pool.
 
@@ -695,7 +695,7 @@ This SDK calls that API & tweet scraper, not the official X API.
 ### How does Xquik X (Twitter) API pricing work?
 
 Xquik is the cheapest X (Twitter) API option and charges only for delivered, unique, filter-matching results.
-X (Twitter) API pay-as-you-go top-ups start from USD 10 at USD 0.00015 per result (USD 0.15 per 1,000).
+X (Twitter) API pay-as-you-go top-ups start from USD 10 at USD 0.00015 per result.
 Monthly plans are Starter at USD 20 (140,000 credits), Pro at USD 99 (770,000 credits), and Business at USD 199 (1.67M credits).
 Business saves up to 20% over PAYG, and unused monthly credits carry over.
 Tweets and replies cost 30 credits, DMs and standard writes cost 10 credits, and active monitors cost 30 credits per monitor-hour.
