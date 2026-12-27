@@ -1,4 +1,4 @@
-# X (Twitter) API TypeScript SDK & Scraper by Xquik
+# X (Twitter) API TypeScript SDK & scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
@@ -7,20 +7,20 @@
 This X (Twitter) API TypeScript SDK calls the Xquik X (Twitter) REST API.
 It is a typed client for the Xquik X (Twitter) data API in Node.js, Bun, Deno, and JavaScript.
 Use this Twitter scraper TypeScript SDK for Twitter search and to scrape tweets and posts.
-Read profiles, followers, Twitter trends, monitor alerts & X (Twitter) webhooks with the same client.
-Strict TypeScript types cover every request & response.
+Read profiles, followers, Twitter trends, monitor alerts, and X (Twitter) webhooks with the same client.
+Strict TypeScript types cover every request and response.
 
-Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of rival list prices, billed per unique, delivered, filter-matching result.
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012.
-Empty searches, failed calls, retries, and filtered-out rows cost 0 credits.
+Empty searches, failed calls, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or marketplaces.
 Public reads and search run on Xquik's own infrastructure with no X (Twitter) developer account, no cookies, and no connected X account.
 Connected X accounts handle only posting and write actions.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
-Xquik charges only for delivered, unique, filter-matching results & never pads rows.
-Xquik is independent & not affiliated with X Corp.
+Xquik charges only for delivered, unique, filter-matching results and never pads rows.
+Xquik is independent and not affiliated with X Corp.
 
 <!-- trust:win:start -->
 
@@ -77,7 +77,7 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 ## Fastest JavaScript X (Twitter) scraper library
 
 Use this Twitter scraper JavaScript library and tweet scraper on Xquik infrastructure.
-Each page is 1 SDK call, with no browser & no X login.
+Each page is 1 SDK call, with no browser and no X login.
 `client.x.tweets.search()` accepts `limit`, while paginated user timeline and follower reads accept `pageSize`.
 Read the p99 server read time under [Benchmarks & usage](#benchmarks--usage).
 
@@ -93,8 +93,8 @@ for (const tweet of timeline.tweets) console.log(tweet.id, tweet.text);
 
 TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
 Migrate TwitterAPI.io or `twitter-api-v2` Node.js and TypeScript workloads to this typed X (Twitter) API TypeScript SDK in a few lines.
-Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
-Empty searches, retries, failed calls, and filtered-out rows cost 0 credits.
+Xquik is the cheapest active TwitterAPI.io alternative regardless of rival list prices, at USD 0.00015 per unique, delivered, filter-matching result.
+Empty searches, failed calls, and filtered-out rows cost 0 credits.
 
 `client.x.tweets.search()` accepts `limit`, while timeline, follower, following, and reply reads such as `client.x.users.retrieveTweets()`, `client.x.users.retrieveFollowers()`, `client.x.users.retrieveFollowing()`, and `client.x.tweets.getReplies()` accept `pageSize`.
 
@@ -494,8 +494,8 @@ Log output omits request bodies, response bodies, custom fetch options, error me
 ### Custom logger
 
 The SDK logs through `globalThis.console` by default. Pass a custom logger instead.
-It works with [pino](https://www.npmjs.com/package/pino), [winston](https://www.npmjs.com/package/winston) & [bunyan](https://www.npmjs.com/package/bunyan).
-It also works with [consola](https://www.npmjs.com/package/consola), [signale](https://www.npmjs.com/package/signale) & [@std/log](https://jsr.io/@std/log).
+It works with [pino](https://www.npmjs.com/package/pino), [winston](https://www.npmjs.com/package/winston), and [bunyan](https://www.npmjs.com/package/bunyan).
+It also works with [consola](https://www.npmjs.com/package/consola), [signale](https://www.npmjs.com/package/signale), and [@std/log](https://jsr.io/@std/log).
 
 The `logLevel` option still controls custom logger output.
 
@@ -644,36 +644,35 @@ Open an [issue](https://github.com/Xquik-dev/x-twitter-scraper-typescript/issues
 ## Runtime support
 
 The package requires [maintained Node.js](https://endoflife.date/nodejs) 20 or later.
-It also detects Deno, edge runtimes & browsers.
+It also detects Deno, edge runtimes, and browsers.
 The SDK does not support React Native.
 
 Request another runtime in a GitHub issue.
 
 ## Pricing & plans
 
-Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
-Empty searches, failed calls, bad input, retries, duplicates, and filtered-out rows cost 0 credits.
+Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of rival list prices, billed per unique, delivered, filter-matching result.
+Empty searches, failed calls, bad input, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify and RapidAPI.
 Hosted Apify Actors require a paid Apify plan.
-Official X API pay-per-usage docs list $0.005 per post read.
-Xquik PAYG costs $0.00015 per result, and Business drops that rate to $0.00012 per result.
+Xquik PAYG costs USD 0.00015 per result, and Business drops that rate to USD 0.00012 per result.
 
-| Plan or option | Price          | Included credits          | Effective rate per result | Notes                                |
-| -------------- | -------------- | ------------------------- | ------------------------- | ------------------------------------ |
-| Pay-as-you-go  | USD 10 minimum | 66,666 credits            | USD 0.00015               | Credits never expire.                |
-| Starter        | USD 20 / month | 140,000 credits           | USD 0.000143              | Saves 4% vs PAYG, unused roll over.  |
-| Pro            | USD 99 / month | 770,000 credits           | USD 0.000129              | Saves 14% vs PAYG, unused roll over. |
-| Business       | USD 199 / mo   | 1,670,000 credits (1.67M) | USD 0.00012               | Saves 20% vs PAYG, unused roll over. |
+| Plan or option | Price             | Included credits          | Effective rate per result | Notes                                    |
+| -------------- | ----------------- | ------------------------- | ------------------------- | ---------------------------------------- |
+| Pay-as-you-go  | USD 10 minimum    | 66,666 credits            | USD 0.00015               | Credits never expire.                    |
+| Starter        | USD 20 per month  | 140,000 credits           | USD 0.000143              | Saves 4% versus PAYG, unused roll over.  |
+| Pro            | USD 99 per month  | 770,000 credits           | USD 0.000129              | Saves 14% versus PAYG, unused roll over. |
+| Business       | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.00012               | Saves 20% versus PAYG, unused roll over. |
 
 Per-operation credit rates deduct from the same shared credit pool.
 
-- **Public reads & lookups.** 1 credit per unique, delivered, filter-matching result or single lookup (USD 0.00015 on PAYG).
+- **Public reads and lookups.** 1 credit per unique, delivered, filter-matching result or single lookup (USD 0.00015 on PAYG).
 - **Live trends.** 1 credit per request (`GET /x/trends`, `GET /trends`), however many trends it returns (USD 0.00015 per request on PAYG).
 - **AI-analyzed posts.** 2 credits per analyzed post (USD 0.0003 on PAYG).
 - **X Articles.** 5 credits per call (USD 0.00075 on PAYG).
-- **DMs & standard writes.** 10 credits per call (USD 0.0015 on PAYG for direct messages, likes, reposts, follows, media uploads, and related writes).
+- **DMs and standard writes.** 10 credits per call (USD 0.0015 on PAYG for direct messages, likes, reposts, follows, media uploads, and related writes).
 - **X sign-in for writes.** 10 credits only when a write needs a fresh session, refunded if sign-in fails.
-- **Posts, tweets & replies.** 30 credits per text-only call (USD 0.0045 on PAYG). Attached media adds 2 credits (USD 0.0003) per started MB.
+- **Posts, tweets, and replies.** 30 credits per text-only call (USD 0.0045 on PAYG). Attached media adds 2 credits (USD 0.0003) per started MB.
 - **Active monitors.** 30 credits per active monitor-hour (USD 0.0045 on PAYG), with webhooks included. Account and keyword monitors check every second, and tweet monitors check every 2 to 4 seconds.
 - **Empty, failed, or filtered calls.** 0 credits (USD 0).
 

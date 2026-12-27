@@ -89,7 +89,7 @@ Require explicit approval before these calls.
 - Non-public user data (DM history, notifications, bookmarks, bookmark folders, and home timelines).
 - Posts, replies, deletes, likes, reposts, follows, or messages.
 - Profile, media, or Community changes.
-- Monitors, webhooks, or other persistent resources.
+- Monitors, persistent resources, and MCP-allowed webhook calls (test, replay with `POST /webhooks/{id}/replay`, resume, or pause with `DELETE /webhooks/{id}`).
 - Metered bulk jobs.
 
 Show the exact account, target, payload, destination, and estimate when relevant.
@@ -113,13 +113,14 @@ Deduplicate restarted results by stable ID.
 
 Keep these operation classes outside MCP.
 
+- Webhook creation (`POST /webhooks`), webhook updates (`PATCH /webhooks/{id}`), and Telegram links (`POST /webhooks/telegram`). Manage them in the dashboard at `https://dashboard.xquik.com/en/monitors/webhooks` or over REST outside chat, never over MCP. Keeping these operations outside MCP keeps signing secrets out of model context and prevents destination redirects.
 - Binary downloads.
 - API key management.
 - Checkout redirects and saved-payment top-ups.
 - Guest wallet creation, status, and top-ups.
 - Public agent-discovery routes.
 
-Use REST or the dashboard for those workflows.
+Use the dashboard or REST for those workflows.
 
 ## Failure handling
 

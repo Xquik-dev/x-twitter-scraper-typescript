@@ -1,6 +1,7 @@
 # Xquik REST API endpoints for monitors
 
-Active monitors check every second for 30 credits per active monitor-hour.
+Active monitors cost 30 credits per active monitor-hour.
+Account and keyword monitors check every second, and tweet monitors check every 2 to 4 seconds.
 Events and webhook deliveries are included with no monitor count limit.
 
 ### Create monitor
