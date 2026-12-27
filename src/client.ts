@@ -196,6 +196,37 @@ import { credential, isEmptyObj } from './internal/utils/values';
 
 const DEFAULT_BASE_URL = 'https://xquik.com/api/v1';
 
+const invalidRequestURL = () =>
+  new Errors.XTwitterScraperError('Request URL must match the configured baseURL origin.');
+
+function hasEmptyUserinfo(input: string, base?: URL): boolean {
+  const at = input.indexOf('@');
+  if (at === -1) return false;
+
+  let start = 0;
+  while (input.charCodeAt(start) <= 0x20) start++;
+  const prefix = input.slice(start, at).replace(/[\t\n\r]/g, '');
+  return base === undefined ? /^https?:[\\/]*:?$/i.test(prefix) : /^(?:https?:)?[\\/]{2,}:?$/i.test(prefix);
+}
+
+function parseRequestURL(input: string, base?: URL): URL {
+  let url: URL;
+  try {
+    url = new URL(input, base);
+  } catch {
+    throw invalidRequestURL();
+  }
+  if (
+    (url.protocol !== 'https:' && url.protocol !== 'http:') ||
+    url.username !== '' ||
+    url.password !== '' ||
+    hasEmptyUserinfo(input, base)
+  ) {
+    throw invalidRequestURL();
+  }
+  return url;
+}
+
 export interface ClientOptions {
   /**
    * Defaults to process.env['X_TWITTER_SCRAPER_API_KEY'].
@@ -460,21 +491,27 @@ export class XTwitterScraper {
     return Errors.APIError.generate(status, error, message, headers);
   }
 
-  #requestURL(input: string, baseURL = this.baseURL): URL {
-    const url = isAbsoluteURL(input) ? new URL(input) : new URL(input, baseURL);
-    const base = new URL(this.baseURL);
-    if (url.origin === 'null' || url.protocol !== base.protocol || url.origin !== base.origin) {
-      throw new Errors.XTwitterScraperError('Request URL must match the configured baseURL origin.');
+  #requestURL(input: string, baseDirectory?: string): { base: URL; url: URL } {
+    const configured = parseRequestURL(this.baseURL);
+    const base =
+      baseDirectory === undefined || baseDirectory === this.baseURL ?
+        configured
+      : parseRequestURL(baseDirectory);
+    if (baseDirectory !== undefined && !base.pathname.endsWith('/')) base.pathname += '/';
+
+    const url = parseRequestURL(input, isAbsoluteURL(input) ? undefined : base);
+    if (base.origin !== configured.origin || url.origin !== configured.origin) {
+      throw invalidRequestURL();
     }
-    return url;
+    return { base, url };
   }
 
   buildURL(path: string, query: object | null | undefined, defaultBaseURL?: string): string {
     const baseURL =
       !this.#baseURLOverridden() && isNonEmptyString(defaultBaseURL) ? defaultBaseURL : this.baseURL;
-    const url = this.#requestURL(path, baseURL.endsWith('/') ? baseURL : `${baseURL}/`);
+    const { base, url } = this.#requestURL(path, baseURL);
     if (path.startsWith('/') && !path.startsWith('//')) {
-      url.pathname = new URL(baseURL).pathname.replace(/\/$/, '') + url.pathname;
+      url.pathname = base.pathname.replace(/\/$/, '') + url.pathname;
     }
 
     const defaultQuery = this.defaultQuery();
@@ -697,7 +734,7 @@ export class XTwitterScraper {
     controller: AbortController,
   ): Promise<Response> {
     const isRequest = typeof url === 'object' && 'url' in url;
-    const target = this.#requestURL(isRequest ? url.url : String(url));
+    const { url: target } = this.#requestURL(isRequest ? url.url : String(url));
     const input = isRequest ? url : target.href;
     const { signal, method, ...options } = init ?? {};
     const abort = this._makeAbort(controller);

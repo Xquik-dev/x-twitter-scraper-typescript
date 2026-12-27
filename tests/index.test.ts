@@ -30,11 +30,34 @@ describe('first request origin', () => {
     'Request URL must match the configured baseURL origin.',
   );
 
+  const expectOriginError = async (request: Promise<unknown>) => {
+    const error = await request.catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(XTwitterScraper.XTwitterScraperError);
+    expect(error).toHaveProperty('message', originError.message);
+    expect(error).not.toHaveProperty('input');
+    expect(error).not.toHaveProperty('base');
+    expect(error).not.toHaveProperty('cause');
+  };
+
   test.each([
     'https://other.example.test/path?key=private#fragment',
     'https://api.example.test.other.example.test/path',
     'https://api.example.test@other.example.test/path',
+    'https://user:secretpass@api.example.test/path',
+    'https://user@api.example.test/path',
+    'https://:secretpass@api.example.test/path',
+    'https://@api.example.test/path',
+    '//user:secretpass@api.example.test/path',
+    '//:@api.example.test/path',
+    ' \t/\n/@api.example.test/path',
+    'https:\\\\@api.example.test\\path',
+    'https://user:secretpass@[invalid/path?key=private',
+    '//api.example.test:invalid/path?key=private',
     'http://api.example.test/path',
+    'ftp://api.example.test/path',
+    'ws://api.example.test/path',
+    'wss://api.example.test/path',
+    'file:///path',
     'https://api.example.test:8443/path',
     '//other.example.test/path',
     '//api.example.test:8443/path',
@@ -46,40 +69,76 @@ describe('first request origin', () => {
   ])('rejects %s before building auth headers', async (path) => {
     const { client, fetch } = clientFor();
 
-    await expect(client.get(path)).rejects.toThrow(originError);
+    await expectOriginError(client.get(path));
     await expect(client.buildRequest({ method: 'post', path })).rejects.toThrow(originError);
     expect(() => client.buildURL(path, null)).toThrow(originError);
+    await expectOriginError(client.fetchWithTimeout(path, undefined, 1000, new AbortController()));
     expect(client.authHeaders).not.toHaveBeenCalled();
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
-  test('rejects a foreign per-request defaultBaseURL override', async () => {
-    const { client, fetch } = clientFor('https://xquik.com/api/v1');
-    const defaultBaseURL = 'https://other.example.test/v2';
-
-    await expect(client.x.getArticle('123', {}, { defaultBaseURL })).rejects.toThrow(originError);
-    expect(() => client.buildURL('/foo', null, defaultBaseURL)).toThrow(originError);
-    expect(client.authHeaders).not.toHaveBeenCalled();
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
-  test('rejects a foreign URL in fetchWithTimeout', async () => {
-    const { client, fetch } = clientFor();
-    const url = 'https://other.example.test/path';
-    const init = { headers: { Authorization: 'Bearer test-token' } };
-
-    for (const input of [url, new URL(url), new Request(url, init), '//other.example.test/path']) {
-      await expect(client.fetchWithTimeout(input, init, 1000, new AbortController())).rejects.toThrow(
-        originError,
-      );
-    }
     expect(fetch).not.toHaveBeenCalled();
   });
 
   test.each([
-    ['/foo', 'https://api.example.test/v1/foo'],
-    ['https://API.EXAMPLE.TEST:443/foo', 'https://api.example.test/foo'],
-    ['//api.example.test/foo', 'https://api.example.test/foo'],
+    'https://user:secretpass@api.example.test/v1',
+    'https://@api.example.test/v1',
+    'https://:@api.example.test/v1',
+    'https://[invalid/v1?key=private',
+    'ftp://api.example.test/v1',
+    'ws://api.example.test/v1',
+    'wss://api.example.test/v1',
+    'file:///v1',
+  ])('rejects %s before building auth headers', async (baseURL) => {
+    const { client, fetch } = clientFor(baseURL);
+
+    await expectOriginError(client.get('/foo'));
+    await expectOriginError(client.get('https://api.example.test/foo'));
+    await expectOriginError(client.fetchWithTimeout('/foo', undefined, 1000, new AbortController()));
+    expect(client.authHeaders).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    'https://other.example.test/v2',
+    'https://user:secretpass@xquik.com/v2',
+    'https://@xquik.com/v2',
+    'https://[invalid/v2?key=private',
+    'ftp://xquik.com/v2',
+    'ws://xquik.com/v2',
+    'wss://xquik.com/v2',
+    'file:///v2',
+  ])('defaultBaseURL %s', async (defaultBaseURL) => {
+    const { client, fetch } = clientFor('https://xquik.com/api/v1');
+
+    await expectOriginError(client.x.getArticle('123', {}, { defaultBaseURL }));
+    expect(() => client.buildURL('/foo', null, defaultBaseURL)).toThrow(originError);
+    expect(() => client.buildURL('https://xquik.com/foo', null, defaultBaseURL)).toThrow(originError);
+    expect(client.authHeaders).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('fetchWithTimeout', async () => {
+    const { client, fetch } = clientFor();
+    const url = 'https://other.example.test/path';
+    const userinfo = 'https://user:secretpass@api.example.test/path';
+    const init = { headers: { Authorization: 'Bearer test-token' } };
+
+    for (const input of [
+      url,
+      new URL(url),
+      new Request(url, init),
+      '//other.example.test/path',
+      new URL(userinfo),
+    ]) {
+      await expectOriginError(client.fetchWithTimeout(input, init, 1000, new AbortController()));
+    }
+    expect(client.authHeaders).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['/foo', 'https://api.example.test/v1/foo?limit=1'],
+    ['https://API.EXAMPLE.TEST:443/foo', 'https://api.example.test/foo?limit=1'],
+    ['//api.example.test/foo', 'https://api.example.test/foo?limit=1'],
+    ['/users/@handle?q=a@b.com', 'https://api.example.test/v1/users/@handle?q=a%40b.com&limit=1'],
   ])('allows the configured origin for %s', async (path, expected) => {
     const { client, fetch } = clientFor();
 
@@ -88,7 +147,7 @@ describe('first request origin', () => {
     expect(client.authHeaders).toHaveBeenCalledOnce();
     expect(fetch).toHaveBeenCalledOnce();
     const [url, init] = fetch.mock.calls[0] ?? [];
-    expect(url).toBe(`${expected}?limit=1`);
+    expect(url).toBe(expected);
     expect(headersOf(init).get('authorization')).toBe('Bearer test-token');
     expect(headersOf(init).get('x-api-key')).toBe('test-key');
   });
