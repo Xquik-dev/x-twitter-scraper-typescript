@@ -460,13 +460,22 @@ export class XTwitterScraper {
     return Errors.APIError.generate(status, error, message, headers);
   }
 
+  #requestURL(input: string, baseURL = this.baseURL): URL {
+    const url = isAbsoluteURL(input) ? new URL(input) : new URL(input, baseURL);
+    const base = new URL(this.baseURL);
+    if (url.origin === 'null' || url.protocol !== base.protocol || url.origin !== base.origin) {
+      throw new Errors.XTwitterScraperError('Request URL must match the configured baseURL origin.');
+    }
+    return url;
+  }
+
   buildURL(path: string, query: object | null | undefined, defaultBaseURL?: string): string {
     const baseURL =
       !this.#baseURLOverridden() && isNonEmptyString(defaultBaseURL) ? defaultBaseURL : this.baseURL;
-    const url =
-      isAbsoluteURL(path) ?
-        new URL(path)
-      : new URL(baseURL + (baseURL.endsWith('/') && path.startsWith('/') ? path.slice(1) : path));
+    const url = this.#requestURL(path, baseURL.endsWith('/') ? baseURL : `${baseURL}/`);
+    if (path.startsWith('/') && !path.startsWith('//')) {
+      url.pathname = new URL(baseURL).pathname.replace(/\/$/, '') + url.pathname;
+    }
 
     const defaultQuery = this.defaultQuery();
     const pathQuery = Object.fromEntries(url.searchParams);
@@ -687,6 +696,9 @@ export class XTwitterScraper {
     ms: number,
     controller: AbortController,
   ): Promise<Response> {
+    const isRequest = typeof url === 'object' && 'url' in url;
+    const target = this.#requestURL(isRequest ? url.url : String(url));
+    const input = isRequest ? url : target.href;
     const { signal, method, ...options } = init ?? {};
     const abort = this._makeAbort(controller);
     signal?.addEventListener('abort', abort, { once: true });
@@ -710,7 +722,7 @@ export class XTwitterScraper {
     }
 
     try {
-      return await fetchWithRedirects(this.fetch, url, fetchOptions, !isReadableBody);
+      return await fetchWithRedirects(this.fetch, input, fetchOptions, !isReadableBody);
     } finally {
       clearTimeout(timeout);
     }
