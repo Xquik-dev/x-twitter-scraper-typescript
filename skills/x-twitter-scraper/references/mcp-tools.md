@@ -89,7 +89,7 @@ Require explicit approval before these calls.
 - Non-public user data (DM history, notifications, bookmarks, bookmark folders, and home timelines).
 - Posts, replies, deletes, likes, reposts, follows, or messages.
 - Profile, media, or Community changes.
-- Monitors, persistent resources, and MCP-allowed webhook calls (test, resume, or pause with `DELETE /webhooks/{id}`).
+- Monitors, persistent resources, and MCP-allowed webhook calls (test, replay with `POST /webhooks/{id}/replay`, resume, or pause with `DELETE /webhooks/{id}`).
 - Metered bulk jobs.
 
 Show the exact account, target, payload, destination, and estimate when relevant.
