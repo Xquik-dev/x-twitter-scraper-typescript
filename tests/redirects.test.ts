@@ -76,6 +76,23 @@ afterEach(() => {
   }
 });
 
+test('sends no first request to a different port', async () => {
+  const hops: Array<Hop> = [];
+  const origin = await startOrigin(hops, {});
+  const target = await startOrigin(hops, {});
+  const client = clientFor(origin);
+
+  await expect(client.get(`${target}/start`)).rejects.toThrow(XTwitterScraper.XTwitterScraperError);
+  await expect(client.get(`//${new URL(target).host}/start`)).rejects.toThrow(
+    XTwitterScraper.XTwitterScraperError,
+  );
+  expect(hops).toEqual([]);
+
+  await client.get(`${origin}/start`);
+  expect(hops).toHaveLength(1);
+  expectOriginHeaders(hops[0], true);
+});
+
 describe('redirects', () => {
   test.each([301, 302, 303, 307, 308])(
     'keep origin headers on the original origin after %i',
