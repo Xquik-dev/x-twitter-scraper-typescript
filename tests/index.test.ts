@@ -16,6 +16,84 @@ const headersOf = (init: RequestInit | undefined): Headers => {
 };
 const defaultFetch = fetch;
 
+describe('first request origin', () => {
+  class Client extends XTwitterScraper {
+    override authHeaders = vi.fn(super.authHeaders.bind(this));
+  }
+
+  const clientFor = (baseURL = 'https://api.example.test/v1') => {
+    const fetch = vi.fn<typeof globalThis.fetch>(() => Promise.resolve(Response.json({})));
+    const client = new Client({ apiKey: 'test-key', bearerToken: 'test-token', baseURL, fetch });
+    return { client, fetch };
+  };
+  const originError = new XTwitterScraper.XTwitterScraperError(
+    'Request URL must match the configured baseURL origin.',
+  );
+
+  test.each([
+    'https://other.example.test/path?key=private#fragment',
+    'https://api.example.test.other.example.test/path',
+    'https://api.example.test@other.example.test/path',
+    'http://api.example.test/path',
+    'https://api.example.test:8443/path',
+    '//other.example.test/path',
+    '//api.example.test:8443/path',
+    String.raw`\\other.example.test\path`,
+    ' \t//other.example.test/path',
+    ' /\n/other.example.test/path',
+    ' https://other.example.test/path',
+    'blob:https://api.example.test/path',
+  ])('rejects %s before building auth headers', async (path) => {
+    const { client, fetch } = clientFor();
+
+    await expect(client.get(path)).rejects.toThrow(originError);
+    await expect(client.buildRequest({ method: 'post', path })).rejects.toThrow(originError);
+    expect(() => client.buildURL(path, null)).toThrow(originError);
+    expect(client.authHeaders).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('rejects a foreign per-request defaultBaseURL override', async () => {
+    const { client, fetch } = clientFor('https://xquik.com/api/v1');
+    const defaultBaseURL = 'https://other.example.test/v2';
+
+    await expect(client.x.getArticle('123', {}, { defaultBaseURL })).rejects.toThrow(originError);
+    expect(() => client.buildURL('/foo', null, defaultBaseURL)).toThrow(originError);
+    expect(client.authHeaders).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test('rejects a foreign URL in fetchWithTimeout', async () => {
+    const { client, fetch } = clientFor();
+    const url = 'https://other.example.test/path';
+    const init = { headers: { Authorization: 'Bearer test-token' } };
+
+    for (const input of [url, new URL(url), new Request(url, init), '//other.example.test/path']) {
+      await expect(client.fetchWithTimeout(input, init, 1000, new AbortController())).rejects.toThrow(
+        originError,
+      );
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['/foo', 'https://api.example.test/v1/foo'],
+    ['https://API.EXAMPLE.TEST:443/foo', 'https://api.example.test/foo'],
+    ['//api.example.test/foo', 'https://api.example.test/foo'],
+  ])('allows the configured origin for %s', async (path, expected) => {
+    const { client, fetch } = clientFor();
+
+    await client.get(path, { query: { limit: 1 } });
+
+    expect(client.authHeaders).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledOnce();
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(url).toBe(`${expected}?limit=1`);
+    expect(headersOf(init).get('authorization')).toBe('Bearer test-token');
+    expect(headersOf(init).get('x-api-key')).toBe('test-key');
+  });
+});
+
 describe('instantiate client', () => {
   const env = process.env;
 
@@ -412,8 +490,8 @@ describe('instantiate client', () => {
 
     test('in request options', () => {
       const client = new XTwitterScraper({ apiKey: 'My API Key', bearerToken: 'My Bearer Token' });
-      expect(client.buildURL('/foo', null, 'http://localhost:5000/option')).toEqual(
-        'http://localhost:5000/option/foo',
+      expect(client.buildURL('/foo', null, 'https://xquik.com/option')).toEqual(
+        'https://xquik.com/option/foo',
       );
     });
 

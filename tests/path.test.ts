@@ -2,9 +2,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { XTwitterScraperError } from 'x-twitter-scraper';
 import { createPathTagFunction, encodeURIPath } from 'x-twitter-scraper/internal/utils/path';
 import { inspect } from 'node:util';
 import { runInNewContext } from 'node:vm';
+import { fixtureClient } from './fixture-client';
 import { valueAt } from './value-at';
 
 describe('path template tag function', () => {
@@ -457,5 +459,58 @@ describe('encodeURIPath', () => {
 
   test("leaves '@' intact", () => {
     expect(encodeURIPath('@')).toBe('@');
+  });
+});
+
+describe('path parameters in service requests', () => {
+  test.each([
+    ['../', '..%2F'],
+    ['/', '%2F'],
+    ['\\', '%5C'],
+    ['?', '%3F'],
+    ['#', '%23'],
+    ['%2e%2E%2F%3F%23', '%252e%252E%252F%253F%2523'],
+    ['../a/b?account=other#part', '..%2Fa%2Fb%3Faccount=other%23part'],
+  ])('keeps %s in each path segment', async (id, encoded) => {
+    const { client, requests } = fixtureClient({});
+
+    await client.x.dm.deleteMessage(id, {
+      userId: `user-${id}`,
+      account: 'original',
+      'Idempotency-Key': 'test-key',
+    });
+
+    expect(requests).toEqual([
+      `DELETE https://xquik.test/api/v1/x/dm/user-${encoded}/messages/${encoded}?account=original`,
+    ]);
+  });
+
+  test('keeps IDs, usernames and aliases between the original route segments', async () => {
+    const { client, requests } = fixtureClient({});
+    const id = '../a/b?c#d%2F';
+    const encoded = '..%2Fa%2Fb%3Fc%23d%252F';
+
+    await client.x.sports.retrieveBoxScore(id, { league: 'nfl', fields: 'id' });
+    await client.x.getArticle(id);
+    await client.x.communityNotes.listContributorNotes(id);
+    await client.x.dm.retrieveHistory(id, { account: 'original' });
+    await client.monitors.upsertByUsername(id, { eventTypes: ['tweet.new'] });
+
+    expect(requests).toEqual([
+      `GET https://xquik.test/api/v1/x/sports/nfl/games/${encoded}/box-score?fields=id`,
+      `GET https://xquik.test/api/v1/x/articles/${encoded}`,
+      `GET https://xquik.test/api/v1/x/community-notes/contributors/${encoded}/notes`,
+      `GET https://xquik.test/api/v1/x/dm/${encoded}/history?account=original`,
+      `PUT https://xquik.test/api/v1/monitors/username/${encoded}`,
+    ]);
+  });
+
+  test.each(['.', '..'])('rejects %s in either path segment before dispatch', (id) => {
+    const { client, requests } = fixtureClient({});
+    const params = { account: 'original', 'Idempotency-Key': 'test-key' };
+
+    expect(() => client.x.dm.deleteMessage(id, { ...params, userId: '123' })).toThrow(XTwitterScraperError);
+    expect(() => client.x.dm.deleteMessage('123', { ...params, userId: id })).toThrow(XTwitterScraperError);
+    expect(requests).toEqual([]);
   });
 });
