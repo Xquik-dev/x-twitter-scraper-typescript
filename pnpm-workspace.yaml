@@ -6,9 +6,9 @@ minimumReleaseAgeExclude:
   - minimatch
   - x-twitter-scraper
 overrides:
-  'brace-expansion': 5.0.12
+  'brace-expansion': 5.1.6
   'flat-cache>flatted': 3.4.2
-  'minimatch': 11.0.10
+  'minimatch': 11.0.31
   'ts-node>diff': 4.0.4
 patchedDependencies:
   picomatch@4.0.7: patches/picomatch@4.0.7.patch
