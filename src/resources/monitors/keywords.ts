@@ -13,9 +13,9 @@ import { path } from '../../internal/utils/path';
  */
 export class Keywords extends APIResource {
   /**
-   * Creates a keyword monitor, with no count limit. Active monitors check every
-   * second for 30 credits an hour, events & webhook deliveries included. That hourly
-   * price is a monitor's only charge. Creation needs the credits of the first hour.
+   * Creates a keyword monitor, with no count limit. Active keyword monitors cost 60
+   * credits an hour, events & webhook deliveries included. That hourly price is a
+   * monitor's only charge. Creation needs the 60 credits of the first hour.
    *
    * @example
    * ```ts

@@ -1,7 +1,7 @@
 # Xquik REST API endpoints for monitors
 
-Active monitors cost 30 credits per active monitor-hour.
-Account and keyword monitors check every second, and tweet monitors check every 2 to 4 seconds.
+Active account and tweet or post monitors cost 40 credits per active monitor-hour, and active keyword monitors cost 60 credits per active monitor-hour.
+Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours and about every 10 seconds for quieter accounts, post monitors check every 2 to 4 seconds, and keyword searches can take an hour or more between checks.
 Events and webhook deliveries are included with no monitor count limit.
 
 ### Create monitor
@@ -75,7 +75,7 @@ PATCH /monitors/keywords/{id}
 delete request to `/monitors/keywords/{id}`
 ```
 
-Create and manage ongoing keyword monitors at 30 credits per active monitor-hour.
+Create and manage ongoing keyword monitors at 60 credits per active monitor-hour.
 Treat keyword monitors as persistent resources.
 Confirm the query, delivery plan, and ongoing usage before creating or enabling one.
 

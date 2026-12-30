@@ -673,7 +673,7 @@ Per-operation credit rates deduct from the same shared credit pool.
 - **DMs and standard writes.** 10 credits per call (USD 0.0015 on PAYG for direct messages, likes, reposts, follows, media uploads, and related writes).
 - **X sign-in for writes.** 10 credits only when a write needs a fresh session, refunded if sign-in fails.
 - **Posts, tweets, and replies.** 30 credits per text-only call (USD 0.0045 on PAYG). Attached media adds 2 credits (USD 0.0003) per started MB.
-- **Active monitors.** 30 credits per active monitor-hour (USD 0.0045 on PAYG), with webhooks included. Account and keyword monitors check every second, and tweet monitors check every 2 to 4 seconds.
+- **Active monitors.** 40 credits per active monitor-hour (USD 0.006 on PAYG) for account and tweet or post monitors, and 60 credits per active monitor-hour (USD 0.009 on PAYG) for keyword monitors, with webhooks included. Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours and about every 10 seconds for quieter accounts, post monitors check every 2 to 4 seconds, and keyword searches can take an hour or more between checks.
 - **Empty, failed, or filtered calls.** 0 credits (USD 0).
 
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
@@ -697,7 +697,7 @@ Xquik is the cheapest X (Twitter) API option and charges only for delivered, uni
 X (Twitter) API pay-as-you-go top-ups start from USD 10 at USD 0.00015 per result.
 Monthly plans are Starter at USD 20 (140,000 credits), Pro at USD 99 (770,000 credits), and Business at USD 199 (1.67M credits).
 Business saves up to 20% over PAYG, and unused monthly credits carry over.
-Tweets and replies cost 30 credits, DMs and standard writes cost 10 credits, and active monitors cost 30 credits per monitor-hour.
+Tweets and replies cost 30 credits, DMs and standard writes cost 10 credits, active account and post monitors cost 40 credits per monitor-hour, and active keyword monitors cost 60 credits per monitor-hour.
 X Articles cost 5 credits, analyzed posts cost 2 credits, and X sign-in for writes costs 10 credits.
 Empty results, failed calls, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify and RapidAPI.

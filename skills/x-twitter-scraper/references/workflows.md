@@ -183,7 +183,7 @@ Event types are `tweet.new`, `tweet.quote`, `tweet.reply`, `tweet.retweet` and `
 | **Get notifications**                | `GET /x/notifications`                             | Metered per result, explicit approval required   |
 | **Get home timeline**                | `GET /x/timeline`                                  | Metered per result, explicit approval required   |
 | **Get DM history**                   | `GET /x/dm/{userId}/history`                       | Metered per result, explicit approval required   |
-| **Monitor an X account**             | `POST /monitors`                                   | 30 credits per active monitor-hour               |
+| **Monitor an X account**             | `POST /monitors`                                   | 40 credits per active monitor-hour               |
 | **Poll for events**                  | `GET /events`                                      | Included                                         |
 | **Receive events via webhook**       | `POST /webhooks`                                   | Included, but the destination URL needs approval |
 | **Run a giveaway draw**              | `POST /draws`                                      | Metered per entry                                |
