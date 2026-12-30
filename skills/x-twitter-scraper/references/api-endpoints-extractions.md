@@ -95,7 +95,7 @@ Returns job details with paginated results (up to 10,000 per page).
 GET /extractions/{id}/export?format=csv
 ```
 
-Formats are `csv`, `json`, `md`, `md-document`, `pdf`, `txt` and `xlsx`.
+Formats are `csv`, `html`, `json`, `md`, `md-document`, `pdf`, `txt`, and `xlsx`.
 Every format includes every row.
 A PDF above 10,000 rows comes as a ZIP of PDF parts.
 Exports include enrichment columns not in the API response.

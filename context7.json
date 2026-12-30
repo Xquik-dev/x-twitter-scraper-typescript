@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Xquik TypeScript SDK",
-  "description": "Cheapest X (Twitter) API TypeScript SDK, X (Twitter) data API, TwitterAPI.io alternative & Twitter scraper to search tweets and posts, export followers, manage webhooks, Twitter automation & MCP from USD 0.00015 per result. Not affiliated with X Corp.",
+  "description": "Cheapest X (Twitter) API TypeScript SDK, X (Twitter) data API, TwitterAPI.io alternative & Twitter scraper to search tweets and posts, export followers, manage webhooks, Twitter automation & MCP at USD 0.00015 per result PAYG. Not affiliated with X Corp.",
   "branch": "main",
   "rules": [
     "Use README.md first for install, API key setup, TypeScript and JavaScript examples, webhooks, and common workflows.",
