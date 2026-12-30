@@ -10,6 +10,11 @@ interface Account {
     activeHourlyBurn: string;
     creditsPerActiveMonitorDay: string;
     creditsPerActiveMonitorHour: string;
+    creditsPerMonitorHour?: {
+      account: string;
+      keyword: string;
+      post: string;
+    };
     eventsIncluded: boolean;
     instantCheckIntervalSeconds: number;
     unlimitedSlots: boolean;

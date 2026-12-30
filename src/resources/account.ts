@@ -99,12 +99,12 @@ export declare namespace AccountRetrieveResponse {
     /**
      * Highest daily credit rate across monitor kinds. Use creditsPerMonitorHour for each kind.
      */
-    creditsPerActiveMonitorDay: '1440';
+    creditsPerActiveMonitorDay: string;
 
     /**
      * Highest hourly credit rate across monitor kinds. Use creditsPerMonitorHour for each kind.
      */
-    creditsPerActiveMonitorHour: '60';
+    creditsPerActiveMonitorHour: string;
 
     /**
      * Hourly credits charged for 1 active monitor of each kind. It is a monitor's only charge.
@@ -113,17 +113,17 @@ export declare namespace AccountRetrieveResponse {
       /**
        * Hourly credits charged for 1 active account monitor.
        */
-      account: '40';
+      account: string;
 
       /**
        * Hourly credits charged for 1 active keyword monitor.
        */
-      keyword: '60';
+      keyword: string;
 
       /**
        * Hourly credits charged for 1 active post monitor.
        */
-      post: '40';
+      post: string;
     };
 
     /**
