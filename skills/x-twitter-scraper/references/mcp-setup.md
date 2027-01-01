@@ -251,13 +251,13 @@ explicit approval. Plan and credit changes stay dashboard-only.
 Use `docs` for guidance. Use `search` for unfamiliar operation contracts.
 Use `execute` only for the narrowest confirmed request.
 
-| Workflow            | Steps                                                                  |
-| ------------------- | ---------------------------------------------------------------------- |
-| Search public posts | Resolve the route with `search`, then run one bounded `execute` call   |
-| Set up alerts       | Confirm target and ongoing usage, then create a monitor and webhook    |
-| Run a giveaway      | Confirm the source post, rules, and winner count, then create the draw |
-| Bulk extraction     | Estimate, confirm the bound, create the job, then poll its status      |
-| Publish a post      | Confirm exact text and account, then execute the write                 |
+| Workflow            | Steps                                                                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Search public posts | Resolve the route with `search`, then run one bounded `execute` call                                                                   |
+| Set up alerts       | Confirm target and ongoing usage, create the monitor through MCP, and register the webhook through direct REST `POST /api/v1/webhooks` |
+| Run a giveaway      | Confirm the source post, rules, and winner count, then create the draw                                                                 |
+| Bulk extraction     | Estimate, confirm the bound, create the job, then poll its status                                                                      |
+| Publish a post      | Confirm exact text and account, then execute the write                                                                                 |
 
 Handle failures from structured error fields.
 

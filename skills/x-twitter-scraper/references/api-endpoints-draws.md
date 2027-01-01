@@ -72,7 +72,7 @@ Returns full draw details including winners.
 GET /draws/{id}/export?format=csv&type=winners
 ```
 
-Formats are `csv`, `json`, `md`, `md-document`, `pdf`, `txt` and `xlsx`.
+Formats are `csv`, `html`, `json`, `md`, `md-document`, `pdf`, `txt`, and `xlsx`.
 Types are `winners` (default) and `entries`.
 Every format includes every row.
 A PDF above 10,000 rows comes as a ZIP of PDF parts.

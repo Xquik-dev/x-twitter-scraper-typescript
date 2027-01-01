@@ -14,15 +14,16 @@ POST /x/tweets
 
 The request body takes these fields.
 
-| Field               | Type     | Required | Description                                                                                       |
-| ------------------- | -------- | -------- | ------------------------------------------------------------------------------------------------- |
-| `account`           | string   | Yes      | Connected X username or account ID                                                                |
-| `text`              | string   | No       | Tweet text (280 chars, or 25,000 if `is_note_tweet` is true). Required unless `media` is provided |
-| `reply_to_tweet_id` | string   | No       | Tweet ID to reply to                                                                              |
-| `attachment_url`    | string   | No       | URL to attach as a card                                                                           |
-| `community_id`      | string   | No       | Community ID to post into                                                                         |
-| `is_note_tweet`     | boolean  | No       | Long-form note tweet (up to 25,000 chars)                                                         |
-| `media`             | string[] | No       | Public image URLs to attach (max 4). `POST /x/media` returns `mediaUrl` values for this field     |
+| Field               | Type     | Required | Description                                                                                                                                                                |
+| ------------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`           | string   | Yes      | Connected X username or account ID                                                                                                                                         |
+| `text`              | string   | No       | Tweet text (280 chars, or 25,000 if `is_note_tweet` is true). Required unless `media` or `media_ids` is provided                                                           |
+| `reply_to_tweet_id` | string   | No       | Tweet ID to reply to                                                                                                                                                       |
+| `attachment_url`    | string   | No       | URL to attach as a card                                                                                                                                                    |
+| `community_id`      | string   | No       | Community ID to post into                                                                                                                                                  |
+| `is_note_tweet`     | boolean  | No       | Long-form note tweet (up to 25,000 chars)                                                                                                                                  |
+| `media`             | string[] | No       | Publicly reachable URLs of up to 20 images, GIFs, or MP4 videos (videos up to 100 MB, 2 credits per started MB across all files). Send `media` or `media_ids`, not both    |
+| `media_ids`         | string[] | No       | Up to 20 image, GIF, or video media IDs returned by `POST /x/media` for this account (valid for 24 hours, 2 credits per started MB across all files). Omit if `media` sent |
 
 The response is `{ tweetId, success: true }`.
 
@@ -152,7 +153,7 @@ POST /x/media
 Send FormData with `account`, `file`, and optional `is_long_video`.
 For URL uploads, send JSON with `account` and a direct media `url`.
 
-The response returns `mediaId`, `mediaUrl`, and `success`. Pass `mediaUrl` in the `media` array when creating a tweet.
+The response returns `mediaId`, `mediaUrl`, and `success`. Pass `mediaUrl` in `media` or `mediaId` in `media_ids` when creating a tweet.
 
 ### Create Community
 

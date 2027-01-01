@@ -21,20 +21,26 @@ GET /x/articles/{tweetId}
 
 Retrieve the full content of an X Article by numeric tweet ID.
 If given an article URL, pass its final status ID as `tweetId`.
-Returns title, body HTML, cover image, inline images, and engagement metrics. Costs 5 credits.
+Returns a nested `article` object with `title`, `coverImageUrl`, `bodyText`, `bodyMarkdown` (contains no HTML), structured `contents` blocks, and engagement metrics, plus `author`. Costs 5 credits.
 
 The response has this shape.
 
 ```json
 {
-  "title": "Why AI Will Transform Everything",
-  "coverImage": "https://pbs.twimg.com/...",
-  "bodyHtml": "<p>The future of AI...</p>",
-  "likeCount": 5200,
-  "retweetCount": 890,
-  "replyCount": 245,
-  "viewCount": 150000,
-  "bookmarkCount": 1200,
+  "article": {
+    "articleId": "2100651802404544512",
+    "title": "Why AI Will Transform Everything",
+    "coverImageUrl": "https://pbs.twimg.com/media/example.jpg",
+    "bodyText": "The future of AI...",
+    "bodyMarkdown": "## The future of AI\n\n...",
+    "contents": [{ "type": "paragraph", "text": "The future of AI..." }],
+    "likeCount": 5200,
+    "retweetCount": 890,
+    "replyCount": 245,
+    "quoteCount": 120,
+    "viewCount": 150000,
+    "bookmarkCount": 1200
+  },
   "author": {
     "id": "44196397",
     "username": "elonmusk",

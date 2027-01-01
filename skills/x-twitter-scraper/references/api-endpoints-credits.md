@@ -13,7 +13,7 @@ This installable skill omits billing change routes on purpose.
 ### Canonical X (Twitter) API pricing
 
 Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
-Empty searches, failed calls, retries, duplicates, and filtered-out rows cost 0 credits.
+Empty searches, failed reads, failed write actions, retries, duplicates, and filtered-out rows cost 0 credits. A completed X sign-in before a failed write stays charged at 10 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
 
 - Pay-as-you-go top-ups start from USD 10 (66,666 credits) at USD 0.00015 per result, and credits never expire.

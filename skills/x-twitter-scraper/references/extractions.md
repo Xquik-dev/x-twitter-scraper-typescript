@@ -153,7 +153,7 @@ Here is an example for tweet search.
 
 ### Tweet search filters
 
-The `tweet_search_extractor` tool type supports 16 additional filter fields. Xquik converts them to X search operators and combines them with `searchQuery`.
+The `tweet_search_extractor` tool type supports structured search and post filter fields (see OpenAPI `ExtractionRequest` for the full list). Xquik converts search filters to X search operators and combines them with `searchQuery`.
 
 | Field           | Type    | Description                                             |
 | --------------- | ------- | ------------------------------------------------------- |
@@ -203,7 +203,7 @@ Pass `resultsLimit` on both `POST /extractions/estimate` and `POST /extractions`
 }
 ```
 
-Statuses are `pending`, `running`, `completed` and `failed`.
+Statuses are `pending`, `running`, `canceled`, `completed`, and `failed`.
 
 ## Retrieve results
 
@@ -223,7 +223,7 @@ Returns paginated results, up to 10,000 per page. Each result includes these fie
 GET /extractions/{id}/export?format=csv
 ```
 
-Formats are `csv`, `json`, `md`, `md-document`, `pdf`, `txt` and `xlsx`.
+Formats are `csv`, `html`, `json`, `md`, `md-document`, `pdf`, `txt`, and `xlsx`.
 Every format includes every row.
 A PDF above 10,000 rows comes as a ZIP of PDF parts.
 

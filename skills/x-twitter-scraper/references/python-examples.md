@@ -128,19 +128,41 @@ for winner in details["winners"]:
 import hashlib
 import hmac
 import json
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 def load_secret(name: str) -> str:
     """Read from your runtime secret store."""
     raise RuntimeError(f"Configure {name} in your secret store.")
 
-# Per-webhook secret from POST /webhooks response, not a Xquik account credential
+# Per-webhook secret from POST /webhooks response, not an Xquik account credential
 WEBHOOK_SECRET = load_secret("XQUIK_WEBHOOK_SECRET")
+FIVE_MINUTES_MS = 5 * 60 * 1000
+seen_nonces: dict[str, int] = {}  # Use Redis/DB in production
 processed_hashes = set()  # Use Redis/DB in production
 
-def verify_signature(payload: bytes, signature: str, secret: str) -> bool:
-    expected = "sha256=" + hmac.new(secret.encode(), payload, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, signature)
+def verify_signature(payload: bytes, timestamp: str, nonce: str, signature: str, secret: str) -> bool:
+    if not secret or not secret.strip():
+        return False
+    if not (timestamp and nonce and signature) or not (timestamp.isascii() and timestamp.isdigit()):
+        return False
+
+    sent_at = int(timestamp)
+    now_ms = int(time.time() * 1000)
+    if abs(now_ms - sent_at) > FIVE_MINUTES_MS:
+        return False
+
+    signing_input = f"{timestamp}.{nonce}.".encode("utf-8") + payload
+    expected = "sha256=" + hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, signature):
+        return False
+
+    for stored_nonce in [k for k, exp in seen_nonces.items() if exp < now_ms]:
+        del seen_nonces[stored_nonce]
+    if nonce in seen_nonces:
+        return False
+    seen_nonces[nonce] = max(now_ms, sent_at) + FIVE_MINUTES_MS
+    return True
 
 EVENT_HANDLERS = {
     "tweet.new": lambda u, d: print(f"New tweet from @{u}: {d['text']}"),
@@ -152,13 +174,22 @@ EVENT_HANDLERS = {
 class WebhookHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
+        timestamp = self.headers.get("X-Xquik-Timestamp", "")
+        nonce = self.headers.get("X-Xquik-Nonce", "")
         signature = self.headers.get("X-Xquik-Signature", "")
         payload = self.rfile.read(length)
 
-        if not verify_signature(payload, signature, WEBHOOK_SECRET):
+        if not verify_signature(payload, timestamp, nonce, signature, WEBHOOK_SECRET):
             self.send_response(401)
             self.end_headers()
             self.wfile.write(b"Invalid signature")
+            return
+
+        event = json.loads(payload.decode("utf-8"))
+        if event.get("eventType") == "webhook.test":
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"OK")
             return
 
         payload_hash = hashlib.sha256(payload).hexdigest()
@@ -169,7 +200,6 @@ class WebhookHandler(BaseHTTPRequestHandler):
             return
         processed_hashes.add(payload_hash)
 
-        event = json.loads(payload)
         handler = EVENT_HANDLERS.get(event["eventType"])
         if handler:
             handler(event["username"], event["data"])

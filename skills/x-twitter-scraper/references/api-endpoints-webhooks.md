@@ -39,7 +39,7 @@ The body is `{ "url": "...", "eventTypes": [...], "isActive": true|false }`. All
 delete request to `/webhooks/{id}`
 ```
 
-Permanently removes the webhook. All future deliveries are stopped.
+Deactivates the webhook (`isActive: false`) and stops future deliveries while keeping past delivery records.
 
 ### Test webhook
 
@@ -61,7 +61,7 @@ Xquik delivers this payload to your endpoint.
 }
 ```
 
-The delivery includes the `X-Xquik-Signature` header, identical to production deliveries.
+The delivery includes the `X-Xquik-Timestamp`, `X-Xquik-Nonce`, and `X-Xquik-Signature` headers, identical to production deliveries.
 
 Returns `400 webhook_inactive` if the webhook is disabled. Reactivate via `PATCH /webhooks/{id}` before testing.
 
