@@ -187,12 +187,14 @@ For Claude Code, add this configuration to `.mcp.json` and sign in with OAuth 2.
 }
 ```
 
-For Codex CLI, export `XQUIK_API_KEY` and register the remote server. Codex connects with `XQUIK_API_KEY` only, without OAuth 2.1.
+Codex CLI 0.147.0 or later connects to `https://xquik.com/mcp` with OAuth 2.1.
 
 ```sh
-export XQUIK_API_KEY="xq_your_api_key_here"
-codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
+codex mcp add xquik --url https://xquik.com/mcp
+codex mcp login xquik
 ```
+
+For headless setups or Codex CLI builds older than 0.147.0, export `XQUIK_API_KEY` and pass `--bearer-token-env-var XQUIK_API_KEY` to `codex mcp add`.
 
 Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup.
 Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
@@ -671,7 +673,7 @@ Per-operation credit rates deduct from the same shared credit pool.
 - **AI-analyzed posts.** 2 credits per analyzed post (USD 0.0003 on PAYG).
 - **X Articles.** 5 credits per call (USD 0.00075 on PAYG).
 - **DMs and standard writes.** 10 credits per call (USD 0.0015 on PAYG for direct messages, likes, reposts, follows, media uploads, and related writes).
-- **X sign-in for writes.** 10 credits only when a write needs a fresh session, refunded if sign-in fails.
+- **X sign-in for writes.** 10 credits per fresh X sign-in, up to 2 sign-ins per write. Xquik refunds a failed sign-in, while a completed sign-in stays charged in `billing.signInCredits` even if X refuses the write.
 - **Posts, tweets, and replies.** 30 credits per text-only call (USD 0.0045 on PAYG). Attached media adds 2 credits (USD 0.0003) per started MB.
 - **Active monitors.** 40 credits per active monitor-hour (USD 0.006 on PAYG) for account and tweet or post monitors, and 60 credits per active monitor-hour (USD 0.009 on PAYG) for keyword monitors, with webhooks included. Active account monitors check every 1 to 3 seconds for accounts that posted within 2 hours and about every 10 seconds for quieter accounts, post monitors check every 2 to 4 seconds, and keyword searches can take an hour or more between checks.
 - **Empty, failed, or filtered calls.** 0 credits (USD 0).
@@ -698,17 +700,15 @@ X (Twitter) API pay-as-you-go top-ups start from USD 10 at USD 0.00015 per resul
 Monthly plans are Starter at USD 20 (140,000 credits), Pro at USD 99 (770,000 credits), and Business at USD 199 (1.67M credits).
 Business saves up to 20% over PAYG, and unused monthly credits carry over.
 Tweets and replies cost 30 credits, DMs and standard writes cost 10 credits, active account and post monitors cost 40 credits per monitor-hour, and active keyword monitors cost 60 credits per monitor-hour.
-X Articles cost 5 credits, analyzed posts cost 2 credits, and X sign-in for writes costs 10 credits.
+X Articles cost 5 credits, analyzed posts cost 2 credits, and a write can require up to 2 fresh X sign-ins at 10 credits each (failed sign-ins are refunded, while completed sign-ins stay charged in `billing.signInCredits` even if X refuses the write).
 Empty results, failed calls, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify and RapidAPI.
 Compare full rates in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or [billing](https://dashboard.xquik.com/en/billing).
 
 ### What are the X (Twitter) API rate limits?
 
-Xquik enforces 3 standard X (Twitter) API rate limit windows per user.
-Reads allow 500 requests per second.
-Xquik changes allow 6,000 requests per 60 seconds.
-Connected X (Twitter) write actions allow 120 requests per 60 seconds.
+Standard X (Twitter) API read rate limits allow 500 GET, HEAD, and OPTIONS requests per second per account across all API keys.
+Requests over the limit return HTTP `429` with a `Retry-After` header.
 Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-limits) for 429 recovery.
 
 ### Can I migrate from TwitterAPI.io?
@@ -770,7 +770,7 @@ curl -fsS -X POST https://xquik.com/api/v1/support/tickets \
 - Twitter agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - Twitter integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
 - More Twitter integrations for [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase) & [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
-- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
+- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/x-twitter-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API & Twitter scraper](https://xquik.com), [X (Twitter) API docs](https://docs.xquik.com/api-reference/overview) & [docs source](https://github.com/Xquik-dev/xquik-docs).
 - [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
 
