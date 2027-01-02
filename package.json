@@ -34,6 +34,7 @@
     "twitterapi-io",
     "twitter-mcp",
     "typescript-sdk",
+    "pi-package",
     "xquik"
   ],
   "pi": {
