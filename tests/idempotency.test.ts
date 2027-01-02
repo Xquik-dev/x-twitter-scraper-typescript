@@ -18,9 +18,9 @@ describe('automatic Idempotency-Key', () => {
     const client = new XTwitterScraper({
       apiKey: 'xq_test',
       baseURL: 'https://api.example.test/v1',
-      fetch: async (_input, init) => {
+      fetch: (_input, init) => {
         keys.push(headerFrom(init, 'idempotency-key'));
-        return Response.json({ id: 'ok' });
+        return Promise.resolve(Response.json({ id: 'ok' }));
       },
     });
 
@@ -46,21 +46,21 @@ describe('automatic Idempotency-Key', () => {
       apiKey: 'xq_test',
       baseURL: 'https://api.example.test/v1',
       maxRetries: 2,
-      fetch: async (_input, init) => {
+      fetch: (_input, init) => {
         attempt += 1;
         const key = headerFrom(init, 'idempotency-key') ?? '';
         seenKeys.push(key);
         if (attempt === 1) {
-          throw new TypeError('connection reset');
+          return Promise.reject(new TypeError('connection reset'));
         }
         if (attempt === 2) {
-          committed.set(key, { id: `draw_${committed.size + 1}` });
+          committed.set(key, { id: `draw_${String(committed.size + 1)}` });
           const retryInit = { status: 503, headers: { 'retry-after-ms': '1' } };
-          return Response.json({ error: 'service_unavailable' }, retryInit);
+          return Promise.resolve(Response.json({ error: 'service_unavailable' }, retryInit));
         }
-        const existing = committed.get(key) ?? { id: `draw_${committed.size + 1}` };
+        const existing = committed.get(key) ?? { id: `draw_${String(committed.size + 1)}` };
         committed.set(key, existing);
-        return Response.json(existing, { status: 200 });
+        return Promise.resolve(Response.json(existing, { status: 200 }));
       },
     });
 
@@ -79,9 +79,9 @@ describe('automatic Idempotency-Key', () => {
     const client = new XTwitterScraper({
       apiKey: 'xq_test',
       baseURL: 'https://api.example.test/v1',
-      fetch: async (_input, init) => {
+      fetch: (_input, init) => {
         seenKeys.push(headerFrom(init, 'idempotency-key'));
-        return Response.json({ id: 'ok' });
+        return Promise.resolve(Response.json({ id: 'ok' }));
       },
     });
 
@@ -98,10 +98,10 @@ describe('automatic Idempotency-Key', () => {
       apiKey: 'xq_test',
       baseURL: 'https://api.example.test/v1',
       maxRetries: 2,
-      fetch: async () => {
+      fetch: () => {
         attempts += 1;
         const conflictInit = { status: 409, headers: { 'x-should-retry': 'false' } };
-        return Response.json({ error: 'idempotency_conflict' }, conflictInit);
+        return Promise.resolve(Response.json({ error: 'idempotency_conflict' }, conflictInit));
       },
     });
 
