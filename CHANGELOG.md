@@ -1,8 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.24.0 (2027-01-02)
 
-- Enable `Idempotency-Key` generation by default on all non-GET requests using a plain 36-character lowercase UUID v4, reused across automatic retries while preserving any caller-supplied key.
+[Compare v0.23.1...v0.24.0](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.23.1...v0.24.0).
+
+This release stops retried write requests from sending duplicate actions, checks request URL origins before adding credentials, adds the `x_video_too_long` error code, updates monitor billing types, and updates `minimatch`.
+
+### Bug fixes
+
+- Write requests did not send an `Idempotency-Key` header by default, so automatic retries after a network error or timeout could repeat the same write action. Non-GET requests now send a plain 36-character lowercase UUID v4 `Idempotency-Key` header by default and reuse that key across automatic retries. Caller-supplied keys are kept as given.
+- Request preparation now checks that each request URL uses `http` or `https`, has no embedded userinfo, and matches the configured `baseURL` origin before adding authentication headers or calling `fetch`. Invalid or cross-origin request URLs throw a client error without echoing raw URLs.
+- Update `minimatch` to `11.0.31` to address GHSA-p9q2-3w37-w9wr.
+
+### Features
+
+- Add `x_video_too_long` to `Error.Code` and `LegacyErrorCode` for videos that exceed the X (Twitter) length limit.
+- `AccountRetrieveResponse.monitorBilling` adds optional `creditsPerMonitorHour` with hourly credit rates for `account`, `keyword`, and `post` monitors. `creditsPerActiveMonitorHour` and `creditsPerActiveMonitorDay` widen from literal `'30'` and `'720'` types to `string` to match the 40 and 60 credits per hour monitor rates.
 
 ## 0.23.1 (2026-12-24)
 
