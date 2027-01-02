@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.2 (2027-01-02)
+
+[Compare v0.24.1...v0.24.2](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.24.1...v0.24.2).
+
+This patch release updates the README, package description, keywords, and bundled skill docs with clearer wording for X (Twitter) reads. No API behavior changed.
+
 ## 0.24.1 (2027-01-02)
 
 [Compare v0.23.1...v0.24.1](https://github.com/Xquik-dev/x-twitter-scraper-typescript/compare/v0.23.1...v0.24.1).
