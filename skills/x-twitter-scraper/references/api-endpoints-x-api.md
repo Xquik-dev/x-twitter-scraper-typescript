@@ -1,6 +1,6 @@
 # Xquik REST API endpoints for direct X API lookups
 
-Public reads and search run on Xquik's own infrastructure with an Xquik API key or prepaid Guest Wallet and no connected X account.
+Reads and search run on Xquik's own infrastructure with an Xquik API key or prepaid Guest Wallet and no connected X account.
 Most reads cost 1 credit (USD 0.00015 on PAYG), AI-analyzed posts cost 2 credits (USD 0.0003), and X Articles cost 5 credits (USD 0.00075).
 Connected X accounts serve only posting and write actions, managed at [dashboard.xquik.com/en/x-accounts](https://dashboard.xquik.com/en/x-accounts).
 
@@ -182,7 +182,7 @@ Search communities and read community metadata, members, moderators, or tweets. 
 
 ### Account-scoped boundaries
 
-Public reads run on Xquik's own infrastructure without a connected X account.
+Reads run on Xquik's own infrastructure without a connected X account.
 Connected X accounts serve only posting and write actions (see [api-endpoints-x-write.md](api-endpoints-x-write.md)).
 `GET /x/accounts` lists connected accounts available for write actions.
 

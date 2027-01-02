@@ -10,7 +10,7 @@ Code Mode exposes 4 tools.
 
 | Tool      | Purpose                                       | Network access          |
 | --------- | --------------------------------------------- | ----------------------- |
-| `docs`    | Search public Xquik documentation             | Documentation host only |
+| `docs`    | Search Xquik documentation                    | Documentation host only |
 | `search`  | Inspect the credential-scoped OpenAPI catalog | None                    |
 | `execute` | Call authenticated Xquik API operations       | Xquik API only          |
 | `whoami`  | Return the stable authenticated account ID    | None                    |
@@ -118,7 +118,7 @@ Keep these operation classes outside MCP.
 - API key management.
 - Checkout redirects and saved-payment top-ups.
 - Guest wallet creation, status, and top-ups.
-- Public agent-discovery routes.
+- Agent-discovery routes.
 
 Use the dashboard or REST for those workflows.
 

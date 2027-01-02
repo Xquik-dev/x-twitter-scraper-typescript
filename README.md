@@ -1,10 +1,10 @@
-# X (Twitter) API TypeScript SDK & scraper by Xquik
+# Twitter API TypeScript SDK, X API & Twitter scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 
-This X (Twitter) API TypeScript SDK calls the Xquik X (Twitter) REST API.
+This Twitter API TypeScript SDK and X API client calls the Xquik REST API.
 It is a typed client for the Xquik X (Twitter) data API in Node.js, Bun, Deno, and JavaScript.
 Use this Twitter scraper TypeScript SDK for Twitter search and to scrape tweets and posts.
 Read profiles, followers, Twitter trends, monitor alerts, and X (Twitter) webhooks with the same client.
@@ -14,7 +14,7 @@ Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of 
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012.
 Empty searches, failed calls, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or marketplaces.
-Public reads and search run on Xquik's own infrastructure with no X (Twitter) developer account, no cookies, and no connected X account.
+Reads and search run on Xquik's own infrastructure with no X (Twitter) developer account, no cookies, and no connected X account.
 Connected X accounts handle only posting and write actions.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -144,7 +144,7 @@ pi install npm:x-twitter-scraper
 Pi loads 3 packaged Skills.
 
 - `x-twitter-scraper` for API and MCP integration.
-- `xquik-social-research` for public X research.
+- `xquik-social-research` for X research.
 - `xquik-account-automation` for approved connected-account write actions.
 
 Import the typed SDK from the same npm package.
@@ -197,7 +197,7 @@ codex mcp login xquik
 For headless setups or Codex CLI builds older than 0.147.0, export `XQUIK_API_KEY` and pass `--bearer-token-env-var XQUIK_API_KEY` to `codex mcp add`.
 
 Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup.
-Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
+Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for docs search.
 AI agents can also file bugs or feature requests through MCP or `client.support.tickets.create()` (`POST /api/v1/support/tickets`), documented under [Create a support ticket](#create-a-support-ticket).
 
 ## Request & response types
@@ -229,7 +229,7 @@ Editors show each method, parameter, and field description from its docstring.
 ### Prepaid guest wallets (no account required)
 
 Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) provide accountless access from USD 10 to USD 250 with no Xquik signup.
-They cover eligible public reads including `GET /x/tweets/search`, user timelines, followers, following, replies, threads, profiles, communities, lists, and trends.
+They cover eligible reads including `GET /x/tweets/search`, user timelines, followers, following, replies, threads, profiles, communities, lists, and trends.
 Each unique, delivered, filter-matching result costs USD 0.00015.
 Create a wallet only after the user confirms the amount, and send a cryptographically random UUID v4 `Idempotency-Key`.
 
@@ -668,7 +668,7 @@ Xquik PAYG costs USD 0.00015 per result, and Business drops that rate to USD 0.0
 
 Per-operation credit rates deduct from the same shared credit pool.
 
-- **Public reads and lookups.** 1 credit per unique, delivered, filter-matching result or single lookup (USD 0.00015 on PAYG).
+- **Reads and lookups.** 1 credit per unique, delivered, filter-matching result or single lookup (USD 0.00015 on PAYG).
 - **Live trends.** 1 credit per request (`GET /x/trends`, `GET /trends`), however many trends it returns (USD 0.00015 per request on PAYG).
 - **AI-analyzed posts.** 2 credits per analyzed post (USD 0.0003 on PAYG).
 - **X Articles.** 5 credits per call (USD 0.00075 on PAYG).
@@ -684,7 +684,7 @@ Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads and search run on Xquik infrastructure and need only an Xquik API key or prepaid guest wallet.
+No. Reads and search run on Xquik infrastructure and need only an Xquik API key or prepaid guest wallet.
 Connected X accounts serve only posting and write actions such as creating posts, replies, likes, reposts, follows, and direct messages.
 Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 

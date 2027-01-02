@@ -109,7 +109,7 @@ interface FollowerCheck {
 ```
 
 Optional fields appear only when X supplies them. Never infer missing values.
-Fetching-account action and permission state stays private. Follow-relationship
+Account-specific action and permission state is omitted. Follow-relationship
 state appears only through an explicitly requested
 `GET /api/v1/x/followers/check` lookup.
 

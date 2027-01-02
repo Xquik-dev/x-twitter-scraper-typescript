@@ -1,6 +1,6 @@
 ---
 name: x-twitter-scraper
-description: Build X (Twitter) integrations with Xquik REST, MCP, OpenAPI, and TypeScript SDKs. Use for authentication, endpoint discovery, SDK setup, pagination, extractions, monitors, webhooks, or production API architecture. Route public research to xquik-social-research. Route connected-account actions to xquik-account-automation. Not affiliated with X Corp.
+description: Build X (Twitter) integrations with Xquik REST, MCP, OpenAPI, and TypeScript SDKs. Use for authentication, endpoint discovery, SDK setup, pagination, extractions, monitors, webhooks, or production API architecture. Route X research to xquik-social-research. Route connected-account actions to xquik-account-automation. Not affiliated with X Corp.
 license: MIT
 compatibility: Requires internet access to Xquik documentation and APIs.
 metadata:
@@ -13,7 +13,7 @@ metadata:
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X data.
 It provides structured X (Twitter) data through REST, MCP, SDKs, webhooks, and exports.
-Public reads run on Xquik's own infrastructure without an X (Twitter) developer account or connected X account.
+Reads run on Xquik's own infrastructure without an X (Twitter) developer account or connected X account.
 Connected X accounts serve only posting and write actions.
 
 > Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
@@ -26,7 +26,7 @@ Connected X accounts serve only posting and write actions.
 - Pagination, extraction, monitor, webhook, and export architecture.
 - Authentication, idempotency, errors, and production handoff.
 
-Use `xquik-social-research` for bounded public research.
+Use `xquik-social-research` for bounded X research.
 Use `xquik-account-automation` for connected-account write actions.
 
 ## Sources of truth
@@ -64,7 +64,7 @@ Let the client negotiate the current protocol and available tool mode.
 
 Code Mode exposes 4 tools.
 
-- `docs` searches the public documentation.
+- `docs` searches the documentation.
 - `search` inspects the credential-scoped OpenAPI catalog without network calls.
 - `execute` calls authenticated API operations through `xquik.request()`.
 - `whoami` returns the stable authenticated account identity.
