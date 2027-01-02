@@ -31,7 +31,7 @@ The response has this shape.
 }
 ```
 
-Event types are `tweet.new`, `tweet.quote`, `tweet.reply`, `tweet.retweet` and `webhook.test`.
+Account monitors support 30 `EventType` values: `tweet.new`, `tweet.reply`, `tweet.retweet`, `tweet.quote`, `tweet.media`, `tweet.link`, `tweet.poll`, `tweet.mention`, `tweet.hashtag`, `tweet.longform`, `tweet.deleted`, `broadcast.started`, `space.started`, `profile.avatar.changed`, `profile.banner.changed`, `profile.name.changed`, `profile.username.changed`, `profile.bio.changed`, `profile.location.changed`, `profile.url.changed`, `profile.verified.changed`, `profile.protected.changed`, `profile.pinned_tweet.changed`, `profile.unavailable.changed`, `profile.followers.changed`, `profile.following.changed`, `following.added`, `following.removed`, `follower.added`, and `follower.removed`. `webhook.test` is sent only by `POST /webhooks/{id}/test` and is not a monitor event type.
 
 Returns `409 monitor_already_exists` if the username is already monitored.
 

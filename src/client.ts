@@ -323,7 +323,7 @@ export class XTwitterScraper {
 
   private readonly fetch: Fetch;
   readonly #encoder: Opts.RequestEncoder;
-  protected idempotencyHeader?: string;
+  protected idempotencyHeader?: string = 'Idempotency-Key';
   private readonly _options: ClientOptions;
 
   /**
@@ -479,7 +479,7 @@ export class XTwitterScraper {
   }
 
   protected defaultIdempotencyKey(): string {
-    return `xquik-node-retry-${uuid4()}`;
+    return uuid4();
   }
 
   protected makeStatusError(

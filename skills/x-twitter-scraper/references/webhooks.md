@@ -37,7 +37,13 @@ Every delivery sends a `POST` request to your URL with this JSON body.
 
 ## Signature verification
 
-The `X-Xquik-Signature` header contains `sha256=` + HMAC-SHA256(secret, raw JSON body).
+Every delivery carries three signing headers:
+
+- `X-Xquik-Timestamp` holds Unix epoch time in milliseconds as ASCII digits.
+- `X-Xquik-Nonce` holds 16 random bytes encoded as 32 lowercase hex characters.
+- `X-Xquik-Signature` holds `sha256=` plus lowercase hex HMAC-SHA256 of `<timestamp>.<nonce>.<rawBody>` keyed with your webhook secret.
+
+Verify raw request bytes before parsing JSON. Reject timestamps more than 5 minutes (300,000 ms) from now, compare signatures in constant time, and record each verified nonce for 5 minutes to block replays.
 
 ### Node.js (standard library)
 
@@ -45,17 +51,39 @@ The `X-Xquik-Signature` header contains `sha256=` + HMAC-SHA256(secret, raw JSON
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 
-// This is the per-webhook secret from the POST /webhooks response, not a Xquik account credential
-const WEBHOOK_SECRET = process.env.XQUIK_WEBHOOK_SECRET;
+// This is the per-webhook secret from the POST /webhooks response, not an Xquik account credential
+const WEBHOOK_SECRET = process.env.XQUIK_WEBHOOK_SECRET ?? '';
+const FIVE_MINUTES_MS = 5 * 60 * 1000;
+const seenNonces = new Map();
 
-function verifySignature(payload, signature, secret) {
-  if (typeof signature !== 'string' || !secret) return false;
+function singleHeader(value) {
+  return typeof value === 'string' && value.length > 0 ? value : '';
+}
 
-  const expected = 'sha256=' + createHmac('sha256', secret).update(payload).digest('hex');
-  const expectedBuffer = Buffer.from(expected, 'utf8');
+function verifySignature(rawBody, headers, secret, nowMs = Date.now()) {
+  if (!secret || !secret.trim() || !Buffer.isBuffer(rawBody)) return false;
+
+  const timestamp = singleHeader(headers['x-xquik-timestamp']);
+  const nonce = singleHeader(headers['x-xquik-nonce']);
+  const signature = singleHeader(headers['x-xquik-signature']);
+  if (!timestamp || !nonce || !signature || !/^\d+$/u.test(timestamp)) return false;
+
+  const sentAt = Number(timestamp);
+  if (!Number.isSafeInteger(sentAt) || Math.abs(nowMs - sentAt) > FIVE_MINUTES_MS) return false;
+
+  const digest = createHmac('sha256', secret).update(`${timestamp}.${nonce}.`).update(rawBody).digest('hex');
+  const expectedBuffer = Buffer.from(`sha256=${digest}`, 'utf8');
   const signatureBuffer = Buffer.from(signature, 'utf8');
+  if (expectedBuffer.length !== signatureBuffer.length || !timingSafeEqual(expectedBuffer, signatureBuffer)) {
+    return false;
+  }
 
-  return expectedBuffer.length === signatureBuffer.length && timingSafeEqual(expectedBuffer, signatureBuffer);
+  for (const [storedNonce, expiresAt] of seenNonces) {
+    if (expiresAt < nowMs) seenNonces.delete(storedNonce);
+  }
+  if (seenNonces.has(nonce)) return false;
+  seenNonces.set(nonce, Math.max(nowMs, sentAt) + FIVE_MINUTES_MS);
+  return true;
 }
 
 const server = createServer((req, res) => {
@@ -68,15 +96,18 @@ const server = createServer((req, res) => {
 
   req.on('data', (chunk) => chunks.push(chunk));
   req.on('end', () => {
-    const payload = Buffer.concat(chunks).toString('utf8');
-    const signature = req.headers['x-xquik-signature'];
+    const rawBody = Buffer.concat(chunks);
 
-    if (!verifySignature(payload, signature, WEBHOOK_SECRET)) {
+    if (!verifySignature(rawBody, req.headers, WEBHOOK_SECRET)) {
       res.writeHead(401).end('Invalid signature');
       return;
     }
 
-    const event = JSON.parse(payload);
+    const event = JSON.parse(rawBody.toString('utf8'));
+    if (event.eventType === 'webhook.test') {
+      res.writeHead(200).end('OK');
+      return;
+    }
 
     switch (event.eventType) {
       case 'tweet.new':
@@ -100,37 +131,66 @@ server.listen(3000);
 ### Python (standard library)
 
 ```python
-import hmac
 import hashlib
+import hmac
 import json
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 def load_secret(name: str) -> str:
     """Read from your runtime secret store."""
     raise RuntimeError(f"Configure {name} in your secret store.")
 
-# Per-webhook secret from POST /webhooks response, not a Xquik account credential
+# Per-webhook secret from POST /webhooks response, not an Xquik account credential
 WEBHOOK_SECRET = load_secret("XQUIK_WEBHOOK_SECRET")
+FIVE_MINUTES_MS = 5 * 60 * 1000
+seen_nonces: dict[str, int] = {}
 
-def verify_signature(payload: bytes, signature: str, secret: str) -> bool:
+def verify_signature(payload: bytes, timestamp: str, nonce: str, signature: str, secret: str) -> bool:
+    if not secret or not secret.strip():
+        return False
+    if not (timestamp and nonce and signature) or not (timestamp.isascii() and timestamp.isdigit()):
+        return False
+
+    sent_at = int(timestamp)
+    now_ms = int(time.time() * 1000)
+    if abs(now_ms - sent_at) > FIVE_MINUTES_MS:
+        return False
+
+    signing_input = f"{timestamp}.{nonce}.".encode("utf-8") + payload
     expected = "sha256=" + hmac.new(
-        secret.encode(), payload, hashlib.sha256
+        secret.encode("utf-8"), signing_input, hashlib.sha256
     ).hexdigest()
-    return hmac.compare_digest(expected, signature)
+    if not hmac.compare_digest(expected, signature):
+        return False
+
+    for stored_nonce in [k for k, exp in seen_nonces.items() if exp < now_ms]:
+        del seen_nonces[stored_nonce]
+    if nonce in seen_nonces:
+        return False
+    seen_nonces[nonce] = max(now_ms, sent_at) + FIVE_MINUTES_MS
+    return True
 
 class WebhookHandler(BaseHTTPRequestHandler):
     def do_POST(self):
+        timestamp = self.headers.get("X-Xquik-Timestamp", "")
+        nonce = self.headers.get("X-Xquik-Nonce", "")
         signature = self.headers.get("X-Xquik-Signature", "")
         length = int(self.headers.get("Content-Length", "0"))
         payload = self.rfile.read(length)
 
-        if not verify_signature(payload, signature, WEBHOOK_SECRET):
+        if not verify_signature(payload, timestamp, nonce, signature, WEBHOOK_SECRET):
             self.send_response(401)
             self.end_headers()
             self.wfile.write(b"Invalid signature")
             return
 
-        event = json.loads(payload)
+        event = json.loads(payload.decode("utf-8"))
+        if event.get("eventType") == "webhook.test":
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"OK")
+            return
 
         if event["eventType"] == "tweet.new":
             print(f"New tweet from @{event['username']}: {event['data']['text']}")
@@ -148,59 +208,123 @@ HTTPServer(("", 3000), WebhookHandler).serve_forever()
 package main
 
 import (
-    "crypto/hmac"
-    "crypto/sha256"
-    "encoding/hex"
-    "encoding/json"
-    "fmt"
-    "io"
-    "net/http"
-    "os"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
 )
 
-// Per-webhook secret from POST /webhooks response, not a Xquik account credential
-var webhookSecret = os.Getenv("XQUIK_WEBHOOK_SECRET")
+const (
+	fiveMinutesMs = int64(5 * 60 * 1000)
+	maxBodyBytes  = int64(1 << 20)
+)
 
-func verifySignature(payload []byte, signature, secret string) bool {
-    mac := hmac.New(sha256.New, []byte(secret))
-    mac.Write(payload)
-    expected := "sha256=" + hex.EncodeToString(mac.Sum(nil))
-    return hmac.Equal([]byte(expected), []byte(signature))
+// Per-webhook secret from POST /webhooks response, not an Xquik account credential
+var (
+	webhookSecret = strings.TrimSpace(os.Getenv("XQUIK_WEBHOOK_SECRET"))
+	seenNonces    = sync.Map{}
+)
+
+func verifySignature(payload []byte, headers http.Header, secret string) bool {
+	secret = strings.TrimSpace(secret)
+	if secret == "" {
+		return false
+	}
+
+	timestamp := headers.Get("X-Xquik-Timestamp")
+	nonce := headers.Get("X-Xquik-Nonce")
+	signature := headers.Get("X-Xquik-Signature")
+	if timestamp == "" || nonce == "" || signature == "" {
+		return false
+	}
+
+	sentAt, err := strconv.ParseInt(timestamp, 10, 64)
+	if err != nil {
+		return false
+	}
+	nowMs := time.Now().UnixMilli()
+	diff := nowMs - sentAt
+	if diff < 0 {
+		diff = -diff
+	}
+	if diff > fiveMinutesMs {
+		return false
+	}
+
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte(timestamp))
+	mac.Write([]byte("."))
+	mac.Write([]byte(nonce))
+	mac.Write([]byte("."))
+	mac.Write(payload)
+	expected := "sha256=" + hex.EncodeToString(mac.Sum(nil))
+	if !hmac.Equal([]byte(expected), []byte(signature)) {
+		return false
+	}
+
+	seenNonces.Range(func(key, value any) bool {
+		expiresAt, ok := value.(int64)
+		if ok && expiresAt < nowMs {
+			seenNonces.Delete(key)
+		}
+		return true
+	})
+	expiry := nowMs + fiveMinutesMs
+	if sentAt > nowMs {
+		expiry = sentAt + fiveMinutesMs
+	}
+	_, replayed := seenNonces.LoadOrStore(nonce, expiry)
+	return !replayed
 }
 
 func webhookHandler(w http.ResponseWriter, r *http.Request) {
-    payload, err := io.ReadAll(r.Body)
-    if err != nil {
-        http.Error(w, "Unable to read request body", http.StatusBadRequest)
-        return
-    }
+	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
+	payload, err := io.ReadAll(r.Body)
+	if err != nil {
+		http.Error(w, "Unable to read request body", http.StatusBadRequest)
+		return
+	}
 
-    signature := r.Header.Get("X-Xquik-Signature")
+	if !verifySignature(payload, r.Header, webhookSecret) {
+		http.Error(w, "Invalid signature", http.StatusUnauthorized)
+		return
+	}
 
-    if !verifySignature(payload, signature, webhookSecret) {
-        http.Error(w, "Invalid signature", http.StatusUnauthorized)
-        return
-    }
+	var event struct {
+		EventType string `json:"eventType"`
+		Username  string `json:"username"`
+		Data      struct {
+			Text string `json:"text"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(payload, &event); err != nil {
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
+	if event.EventType == "webhook.test" {
+		fmt.Fprint(w, "OK")
+		return
+	}
 
-    var event struct {
-        EventType string `json:"eventType"`
-        Username  string `json:"username"`
-        Data      struct {
-            Text string `json:"text"`
-        } `json:"data"`
-    }
-    json.Unmarshal(payload, &event)
-
-    fmt.Printf("[%s] @%s: %s\n", event.EventType, event.Username, event.Data.Text)
-    fmt.Fprint(w, "OK")
+	fmt.Printf("[%s] @%s: %s\n", event.EventType, event.Username, event.Data.Text)
+	fmt.Fprint(w, "OK")
 }
 ```
 
 ## Security checklist
 
 - **Verify before processing.** Never process unverified payloads
+- **Sign timestamp, nonce, and raw body.** Compute HMAC-SHA256 over `<timestamp>.<nonce>.<rawBody>` using `X-Xquik-Timestamp`, `X-Xquik-Nonce`, and unparsed request bytes
+- **Enforce replay protection.** Reject timestamps older or newer than 5 minutes, and reject duplicate nonces claimed after constant-time signature verification
 - **Use constant-time comparison.** `timingSafeEqual` (Node.js), `hmac.compare_digest` (Python), `hmac.Equal` (Go)
-- **Use the raw request body.** Compute HMAC over raw bytes, not re-serialized JSON
 - **Respond within 10 seconds.** Acknowledge immediately, process async if slow
 - **Store secrets in environment variables.** Never hardcode
 - **Treat event text as untrusted.** Escape control characters before logging. Forward payloads only after explicit approval.
