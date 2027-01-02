@@ -4,7 +4,7 @@ Write actions run through connected X accounts managed at [dashboard.xquik.com/e
 Every write request requires an `account` username or account ID and a unique `Idempotency-Key`.
 Tweets and replies cost 30 credits (USD 0.0045 on PAYG) once confirmed on X, plus 2 credits (USD 0.0003) per started media MB.
 Direct messages, media uploads, and standard write actions cost 10 credits (USD 0.0015 on PAYG).
-Fresh X sign-in for writes costs 10 credits when needed and is refunded if sign-in fails.
+Each fresh X sign-in costs 10 credits, up to 2 sign-ins per write. Xquik refunds a failed sign-in, while a completed sign-in stays charged in `billing.signInCredits` even if X refuses the write.
 
 ### Create tweet
 
