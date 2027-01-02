@@ -1,10 +1,10 @@
-# X (Twitter) API TypeScript SDK & scraper by Xquik
+# Twitter API TypeScript SDK, X API & Twitter scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 
-This X (Twitter) API TypeScript SDK calls the Xquik X (Twitter) REST API.
+This Twitter API TypeScript SDK and X API client calls the Xquik REST API.
 It is a typed client for the Xquik X (Twitter) data API in Node.js, Bun, Deno, and JavaScript.
 Use this Twitter scraper TypeScript SDK for Twitter search and to scrape tweets and posts.
 Read profiles, followers, Twitter trends, monitor alerts, and X (Twitter) webhooks with the same client.
