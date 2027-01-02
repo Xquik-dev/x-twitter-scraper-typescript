@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Enable `Idempotency-Key` generation by default on all non-GET requests using a plain 36-character lowercase UUID v4, reused across automatic retries while preserving any caller-supplied key.
+
 ## 0.23.1 (2026-12-24)
 
 This patch release updates request-body handling on redirects to another scheme, host, or port and checks API keys when the client is built. An API key or bearer token that contains a line break or another character HTTP headers reject inside it throws `XTwitterScraperError` when the client is built rather than on the first request, while leading and trailing white space and line breaks are ignored.
