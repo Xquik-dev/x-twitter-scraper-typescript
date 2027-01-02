@@ -97,14 +97,34 @@ export declare namespace AccountRetrieveResponse {
     activeHourlyBurn: string;
 
     /**
-     * Daily credits charged for 1 active monitor.
+     * Highest daily credit rate across monitor kinds. Use creditsPerMonitorHour for each kind.
      */
-    creditsPerActiveMonitorDay: '720';
+    creditsPerActiveMonitorDay: string;
 
     /**
-     * Hourly credits charged for 1 active monitor. It is a monitor's only charge.
+     * Highest hourly credit rate across monitor kinds. Use creditsPerMonitorHour for each kind.
      */
-    creditsPerActiveMonitorHour: '30';
+    creditsPerActiveMonitorHour: string;
+
+    /**
+     * Hourly credits charged for 1 active monitor of each kind. It is a monitor's only charge.
+     */
+    creditsPerMonitorHour?: {
+      /**
+       * Hourly credits charged for 1 active account monitor.
+       */
+      account: string;
+
+      /**
+       * Hourly credits charged for 1 active keyword monitor.
+       */
+      keyword: string;
+
+      /**
+       * Hourly credits charged for 1 active post monitor.
+       */
+      post: string;
+    };
 
     /**
      * Webhook and event deliveries are included in monitor billing.

@@ -183,7 +183,7 @@ Account monitors support 30 `EventType` values in the OpenAPI schema (see [api-e
 | **Get notifications**                | `GET /x/notifications`                             | Metered per result, explicit approval required                                             |
 | **Get home timeline**                | `GET /x/timeline`                                  | Metered per result, explicit approval required                                             |
 | **Get DM history**                   | `GET /x/dm/{userId}/history`                       | Metered per result, explicit approval required                                             |
-| **Monitor an X account**             | `POST /monitors`                                   | 30 credits per active monitor-hour                                                         |
+| **Monitor an X account**             | `POST /monitors`                                   | 40 credits per active monitor-hour                                                         |
 | **Poll for events**                  | `GET /events`                                      | Included                                                                                   |
 | **Receive events via webhook**       | `POST /webhooks`                                   | Included, but the destination URL needs approval                                           |
 | **Run a giveaway draw**              | `POST /draws`                                      | Metered per entry                                                                          |

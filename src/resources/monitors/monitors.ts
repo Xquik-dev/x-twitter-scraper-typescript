@@ -43,16 +43,18 @@ import type { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
 
 /**
- * X account monitoring with 1-second checks
+ * X account, keyword, and post monitoring
  */
 export class Monitors extends APIResource {
   keywords: KeywordsAPI.Keywords = new KeywordsAPI.Keywords(this._client);
   posts: PostsAPI.Posts = new PostsAPI.Posts(this._client);
 
   /**
-   * Creates an account monitor, with no count limit. Active monitors check every
-   * second for 30 credits an hour, events & webhook deliveries included. That hourly
-   * price is a monitor's only charge. Creation needs the credits of the first hour.
+   * Creates an account monitor, with no count limit. Active account monitors check
+   * every 1 to 3 seconds for accounts that posted within 2 hours and about every 10
+   * seconds for quieter accounts, for 40 credits an hour, events & webhook
+   * deliveries included. That hourly price is a monitor's only charge. Creation
+   * needs the 40 credits of the first hour.
    *
    * @example
    * ```ts
@@ -126,7 +128,7 @@ export class Monitors extends APIResource {
   /**
    * Creates the monitor if it does not exist, or updates it if it does. Send the
    * same call twice & you still have 1 monitor. `created` says which one ran.
-   * Creating needs the credits of the first hour, then costs 30 credits an hour. A
+   * Creating needs the 40 credits of the first hour, then costs 40 credits an hour. A
    * stopped monitor turns back on & counts as created. Updating is free & replaces
    * the event types. It changes the name only when you send one.
    *
