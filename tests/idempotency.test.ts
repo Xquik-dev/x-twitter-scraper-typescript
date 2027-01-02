@@ -55,10 +55,8 @@ describe('automatic Idempotency-Key', () => {
         }
         if (attempt === 2) {
           committed.set(key, { id: `draw_${committed.size + 1}` });
-          return Response.json(
-            { error: 'service_unavailable' },
-            { status: 503, headers: { 'retry-after-ms': '1' } },
-          );
+          const retryInit = { status: 503, headers: { 'retry-after-ms': '1' } };
+          return Response.json({ error: 'service_unavailable' }, retryInit);
         }
         const existing = committed.get(key) ?? { id: `draw_${committed.size + 1}` };
         committed.set(key, existing);
@@ -66,9 +64,8 @@ describe('automatic Idempotency-Key', () => {
       },
     });
 
-    const result = await client.post<{ id: string }>('/draws', {
-      body: { tweetUrl: 'https://x.com/a/status/1' },
-    });
+    const body = { tweetUrl: 'https://x.com/a/status/1' };
+    const result = await client.post<{ id: string }>('/draws', { body });
 
     expect(result).toEqual({ id: 'draw_1' });
     expect(seenKeys).toHaveLength(3);
@@ -88,14 +85,9 @@ describe('automatic Idempotency-Key', () => {
       },
     });
 
-    await client.post('/draws', {
-      body: { tweetUrl: 'https://x.com/a/status/1' },
-      headers: { 'Idempotency-Key': 'caller-header-key' },
-    });
-    await client.post('/draws', {
-      body: { tweetUrl: 'https://x.com/a/status/1' },
-      idempotencyKey: 'caller-option-key',
-    });
+    const body = { tweetUrl: 'https://x.com/a/status/1' };
+    await client.post('/draws', { body, headers: { 'Idempotency-Key': 'caller-header-key' } });
+    await client.post('/draws', { body, idempotencyKey: 'caller-option-key' });
 
     expect(seenKeys).toEqual(['caller-header-key', 'caller-option-key']);
   });
@@ -108,16 +100,12 @@ describe('automatic Idempotency-Key', () => {
       maxRetries: 2,
       fetch: async () => {
         attempts += 1;
-        return Response.json(
-          { error: 'idempotency_conflict', message: 'Key conflict.' },
-          { status: 409, headers: { 'x-should-retry': 'false' } },
-        );
+        const conflictInit = { status: 409, headers: { 'x-should-retry': 'false' } };
+        return Response.json({ error: 'idempotency_conflict' }, conflictInit);
       },
     });
 
-    await expect(
-      client.post('/draws', { body: { tweetUrl: 'https://x.com/a/status/1' } }),
-    ).rejects.toThrow(XTwitterScraper.ConflictError);
+    await expect(client.post('/draws', { body: {} })).rejects.toThrow(XTwitterScraper.ConflictError);
     expect(attempts).toBe(1);
   });
 });
