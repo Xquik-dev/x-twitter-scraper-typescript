@@ -12,7 +12,7 @@ It takes these query parameters.
 
 | Param      | Type   | Description                                                                                                                                                         |
 | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`   | string | Filter by public source, one of `github`, `google_trends`, `hacker_news`, `polymarket`, `reddit`, `trustmrr`, or `wikipedia`. Omit to include all supported sources |
+| `source`   | string | Filter by source, one of `github`, `google_trends`, `hacker_news`, `polymarket`, `reddit`, `trustmrr`, or `wikipedia`. Omit to include all supported sources |
 | `category` | string | Filter by category, one of `general`, `tech`, `dev`, `science`, `culture`, `politics`, `business`, `entertainment`                                                  |
 | `limit`    | number | Items per page (1-100, default 50)                                                                                                                                  |
 | `hours`    | number | Look-back window in hours (1-72, default 6)                                                                                                                         |

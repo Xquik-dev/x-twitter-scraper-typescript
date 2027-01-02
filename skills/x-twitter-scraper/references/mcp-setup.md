@@ -230,7 +230,7 @@ Use live discovery to inspect the credential-scoped catalog and available mode.
 Code Mode exposes `docs`, `search`, `execute`, and `whoami`.
 Native mode derives operation tools from the same OpenAPI document.
 
-`docs` searches public guidance. `search` reads `spec.paths` without network
+`docs` searches Xquik docs. `search` reads `spec.paths` without network
 access. `execute` calls `xquik.request()` inside a network-restricted sandbox.
 Authentication is injected. Tool code must never include credentials.
 
@@ -253,7 +253,7 @@ Use `execute` only for the narrowest confirmed request.
 
 | Workflow            | Steps                                                                                                                                  |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Search public posts | Resolve the route with `search`, then run one bounded `execute` call                                                                   |
+| Search posts        | Resolve the route with `search`, then run one bounded `execute` call                                                                   |
 | Set up alerts       | Confirm target and ongoing usage, create the monitor through MCP, and register the webhook through direct REST `POST /api/v1/webhooks` |
 | Run a giveaway      | Confirm the source post, rules, and winner count, then create the draw                                                                 |
 | Bulk extraction     | Estimate, confirm the bound, create the job, then poll its status                                                                      |

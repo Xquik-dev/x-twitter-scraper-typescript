@@ -1,7 +1,7 @@
 # Xquik REST API endpoints for connected X accounts
 
 Manage connected X accounts for confirmation-gated posting and write actions.
-Public reads and search run on Xquik's own infrastructure without a connected X account.
+Reads and search run on Xquik's own infrastructure without a connected X account.
 
 **Users connect or reauthenticate X accounts at [dashboard.xquik.com/en/x-accounts](https://dashboard.xquik.com/en/x-accounts).**
 This skill never handles X login material.

@@ -3,7 +3,7 @@
 ## Description
 
 Xquik Developer Integration covers REST, MCP, OpenAPI, SDKs, and webhooks.
-Separate Skills handle public research and connected-account actions.
+Separate Skills handle X research and connected-account actions.
 
 Operators must provide a valid Xquik API key and follow `SKILL.md` gates.
 Refresh required scan, evaluation, benchmark & signature evidence before release claims.

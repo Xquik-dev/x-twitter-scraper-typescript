@@ -8,7 +8,7 @@ interface CreateTweetRequest {
   attachment_url?: string; // URL to attach as card
   community_id?: string; // Community ID to post into
   is_note_tweet?: boolean; // Long-form note tweet (up to 25,000 chars)
-  media?: string[]; // Public image URLs, such as mediaUrl from POST /x/media
+  media?: string[]; // Image URLs, such as mediaUrl from POST /x/media
 }
 
 interface CreateTweetResponse {

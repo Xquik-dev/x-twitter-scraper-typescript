@@ -116,7 +116,7 @@ describe('package metadata', () => {
 
   test('keeps each packaged Skill distinct', () => {
     expect.assertions(9);
-    expect(skill).toContain('Use `xquik-social-research` for bounded public research.');
+    expect(skill).toContain('Use `xquik-social-research` for bounded X research.');
     expect(skill).toContain('Use `xquik-account-automation` for connected-account write actions.');
     expect(researchSkill).toMatch(/^name: xquik-social-research$/mu);
     expect(researchSkill).toContain('Do not use this Skill for DMs');
