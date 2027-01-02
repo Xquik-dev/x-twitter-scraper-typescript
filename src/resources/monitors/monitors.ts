@@ -43,7 +43,7 @@ import type { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
 
 /**
- * X account monitoring with 1-second checks
+ * X account, keyword, and post monitoring
  */
 export class Monitors extends APIResource {
   keywords: KeywordsAPI.Keywords = new KeywordsAPI.Keywords(this._client);
@@ -51,9 +51,10 @@ export class Monitors extends APIResource {
 
   /**
    * Creates an account monitor, with no count limit. Active account monitors check
-   * every second for 40 credits an hour, events & webhook deliveries included. That
-   * hourly price is a monitor's only charge. Creation needs the 40 credits of the
-   * first hour.
+   * every 1 to 3 seconds for accounts that posted within 2 hours and about every 10
+   * seconds for quieter accounts, for 40 credits an hour, events & webhook
+   * deliveries included. That hourly price is a monitor's only charge. Creation
+   * needs the 40 credits of the first hour.
    *
    * @example
    * ```ts

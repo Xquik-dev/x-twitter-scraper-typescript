@@ -997,7 +997,7 @@ export class XTwitterScraper {
    */
   radar: API.Radar = new API.Radar(this);
   /**
-   * X account monitoring with 1-second checks
+   * X account, keyword, and post monitoring
    */
   monitors: API.Monitors = new API.Monitors(this);
   /**

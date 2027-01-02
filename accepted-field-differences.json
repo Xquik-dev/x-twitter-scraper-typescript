@@ -53,5 +53,13 @@
   {
     "reason": "The SDK keeps the multiplier text the API sent until 2026-10-14 beside the current text, so code that compares with the old text still compiles.",
     "differences": ["POST /api/v1/compose response enum engagementMultipliers[].multiplier"]
+  },
+  {
+    "reason": "Live GET /api/v1/account widens monitorBilling.creditsPerActiveMonitorDay and creditsPerActiveMonitorHour to strings and serves monitorBilling.creditsPerMonitorHour, which the pinned .spec-sha predates. Temporary until .spec-sha advances; check-api-fields will require removing these entries once .spec-sha updates.",
+    "differences": [
+      "GET /api/v1/account response enum monitorBilling.creditsPerActiveMonitorDay",
+      "GET /api/v1/account response enum monitorBilling.creditsPerActiveMonitorHour",
+      "GET /api/v1/account response extra monitorBilling.creditsPerMonitorHour"
+    ]
   }
 ]

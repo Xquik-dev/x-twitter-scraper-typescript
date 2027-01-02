@@ -9,7 +9,7 @@ import type { RequestOptions } from '../../internal/request-options';
 import { path } from '../../internal/utils/path';
 
 /**
- * X account monitoring with 1-second checks
+ * X keyword monitoring
  */
 export class Keywords extends APIResource {
   /**
