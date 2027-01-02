@@ -10,7 +10,7 @@ abstract: >-
   Not affiliated with X Corp.
 authors:
   - name: Xquik
-version: 0.24.0
+version: 0.24.1
 date-released: 2027-01-02
 url: https://github.com/Xquik-dev/x-twitter-scraper-typescript
 repository-code: https://github.com/Xquik-dev/x-twitter-scraper-typescript
